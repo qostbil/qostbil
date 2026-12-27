@@ -3218,6 +3218,32 @@ function setupLighting() {
     scene.add(sunLight);
 }
 
+// Color grade: done inside each material's shader, so it costs no extra render pass on phones.
+// The sky and fog colours are drawn as they are; vignette and film grain are CSS on .is-graded.
+function setupGrade() {
+    if (FX_OFF.includes('grade')) return;
+    // Material colours are written as screen (sRGB) values and come out washed out. A full conversion (2.2) turns
+    // the black facade and asphalt into holes, so this goes only part of the way.
+    const lib = THREE.ShaderLib.physical;
+    lib.fragmentShader = lib.fragmentShader.replace('vec4( diffuse, opacity )', 'vec4( pow( diffuse, vec3( 1.55 ) ), opacity )')
+        .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = 0.6 * pow( emissive, vec3( 1.8 ) );'); // lit windows keep their warm colour
+    const chunk = THREE.ShaderChunk;
+    chunk.tonemapping_pars_fragment = chunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `
+        vec3 CustomToneMapping( vec3 color ) {
+            vec3 c = sqrt( ACESFilmicToneMapping( color ) );
+            c += 0.25 * c * ( 1.0 - c ) * ( c - 0.4 );                       // a little contrast
+            float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+            c = mix( vec3( l ), c, 0.9 );
+            c += vec3( -0.008, 0.004, 0.03 ) * ( 1.0 - smoothstep( 0.0, 0.5, l ) ); // cool shadows that never reach pure black
+            c *= mix( vec3( 1.0 ), vec3( 1.03, 1.0, 0.94 ), smoothstep( 0.45, 1.0, l ) ); // warm light
+            c = clamp( c, 0.0, 1.0 );
+            return c * c;
+        }`);
+    renderer.toneMapping = THREE.CustomToneMapping;
+    renderer.toneMappingExposure = 0.95;
+    container.classList.add('is-graded');
+}
+
 function webglAvailable() {
     try {
         const c = document.createElement('canvas');
@@ -3246,6 +3272,7 @@ function init(el, opts = {}) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
+    setupGrade();
     container.appendChild(renderer.domElement);
     renderer.domElement.setAttribute('aria-label', 'Лицей аумағының 3D моделі');
     renderer.domElement.style.cursor = 'grab';
@@ -3321,6 +3348,7 @@ window.BILCampus = {
     _walk: () => ({ walk, groundAt, blocked, roomAt }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _info: () => renderer.info.render,
+    _renderer: () => renderer,
     init, setView: n => setView(typeof n === 'number' ? n : VIEWS.findIndex(v => v.name === n)), sunPosition, qostanayParts, seasonOf,
     setHour(h) { state.hourOverride = h; applyEnvironment(); },
     setSeason(s) { state.seasonOverride = s; applyEnvironment(); }

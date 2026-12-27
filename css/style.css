@@ -173,6 +173,10 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .campus { position: relative; height: calc(100svh - var(--header-h)); min-height: 520px; background: #0b1220 url("../images/gallery/school.jpg") center/cover; overflow: hidden; color: #fff; }
 .campus.is-ready { background: #0b1220; }
 #campus-canvas { position: absolute; inset: 0; }
+/* Film look over the 3D view: vignette and a faint still grain (off with ?off=grade) */
+#campus-canvas.is-graded::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(4,8,20,.38) 115%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
 #campus-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .glass { background: rgba(10, 15, 28, .62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .campus-intro { position: absolute; left: 24px; bottom: 24px; max-width: 470px; padding: 26px; z-index: 2; }
