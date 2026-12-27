@@ -2935,7 +2935,7 @@ function buildLife() {
         movers.push({ obj: car, dir: east ? 1 : -1, speed: 10 + Math.random() * 5 });
     }
 
-    // Students (navy uniform) and passers-by on the pavement
+    // Lyceum pupils (js/student.js) and passers-by on the pavement
     const routes = [
         [[30, 21], [-8, 22], [-40, 22], [-45, 12], [-45, 5.5]],       // dormitory <-> main entrance
         [[55, 21], [-3.5, 22], [-15, 21], [-18, 20.5]],               // dormitory <-> block 2
@@ -2946,7 +2946,6 @@ function buildLife() {
         [[-200, 47.6], [200, 47.6]],                                  // pavement along the avenue
         [[200, 86.2], [-200, 86.2]]
     ];
-    const body = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.8 });
     const coat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, roughness: 0.8 });
     const skin = new THREE.MeshStandardMaterial({ color: 0xe0b48f, roughness: 0.8 });
     const legs = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
@@ -2954,7 +2953,8 @@ function buildLife() {
     const skins = [skin, new THREE.MeshStandardMaterial({ color: 0xc99872, roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: 0xf1c9a5, roughness: 0.8 })];
     for (let i = 0; i < 48; i++) {
         const r = i % routes.length, street = r >= 6;
-        const p = makePerson(street ? coats[i % coats.length] : body, skins[i % skins.length], legs);
+        const p = street ? makePerson(coats[i % coats.length], skins[i % skins.length], legs) : BILStudent.make(i, 0.35);
+        if (!street) p.scale.setScalar(0.9 + Math.random() * 0.12);
         const pts = routes[r].map(([x, z]) => new THREE.Vector3(x + (Math.random() - 0.5) * 1.4, 0, z + (Math.random() - 0.5) * 1.4));
         people.push({ obj: p, pts, len: pathLength(pts), s: Math.random() * 400, speed: 1.1 + Math.random() * 0.5, dir: Math.random() < 0.5 ? 1 : -1, campus: !street });
         scene.add(p);
@@ -3104,6 +3104,11 @@ function updateLife(dt, t) {
         const swing = Math.sin(t * 7 * p.speed + p.len) * 0.5;
         p.obj.userData.legs[0].rotation.x = p.obj.userData.arms[1].rotation.x = swing;
         p.obj.userData.legs[1].rotation.x = p.obj.userData.arms[0].rotation.x = -swing;
+        if (p.obj.userData.knees) {                          // the knee bends while the leg swings forward
+            const lift = Math.cos(t * 7 * p.speed + p.len) * 0.8;
+            p.obj.userData.knees[0].rotation.x = Math.max(0, -lift);
+            p.obj.userData.knees[1].rotation.x = Math.max(0, lift);
+        }
     });
 
     // Football: on the pitch in daylight after lessons start
