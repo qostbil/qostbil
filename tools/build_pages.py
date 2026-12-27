@@ -264,7 +264,7 @@ index_body = '''<section class="campus" aria-label="Лицейдің 3D моде
 write('index.html', index_body,
       'Білім-Инновация лицейі — Қостанай',
       'Қостанайдағы Білім-Инновация лицей-интернаты: лицейдің 3D моделі, мектеп өмірі, ұстаздар және түсу туралы ақпарат.',
-      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
+      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
 
 # ---------------------------------------------------------------- walk-through
 walk_body = '''<section class="campus walk" aria-label="Мектеп ішінде жүру">
@@ -285,7 +285,7 @@ walk_body = '''<section class="campus walk" aria-label="Мектеп ішінд�
 write('walk.html', walk_body,
       'Мектеп ішінде жүру — Білім-Инновация лицейі',
       'Лицей ғимаратының ішінде бірінші тұлғадан жүріп, кабинеттерді аралаңыз.',
-      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>\n')
+      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>\n')
 
 # ---------------------------------------------------------------- about
 VALUES = [
