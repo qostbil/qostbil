@@ -31,14 +31,14 @@ const targetCamLook = new THREE.Vector3(0, 4, 0);
 
 const campusConfig = {
     block1: {
-        name: "1. Бірінші корпус (50м × 20м, Спортзал)",
-        posX: -62,
-        posZ: -7,
+        name: "1. Бірінші корпус (48.85м × 18.90м, Спортзал)",
+        posX: -63.75,
+        posZ: -6.45,
         rotY: 0,
-        width: 50,
-        depth: 20,
+        width: 48.85,
+        depth: 18.9,
         height: 10.8,
-        default: { posX: -62, posZ: -7, rotY: 0 }
+        default: { posX: -63.75, posZ: -6.45, rotY: 0 }
     },
     entrance: {
         name: "2. Басты кіреберіс",
@@ -51,22 +51,22 @@ const campusConfig = {
         default: { posX: -45, posZ: 3, rotY: 0 }
     },
     addition: {
-        name: "3. Қосымша корпус (12×20м)",
-        posX: -31,
-        posZ: -10,
+        name: "3. Қосымша корпус (15×17.6м)",
+        posX: -31.825,
+        posZ: -9.6,
         rotY: 0,
-        width: 12,
-        depth: 20,
+        width: 15,
+        depth: 17.6,
         height: 8.2,
-        default: { posX: -31, posZ: -10, rotY: 0 }
+        default: { posX: -31.825, posZ: -9.6, rotY: 0 }
     },
     block2: {
-        name: "4. Екінші корпус (14×55м, 4 қабат)",
+        name: "4. Екінші корпус (12.65×55.4м, 4 қабат)",
         posX: -18,
         posZ: -7.5,
         rotY: 0,
-        width: 14,
-        depth: 55,
+        width: 12.65,
+        depth: 55.4,
         height: 15.5,
         default: { posX: -18, posZ: -7.5, rotY: 0 }
     },
@@ -255,8 +255,7 @@ function createMaterials() {
 
     mats.headlight = new THREE.MeshStandardMaterial({ color: 0xfefce8, emissive: 0x000000 });
     mats.taillight = new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x000000 });
-    mats.nbRoof = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.85 });
-    mats.nbRoofPitched = new THREE.MeshStandardMaterial({ color: 0x7c3a2d, roughness: 0.6 });
+    mats.nbRoof = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, vertexColors: true });
     mats.cloud = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.92, depthWrite: false });
 
     // Vehicles
@@ -277,6 +276,7 @@ function createMaterials() {
 // =========================================================================
 // Roads and footpaths are traced from the user's road plan (tools/road-plan.png, 4.5 px/m)
 // by tools/plan_ground.py into two masks laid on the ground 1:1.
+const AVENUE_E = 222; // Kurgan street: the avenue's northern half ends here
 const PLAN_GROUND = { x0: -106.56, x1: 100.56, z0: -58.06, z1: 95.28 };
 
 function buildTerritoryAndRoadways() {
@@ -287,7 +287,7 @@ function buildTerritoryAndRoadways() {
     terr.receiveShadow = true;
     scene.add(terr);
 
-    const outer = new THREE.Mesh(new THREE.PlaneGeometry(760, 480), mats.outerGrass);
+    const outer = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mats.outerGrass);
     outer.rotation.x = -Math.PI / 2;
     outer.position.y = -0.01;
     outer.receiveShadow = true;
@@ -311,20 +311,23 @@ function buildTerritoryAndRoadways() {
         flat(m, G.x0, G.x1, G.z0, G.z1, y);
     });
 
-    // The avenue continues past the plan's edges, with the same cross-section
-    for (const [xa, xb] of [[-380, G.x0], [G.x1, 380]]) {
+    // The avenue continues past the plan's edges, with the same cross-section.
+    // East of Kurgan street only the southern carriageway goes on.
+    for (const [xa, xb] of [[-650, G.x0], [G.x1, AVENUE_E]]) {
         flat(mats.asphalt, xa, xb, 57.7, 59.7);   // bus lane
         flat(mats.asphalt, xa, xb, 60.8, 71.7);   // westbound
+    }
+    for (const [xa, xb] of [[-650, G.x0], [G.x1, 550]]) {
         flat(mats.asphalt, xa, xb, 76.4, 84.6);   // eastbound
         flat(mats.concrete, xa, xb, 85, 87.5);    // far pavement
     }
-    flat(mats.asphalt, G.x1, 380, 49.3, 53.1);    // service road east of the campus
-    flat(mats.concrete, G.x1, 380, 47.3, 48.9);
+    flat(mats.asphalt, G.x1, AVENUE_E, 49.3, 53.1);    // service road east of the campus
+    flat(mats.concrete, G.x1, AVENUE_E, 47.3, 48.9);
 
     const whiteLineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     for (let x = -375; x < 375; x += 8) {
         if (x > 44 && x < 58) continue;            // zebra crossing (drawn on the plan)
-        for (const lz of [64.4, 68.1, 80.5]) flat(whiteLineMat, x, x + 4.5, lz - 0.12, lz + 0.12, 0.05);
+        for (const lz of x < AVENUE_E - 8 ? [64.4, 68.1, 80.5] : [80.5]) flat(whiteLineMat, x, x + 4.5, lz - 0.12, lz + 0.12, 0.05);
     }
 
     buildBusStop(-8.6, 49.6);
@@ -529,7 +532,7 @@ function createGymPanoramicWindow(group, x, y, z, width, height) {
 // =========================================================================
 function createBlock1Group() {
     const grp = new THREE.Group();
-    const w = 50, d = 20, h = 10.8;
+    const { width: w, depth: d, height: h } = campusConfig.block1;
 
     const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
     base.position.y = h / 2;
@@ -651,11 +654,11 @@ function flagTexture() {
 }
 
 // =========================================================================
-// 4. ADDITION (12x20m)
+// 4. ADDITION (size from campusConfig)
 // =========================================================================
 function createAdditionGroup() {
     const grp = new THREE.Group();
-    const w = 12, d = 20, h = 8.2;
+    const { width: w, depth: d, height: h } = campusConfig.addition;
 
     const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
     base.position.y = h / 2;
@@ -682,11 +685,11 @@ function createAdditionGroup() {
 }
 
 // =========================================================================
-// 5. BLOCK 2 (14x55m, 4 floors, Hipped Roof & Exact IMG_4103 End Facade)
+// 5. BLOCK 2 (12.65x55.4m, 4 floors, Hipped Roof & Exact IMG_4103 End Facade)
 // =========================================================================
 function createBlock2Group() {
     const grp = new THREE.Group();
-    const w = 14, d = 55, h = 15.5;
+    const { width: w, depth: d, height: h } = campusConfig.block2;
 
     const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
     base.position.y = h / 2;
@@ -724,7 +727,7 @@ function createBlock2Group() {
         const planned = (((window.BIL_FLOORS || {})[fl + 1] || {}).block2 || {}).windows || [];
         planned.forEach(([x, z, ww, wd, side]) => {
             const zc = z + wd / 2;
-            if (side === 'W' && fl < 2 && zc > -13 && zc < 8) return;   // behind the connecting block
+            if (side === 'W' && fl < 2 && zc > -11 && zc < 7) return;   // behind the connecting block
             if (side === 'W') createClassWindow(grp, -w/2 - 0.08, wy, zc, Math.min(wd, 2.4), 2.0, 'side_west');
             if (side === 'E') createClassWindow(grp, w/2 + 0.08, wy, zc, Math.min(wd, 2.4), 2.0, 'side_east');
         });
@@ -1870,7 +1873,7 @@ const SEASON_LOOKS = {
     snow: {
         grass: 0xeef3f8, outerGrass: 0xe2e8ef, footballTurf: 0xe9eff5, tartanWorkout: 0xe9eef4,
         basketballCourt: 0xe6ecf2, volleyballCourt: 0xe6ecf2, flatRoof: 0xf1f5f9, redHippedRoof: 0xe8e4e6,
-        warehouseRoof: 0xeef2f6, nbRoof: 0xeef2f6, nbRoofPitched: 0xe9e5e6, gazeboRoof: 0xeae6e8, kppBlueRoof: 0xe9eef5, hedge: 0xe5ebf1, pineLeaves: 0x1d4a33
+        warehouseRoof: 0xeef2f6, nbRoof: 0xeef2f6, gazeboRoof: 0xeae6e8, kppBlueRoof: 0xe9eef5, hedge: 0xe5ebf1, pineLeaves: 0x1d4a33
     },
     spring: { grass: 0x4e9a48, outerGrass: 0x3f7f3b, treeLeaves: 0x86efac, bushGreen: 0x4ade80, hedge: 0x22c55e },
     summer: {},
@@ -1885,10 +1888,13 @@ function applySeasonLook(look, leaves) {
         const c = SEASON_LOOKS[look][k];
         m.color.setHex(c != null ? c : m.userData.base);
     });
+    mats.nbRoof.vertexColors = look !== 'snow'; // snow hides each roof's own colour
+    mats.nbRoof.needsUpdate = true;
     deciduousCrowns.forEach(c => { c.visible = leaves; });
     snowOnly.forEach(c => { c.visible = look === 'snow'; });
 }
 
+let fogDensity = 0.0026;
 function computeEnvironment(now) {
     const p = qostanayParts(now);
     let date = now;
@@ -1933,7 +1939,7 @@ function applyEnvironment() {
     scene.background.copy(sky);
     scene.fog.color.copy(sky);
     const foggy = w && (w.code === 45 || w.code === 48);
-    scene.fog.density = foggy ? 0.009 : state.snowing ? 0.005 : 0.0026;
+    fogDensity = foggy ? 0.009 : state.snowing ? 0.005 : 0.0026;
 
     // Sun direction from real azimuth/elevation
     const a = (env.sun.az - MODEL_UP_BEARING) * Math.PI / 180, e = Math.max(elev, 2) * Math.PI / 180;
@@ -1980,7 +1986,7 @@ function buildSkyExtras() {
     const sp = [];
     for (let i = 0; i < 1400; i++) {
         const u = Math.random() * Math.PI * 2, v = Math.acos(Math.random() * 0.95);
-        sp.push(Math.sin(v) * Math.cos(u) * 450, Math.cos(v) * 450, Math.sin(v) * Math.sin(u) * 450);
+        sp.push(Math.sin(v) * Math.cos(u) * 1300, Math.cos(v) * 1300, Math.sin(v) * Math.sin(u) * 1300);
     }
     const sg = new THREE.BufferGeometry();
     sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
@@ -2056,7 +2062,7 @@ const VIEWS = [
     { name: 'Спорт алаңдары',    pos: [40, 26, 10],    look: [28, 1, -20] },
     { name: 'Саябақ',            pos: [-50, 10, 40],   look: [-73, 3, 21] },
     { name: 'Жоғарыдан',         pos: [0, 190, 0.1],   look: [0, 0, 0] },
-    { name: 'Аудан',             pos: [160, 140, 220], look: [0, 0, 0] }
+    { name: 'Аудан',             pos: [210, 210, 330], look: [0, 0, 10] }
 ];
 let viewIndex = 0;
 
@@ -2194,8 +2200,8 @@ function makeRoomLabel(text) {
 // entry end 0 = the low end of the run axis, 1 = the high end; flights go up from there, turn on a landing at the far end
 // and come back to the entry end one floor higher. Block 2: R (T135) and L, named as seen from the yard; block 1: T101.
 const STAIRS = {
-    block1: [[18.3, -9.6, 24.4, -6.9, '', 'x', 0]],
-    block2: [[-6.6, 9.8, -4.15, 15.1, 'R', 'z', 0], [-6.6, -14.6, -4.15, -9.4, 'L', 'z', 1]]
+    block1: [[18.48, -8.85, 22.82, -6.17, '', 'x', 0], [-23.82, -7.65, -21.15, -3.5, '', 'z', 1]],
+    block2: [[-5.72, 9.4, -2.92, 14.93, 'R', 'z', 0], [-5.72, -14.9, -2.92, -9.37, 'L', 'z', 1]]
 };
 const TOP_FLOOR = { block1: 2, addition: 2, block2: 4 };
 const STRIP = 0.9, LANDING = 1.3;   // floor strip at the entry end, landing at the far end, metres
@@ -2770,23 +2776,25 @@ function updateWalk(dt) {
 }
 
 // =========================================================================
-// NEIGHBOURHOOD: simple houses around the campus, as on the city map
+// NEIGHBOURHOOD: the real buildings around the campus (js/neighbours.js)
 // =========================================================================
 const neighborMaterials = [];
 const clouds = [];
 let lifeNight = 0, lifeHour = 12;
 
 // One facade texture (window grid) and a matching glow map for lit windows at night.
-function facadeTextures() {
+// Workshops get a low strip of glass in every other bay instead.
+function facadeTextures(workshop) {
     const N = 8, S = 64, c1 = document.createElement('canvas'), c2 = document.createElement('canvas');
     c1.width = c1.height = c2.width = c2.height = N * S;
     const a = c1.getContext('2d'), b = c2.getContext('2d');
     a.fillStyle = '#d6d3cc'; a.fillRect(0, 0, N * S, N * S);
     b.fillStyle = '#000'; b.fillRect(0, 0, N * S, N * S);
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-        const x = i * S + 16, y = j * S + 14;
-        a.fillStyle = '#4b5d73'; a.fillRect(x, y, 32, 34);
-        if (Math.random() < 0.45) { b.fillStyle = Math.random() < 0.7 ? '#ffcf87' : '#dbe8ff'; b.fillRect(x, y, 32, 34); }
+        if (workshop && i % 2) continue;
+        const x = i * S + (workshop ? 8 : 16), y = j * S + 14, w = workshop ? 48 : 32, h = workshop ? 16 : 34;
+        a.fillStyle = '#4b5d73'; a.fillRect(x, y, w, h);
+        if (Math.random() < (workshop ? 0.12 : 0.45)) { b.fillStyle = Math.random() < 0.7 ? '#ffcf87' : '#dbe8ff'; b.fillRect(x, y, w, h); }
     }
     const t1 = new THREE.CanvasTexture(c1), t2 = new THREE.CanvasTexture(c2);
     [t1, t2].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
@@ -2794,54 +2802,120 @@ function facadeTextures() {
     return [t1, t2];
 }
 
-function wallMaterial(tex, glow, cellsX, floors, tint) {
-    const map = tex.clone(), em = glow.clone();
-    [map, em].forEach(t => { t.needsUpdate = true; t.repeat.set(cellsX / 8, floors / 8); });
-    const m = new THREE.MeshStandardMaterial({ map, emissiveMap: em, emissive: 0x000000, color: tint, roughness: 0.8 });
-    neighborMaterials.push(m);
-    return m;
+const WALL_TINTS = {
+    h: [0xe3dccf, 0xd6dde6, 0xe7ded0, 0xcfd6df, 0xe5d5c5],
+    w: [0xb9a591, 0xc9c7c0, 0xaab0b6]
+};
+
+// Collects triangles, then becomes one mesh: the whole district is a handful of draw calls.
+function triangleBatch() {
+    const pos = [], col = [], uv = [], ab = new THREE.Vector3(), ac = new THREE.Vector3();
+    const tri = (a, b, c, color, uvs) => {
+        [a, b, c].forEach((p, i) => { pos.push(p.x, p.y, p.z); col.push(color.r, color.g, color.b); uv.push(...(uvs ? uvs[i] : [0, 0])); });
+    };
+    return {
+        tri,
+        up(a, b, c, color) { // same, but turned to face the sky
+            const down = ab.subVectors(b, a).cross(ac.subVectors(c, a)).y < -1e-6;
+            tri(a, down ? c : b, down ? b : c, color);
+        },
+        mesh(mat) {
+            const g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+            g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+            g.computeVertexNormals();
+            const m = new THREE.Mesh(g, mat);
+            m.receiveShadow = true;
+            scene.add(m);
+            return m;
+        }
+    };
+}
+
+const WHITE = new THREE.Color(0xffffff);
+const ring = (flat, y) => flat.reduce((out, v, i) => { if (i % 2) out.push(new THREE.Vector3(flat[i - 1], y, v)); return out; }, []);
+
+function fillPolygon(batch, rings, y, color) {
+    const [outer, ...holes] = rings.map(r => ring(r, y)), all = [outer, ...holes].flat();
+    const v2 = r => r.map(p => new THREE.Vector2(p.x, p.z));
+    THREE.ShapeUtils.triangulateShape(v2(outer), holes.map(v2)).forEach(t => batch.up(...t.map(i => all[i]), color));
+}
+
+// Sloped roof on a four-cornered outline: hip (inset > 0) or gable (inset 0)
+function slopedRoof(batch, c, hip, color) {
+    if (c[0].distanceTo(c[1]) < c[1].distanceTo(c[2])) c = [c[1], c[2], c[3], c[0]]; // c0-c1 is a long side
+    const width = c[1].distanceTo(c[2]), rise = new THREE.Vector3(0, Math.min(3.2, width * 0.25), 0);
+    const along = c[1].clone().sub(c[0]), inset = hip ? Math.min(width / 2, along.length() * 0.45) : 0;
+    along.setLength(inset);
+    const r0 = c[0].clone().add(c[3]).multiplyScalar(0.5).add(along).add(rise);
+    const r1 = c[1].clone().add(c[2]).multiplyScalar(0.5).sub(along).add(rise);
+    batch.up(c[0], c[1], r1, color); batch.up(c[0], r1, r0, color);
+    batch.up(c[2], c[3], r0, color); batch.up(c[2], r0, r1, color);
+    batch.tri(c[0], c[3], r0, color); batch.tri(c[2], c[1], r1, color);
 }
 
 function buildNeighborhood() {
-    const [tex, glow] = facadeTextures();
-    // [x, z, width(X), depth(Z), floors, roof, wall tint]
-    const houses = [
-        // North, behind the campus
-        [-160, -95, 90, 40, 3, 'flat', 0xd9d4ca], [-65, -92, 60, 24, 3, 'pitched', 0xe7ded0],
-        [8, -86, 40, 14, 3, 'pitched', 0xd6dde6], [62, -95, 52, 18, 4, 'pitched', 0xe5d5c5],
-        [150, -100, 80, 30, 5, 'flat', 0xcfd6df], [-10, -125, 30, 20, 2, 'flat', 0xd9d4ca],
-        // West and east
-        [-140, -10, 30, 60, 4, 'flat', 0xe3dccf], [-150, 38, 40, 20, 3, 'flat', 0xd6dde6],
-        [138, 8, 20, 72, 5, 'flat', 0xe7ded0], [132, -38, 30, 18, 2, 'flat', 0xd9d4ca],
-        // South, across the avenue
-        [60, 102, 92, 18, 5, 'flat', 0xcfd6df], [-12, 122, 18, 56, 5, 'flat', 0xe5d5c5],
-        [-92, 104, 50, 20, 3, 'pitched', 0xe7ded0], [-165, 100, 30, 30, 2, 'pitched', 0xd6dde6],
-        [152, 110, 40, 20, 4, 'flat', 0xe3dccf], [-60, 150, 60, 18, 5, 'flat', 0xd9d4ca]
-    ];
-    houses.forEach(([x, z, w, d, floors, roof, tint]) => {
-        const h = floors * 3.2;
-        const mx = wallMaterial(tex, glow, d / 3.2, floors, tint);
-        const mz = wallMaterial(tex, glow, w / 3.2, floors, tint);
-        const top = roof === 'flat' ? mats.nbRoof : mats.nbRoofPitched;
-        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [mx, mx, top, top, mz, mz]);
-        body.position.set(x, h / 2, z);
-        body.receiveShadow = true;
-        scene.add(body);
-        if (roof === 'pitched') {
-            const r = new THREE.Mesh(createHippedRoofGeometryEW(w + 0.6, 3.2, d + 0.6, Math.min(4, d / 3)), mats.nbRoofPitched);
-            r.position.set(x, h, z);
-            scene.add(r);
-        }
+    const D = BIL_NEIGHBOURS, roofs = triangleBatch();
+    const walls = {}, count = { h: 0, w: 0 };
+    for (const kind of ['h', 'w']) {
+        const [map, emissiveMap] = facadeTextures(kind === 'w');
+        const mat = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0x000000, roughness: 0.8, vertexColors: true });
+        neighborMaterials.push(mat);
+        walls[kind] = Object.assign(triangleBatch(), { mat });
+    }
+    D.buildings.forEach(([, kind, floors, h, roof, roofHex, outline], n) => {
+        const base = ring(outline, 0), top = ring(outline, h);
+        const tint = new THREE.Color(WALL_TINTS[kind][count[kind]++ % WALL_TINTS[kind].length]);
+        const v = floors / 8;
+        base.forEach((a, i) => { // outline runs so that this order faces outwards
+            const j = (i + 1) % base.length, b = base[j];
+            const u0 = ((n * 3 + i * 5) % 8) / 8, u1 = u0 + Math.max(1, Math.round(a.distanceTo(b) / 3.2)) / 8;
+            walls[kind].tri(b, a, top[i], tint, [[u1, 0], [u0, 0], [u0, v]]);
+            walls[kind].tri(b, top[i], top[j], tint, [[u1, 0], [u0, v], [u1, v]]);
+        });
+        const color = new THREE.Color('#' + roofHex).convertSRGBToLinear();
+        if (roof !== 'f' && top.length === 4) slopedRoof(roofs, top, roof === 'h', color);
+        else fillPolygon(roofs, [outline], h, color);
+    });
+    walls.h.mesh(walls.h.mat);
+    walls.w.mesh(walls.w.mat);
+    roofs.mesh(mats.nbRoof);
+
+    // Streets, yard drives, paths and sports pitches beyond the plan
+    [[D.pitches.map(p => [p]), mats.grass, 0.03], [D.walks, mats.concrete, 0.04], [D.roads, mats.asphalt, 0.05]].forEach(([polygons, mat, y]) => {
+        const b = triangleBatch();
+        polygons.forEach(p => fillPolygon(b, p, y, WHITE));
+        b.mesh(mat);
     });
 
-    // Streets behind and in front of the houses
-    [[0, -62, 760, 9], [112, 0, 9, 300], [-118, 0, 9, 300]].forEach(([x, z, w, d]) => {
-        const road = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mats.asphalt);
-        road.rotation.x = -Math.PI / 2;
-        road.position.set(x, 0.01, z);
-        road.receiveShadow = true;
-        scene.add(road);
-    });
+    // Fuel tanks, the two boiler-house chimneys and the overground heat pipe
+    const steel = new THREE.MeshStandardMaterial({ color: 0xaeb6bd, roughness: 0.6 });
+    const cylinder = (x, z, r0, r1, h) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 20), steel);
+        m.position.set(x, h / 2, z);
+        scene.add(m);
+    };
+    D.tanks.forEach(([x, z, r, h]) => cylinder(x, z, r, r, h));
+    D.chimneys.forEach(([x, z, r, h]) => cylinder(x, z, r, r * 0.6, h));
+    const run = new THREE.CurvePath(), pts = ring(D.pipe, 1.1);
+    for (let i = 1; i < pts.length; i++) run.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(run, 260, 0.45, 6), steel));
+
+    // Pine grove: rows 9 m apart inside its outline
+    const grove = ring(D.pines, 0), at = [], xs = grove.map(p => p.x), zs = grove.map(p => p.z);
+    for (let x = Math.min(...xs) + 4; x < Math.max(...xs) - 3; x += 9)
+        for (let z = Math.min(...zs) + 4; z < Math.max(...zs) - 3; z += 9) at.push([x + Math.random() * 4 - 2, z + Math.random() * 4 - 2, 1.1 + Math.random() * 0.6]);
+    const plant = (geo, mat, y) => {
+        const im = new THREE.InstancedMesh(geo, mat, at.length), M = new THREE.Matrix4();
+        at.forEach(([x, z, k], i) => im.setMatrixAt(i, M.makeScale(k, k, k).setPosition(x, y * k, z)));
+        im.frustumCulled = false; // its bounds know only one tree
+        scene.add(im);
+        return im;
+    };
+    plant(new THREE.CylinderGeometry(0.2, 0.35, 4), mats.treeTrunk, 2);
+    plant(new THREE.ConeGeometry(2.4, 6.5, 8), mats.pineLeaves, 6.2);
+    snowOnly.push(plant(new THREE.ConeGeometry(1.2, 3.1, 8), mats.snow, 8.05));
 }
 
 // =========================================================================
@@ -2903,8 +2977,8 @@ function buildLife() {
 
     // City bus: westbound, pulls into the bay, waits at the stop, rejoins the avenue
     bus = createBus();
-    const bp = [[380, 58.7], [30, 58.7], [19, 51.4], [-6, 51.4], [-20, 51.4], [-42, 58.7], [-380, 58.7]].map(([x, z]) => new THREE.Vector3(x, 0, z));
-    bus.userData = { pts: bp, len: pathLength(bp), s: 0, stopAt: 350 + Math.hypot(11, 7.3) + 25, wait: 0 };
+    const bp = [[AVENUE_E, 58.7], [30, 58.7], [19, 51.4], [-6, 51.4], [-20, 51.4], [-42, 58.7], [-380, 58.7]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+    bus.userData = { pts: bp, len: pathLength(bp), s: 0, stopAt: AVENUE_E - 30 + Math.hypot(11, 7.3) + 25, wait: 0 };
     scene.add(bus);
 
     // Clouds
@@ -3009,8 +3083,9 @@ function updateLife(dt, t) {
     }
     movers.forEach(m => {
         m.obj.position.x += m.dir * m.speed * dt;
-        if (m.obj.position.x > 380) m.obj.position.x = -380;
-        if (m.obj.position.x < -380) m.obj.position.x = 380;
+        const east = m.dir < 0 ? AVENUE_E : 380;
+        if (m.obj.position.x > east) m.obj.position.x = m.dir < 0 ? east : -380;
+        if (m.obj.position.x < -380) m.obj.position.x = east;
     });
 
     // Students are outside 07:30–21:30; passers-by until midnight.
@@ -3131,7 +3206,7 @@ function init(el, opts = {}) {
     scene.fog = new THREE.FogExp2(0x87c8ef, 0.0026);
 
     const w = container.clientWidth, h = container.clientHeight;
-    camera = new THREE.PerspectiveCamera(45, w / h, 1, 1400);
+    camera = new THREE.PerspectiveCamera(45, w / h, 1, 2200);
     const startView = w < 700 ? [[0, 105, 150]] : [[0, 85, 120]];
     camera.position.set(...startView[0]);
     targetCamPos.copy(camera.position);
@@ -3151,7 +3226,7 @@ function init(el, opts = {}) {
     controls.dampingFactor = 0.06;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.minDistance = 8;
-    controls.maxDistance = 320;
+    controls.maxDistance = 520;
     controls.target.copy(targetCamLook);
     controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     controls.autoRotateSpeed = 0.35;
@@ -3208,6 +3283,7 @@ function animate(t) {
     }
     updateSnowfall(dt, t / 1000);
     updateLife(dt, t / 1000);
+    scene.fog.density = fogDensity * Math.min(1, 85 / camera.position.y); // thinner from above, so the district stays visible
     renderer.render(scene, camera);
 }
 
@@ -3215,6 +3291,7 @@ window.BILCampus = {
     showFloor,
     _walk: () => ({ walk, groundAt, blocked, roomAt }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
+    _info: () => renderer.info.render,
     init, setView: n => setView(typeof n === 'number' ? n : VIEWS.findIndex(v => v.name === n)), sunPosition, qostanayParts, seasonOf,
     setHour(h) { state.hourOverride = h; applyEnvironment(); },
     setSeason(s) { state.seasonOverride = s; applyEnvironment(); }
