@@ -31,14 +31,14 @@ const targetCamLook = new THREE.Vector3(0, 4, 0);
 
 const campusConfig = {
     block1: {
-        name: "1. Бірінші корпус (50м × 20м, Спортзал)",
-        posX: -62,
-        posZ: -7,
+        name: "1. Бірінші корпус (48.85м × 18.90м, Спортзал)",
+        posX: -63.75,
+        posZ: -6.45,
         rotY: 0,
-        width: 50,
-        depth: 20,
+        width: 48.85,
+        depth: 18.9,
         height: 10.8,
-        default: { posX: -62, posZ: -7, rotY: 0 }
+        default: { posX: -63.75, posZ: -6.45, rotY: 0 }
     },
     entrance: {
         name: "2. Басты кіреберіс",
@@ -51,22 +51,22 @@ const campusConfig = {
         default: { posX: -45, posZ: 3, rotY: 0 }
     },
     addition: {
-        name: "3. Қосымша корпус (12×20м)",
-        posX: -31,
-        posZ: -10,
+        name: "3. Қосымша корпус (15×17.6м)",
+        posX: -31.825,
+        posZ: -9.6,
         rotY: 0,
-        width: 12,
-        depth: 20,
+        width: 15,
+        depth: 17.6,
         height: 8.2,
-        default: { posX: -31, posZ: -10, rotY: 0 }
+        default: { posX: -31.825, posZ: -9.6, rotY: 0 }
     },
     block2: {
-        name: "4. Екінші корпус (14×55м, 4 қабат)",
+        name: "4. Екінші корпус (12.65×55.4м, 4 қабат)",
         posX: -18,
         posZ: -7.5,
         rotY: 0,
-        width: 14,
-        depth: 55,
+        width: 12.65,
+        depth: 55.4,
         height: 15.5,
         default: { posX: -18, posZ: -7.5, rotY: 0 }
     },
@@ -529,7 +529,7 @@ function createGymPanoramicWindow(group, x, y, z, width, height) {
 // =========================================================================
 function createBlock1Group() {
     const grp = new THREE.Group();
-    const w = 50, d = 20, h = 10.8;
+    const { width: w, depth: d, height: h } = campusConfig.block1;
 
     const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
     base.position.y = h / 2;
@@ -651,11 +651,11 @@ function flagTexture() {
 }
 
 // =========================================================================
-// 4. ADDITION (12x20m)
+// 4. ADDITION (size from campusConfig)
 // =========================================================================
 function createAdditionGroup() {
     const grp = new THREE.Group();
-    const w = 12, d = 20, h = 8.2;
+    const { width: w, depth: d, height: h } = campusConfig.addition;
 
     const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
     base.position.y = h / 2;
@@ -682,11 +682,11 @@ function createAdditionGroup() {
 }
 
 // =========================================================================
-// 5. BLOCK 2 (14x55m, 4 floors, Hipped Roof & Exact IMG_4103 End Facade)
+// 5. BLOCK 2 (12.65x55.4m, 4 floors, Hipped Roof & Exact IMG_4103 End Facade)
 // =========================================================================
 function createBlock2Group() {
     const grp = new THREE.Group();
-    const w = 14, d = 55, h = 15.5;
+    const { width: w, depth: d, height: h } = campusConfig.block2;
 
     const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
     base.position.y = h / 2;
@@ -724,7 +724,7 @@ function createBlock2Group() {
         const planned = (((window.BIL_FLOORS || {})[fl + 1] || {}).block2 || {}).windows || [];
         planned.forEach(([x, z, ww, wd, side]) => {
             const zc = z + wd / 2;
-            if (side === 'W' && fl < 2 && zc > -13 && zc < 8) return;   // behind the connecting block
+            if (side === 'W' && fl < 2 && zc > -11 && zc < 7) return;   // behind the connecting block
             if (side === 'W') createClassWindow(grp, -w/2 - 0.08, wy, zc, Math.min(wd, 2.4), 2.0, 'side_west');
             if (side === 'E') createClassWindow(grp, w/2 + 0.08, wy, zc, Math.min(wd, 2.4), 2.0, 'side_east');
         });
@@ -2194,8 +2194,8 @@ function makeRoomLabel(text) {
 // entry end 0 = the low end of the run axis, 1 = the high end; flights go up from there, turn on a landing at the far end
 // and come back to the entry end one floor higher. Block 2: R (T135) and L, named as seen from the yard; block 1: T101.
 const STAIRS = {
-    block1: [[18.3, -9.6, 24.4, -6.9, '', 'x', 0]],
-    block2: [[-6.6, 9.8, -4.15, 15.1, 'R', 'z', 0], [-6.6, -14.6, -4.15, -9.4, 'L', 'z', 1]]
+    block1: [[18.48, -8.85, 22.82, -6.17, '', 'x', 0], [-23.82, -7.65, -21.15, -3.5, '', 'z', 1]],
+    block2: [[-5.72, 9.4, -2.92, 14.93, 'R', 'z', 0], [-5.72, -14.9, -2.92, -9.37, 'L', 'z', 1]]
 };
 const TOP_FLOOR = { block1: 2, addition: 2, block2: 4 };
 const STRIP = 0.9, LANDING = 1.3;   // floor strip at the entry end, landing at the far end, metres
