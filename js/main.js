@@ -13,11 +13,14 @@ document.addEventListener('DOMContentLoaded', () => {
     header.classList.toggle('nav-open', open);
     toggle.setAttribute('aria-expanded', open);
   };
-  toggle.addEventListener('click', () => setNav(!header.classList.contains('nav-open')));
-  document.querySelectorAll('.nav a, .nav button').forEach(b => b.addEventListener('click', () => setNav(false)));
-  for (const type of ['pointerdown', 'click']) document.addEventListener(type, e => { if (!header.contains(e.target)) setNav(false); });
+  if (toggle) {   // the walk page has no header
+    toggle.addEventListener('click', () => setNav(!header.classList.contains('nav-open')));
+    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => setNav(false)));
+    for (const type of ['pointerdown', 'click']) document.addEventListener(type, e => { if (!header.contains(e.target)) setNav(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });
+  }
 
-  // Sheets over the 3D view (list of views, season and time): one open at a time
+  // Sheets over the 3D view (3D menu, list of views, season and time): one open at a time
   const sheets = document.querySelectorAll('[data-sheet]');
   const setSheet = id => sheets.forEach(b => {
     document.getElementById(b.dataset.sheet).classList.toggle('is-open', b.dataset.sheet === id);
@@ -25,7 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   sheets.forEach(b => b.addEventListener('click', () => setSheet(b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.sheet)));
   document.querySelectorAll('[data-sheet-close], #btn-rooms, .view-grid').forEach(b => b.addEventListener('click', () => setSheet('')));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { setNav(false); setSheet(''); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setSheet(''); });
+  // the 3D menu closes on a touch of the scene, like any menu; the other sheets stay, so the scene can be turned under them
+  document.addEventListener('pointerdown', e => { if (e.target.closest('#campus-canvas') && document.querySelector('#tools-list.is-open')) setSheet(''); });
 
   // Gallery lightbox
   const box = document.getElementById('lightbox');
