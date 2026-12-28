@@ -2481,6 +2481,8 @@ function setupInteraction() {
     if (rooms) rooms.addEventListener('click', () => showFloor(roomsFloor ? 0 : 1, VIEWS[viewIndex].id === 'dormitory' ? 'dormitory' : 'school'));     // the building one is looking at
     document.querySelectorAll('[data-site]').forEach(b => b.addEventListener('click', () => showFloor(roomsFloor, b.dataset.site)));
     document.querySelectorAll('[data-floor]').forEach(b => b.addEventListener('click', () => showFloor(+b.dataset.floor)));
+    const save = $('btn-download');
+    if (save) save.addEventListener('click', () => downloadModel(save));
     const close = document.querySelector('[data-info-close]');
     if (close) close.addEventListener('click', () => { $('campus-info').hidden = true; });
 }
@@ -4180,6 +4182,126 @@ function renderMirror() {
     renderer.getDrawingBufferSize(R.surfScreen.value);
 }
 
+// =========================================================================
+// DOWNLOAD: the lyceum's grounds as one GLB file, made in the browser from the scene itself, so it is never behind it
+// =========================================================================
+// Always summer at 13:00, whatever is on the screen. Left out: people, traffic, the town around, rooms.
+function modelForExport() {
+    const { hourOverride, seasonOverride } = state;
+    Object.assign(state, { hourOverride: 13, seasonOverride: 'summer' });
+    applyEnvironment();
+    scene.updateMatrixWorld(true);
+
+    const G = PLAN_GROUND, area = new THREE.Box3(new THREE.Vector3(G.x0 - 1, -50, G.z0 - 1), new THREE.Vector3(G.x1 + 1, 100, G.z1 + 1));
+    const cutouts = new Map(), copies = new Map(), plain = new Map(), lines = new Map();
+    // GLB has no separate alpha map: the mask goes into the picture's own alpha
+    const cutout = tex => {
+        if (!cutouts.has(tex.image)) {
+            const c = document.createElement('canvas'), k = Math.min(1, 2048 / tex.image.width);
+            c.width = Math.round(tex.image.width * k); c.height = Math.round(tex.image.height * k);
+            const g = c.getContext('2d');
+            g.drawImage(tex.image, 0, 0, c.width, c.height);
+            const d = g.getImageData(0, 0, c.width, c.height);
+            for (let i = 0; i < d.data.length; i += 4) { d.data[i + 3] = d.data[i + 1]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 255; }
+            g.putImageData(d, 0, 0);
+            cutouts.set(tex.image, c);
+        }
+        const t = new THREE.CanvasTexture(cutouts.get(tex.image));
+        t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; t.repeat.copy(tex.repeat);
+        return t;
+    };
+    const material = m => {
+        if (!copies.has(m)) {
+            const c = m.clone();
+            c.name = Object.keys(mats).find(k => mats[k] === m) || '';
+            c.userData = {};
+            c.color.convertSRGBToLinear();          // the grade does this on the site, other programs have no grade
+            if (m.alphaMap) c.map = cutout(m.alphaMap);
+            copies.set(m, c);
+        }
+        return copies.get(m);
+    };
+    const geometry = (g, m) => {
+        const drop = g.attributes.color && ![].concat(m).some(x => x.vertexColors);     // the file would show colours the material does not use
+        const number = Array.isArray(m) && !g.index;                                    // the exporter splits only indexed shapes between materials
+        if (!drop && !number) return g;
+        if (!plain.has(g)) {
+            const c = g.clone();
+            if (drop) c.deleteAttribute('color');
+            if (number) c.setIndex([...Array(g.attributes.position.count).keys()]);
+            plain.set(g, c);
+        }
+        return plain.get(g);
+    };
+    const wires = g => { if (!lines.has(g)) lines.set(g, new THREE.WireframeGeometry(g)); return lines.get(g); };       // nets and mesh fences
+
+    const root = new THREE.Scene(), box = new THREE.Box3(), M = new THREE.Matrix4();
+    root.name = T('Қостанай Білім-Инновация лицейі');
+    const moving = new Set([...movers, ...people].map(p => p.obj).concat(players, clouds, ball, bus, walk.floors, Object.values(walk.looks).map(l => l.group)));
+    scene.children.forEach(top => {
+        const key = Object.keys(objectGroups).find(k => objectGroups[k] === top);      // buildings count even while the rooms view hides them
+        if (moving.has(top) || !(top.visible || key)) return;
+        const group = new THREE.Group(), all = new THREE.Box3();
+        const add = o => {
+            if (o !== top && !o.visible) return;
+            if (o.isMesh && !o.material.isShaderMaterial) {
+                const geo = geometry(o.geometry, o.material), mat = Array.isArray(o.material) ? o.material.map(material) : material(o.material);
+                if (!geo.boundingBox) geo.computeBoundingBox();
+                for (let i = 0; i < (o.isInstancedMesh ? o.count : 1); i++) {
+                    const piece = o.material.wireframe ? new THREE.LineSegments(wires(geo), mat) : new THREE.Mesh(geo, mat);
+                    piece.matrixAutoUpdate = false;
+                    piece.matrix.copy(o.matrixWorld);
+                    if (o.isInstancedMesh) { o.getMatrixAt(i, M); piece.matrix.multiply(M); }
+                    all.union(box.copy(geo.boundingBox).applyMatrix4(piece.matrix));
+                    group.add(piece);
+                }
+            }
+            o.children.forEach(add);
+        };
+        add(top);
+        if (!group.children.length || !area.containsBox(all)) return;
+        if (key) group.name = INFO[key] ? T(INFO[key].title) : key;
+        root.add(group);
+    });
+    // a cut of the endless lawn, a little lower, so that it does not flicker under the roads
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(G.x1 - G.x0, G.z1 - G.z0).rotateX(-Math.PI / 2), material(mats.outerGrass));
+    lawn.position.set((G.x0 + G.x1) / 2, -0.1, (G.z0 + G.z1) / 2);
+    root.add(lawn);
+
+    Object.assign(state, { hourOverride, seasonOverride });
+    applyEnvironment();
+    return root;
+}
+
+async function exportModel() {
+    if (!THREE.GLTFExporter) await new Promise((done, fail) => {
+        const s = document.createElement('script');
+        s.src = ROOT + 'vendor/GLTFExporter.js'; s.onload = done; s.onerror = () => { s.remove(); fail(new Error('GLTFExporter')); };
+        document.head.append(s);
+    });
+    return new Promise(done => new THREE.GLTFExporter().parse(modelForExport(), done, { binary: true }));
+}
+
+async function downloadModel(btn) {
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+    const note = btn.querySelector('[role="status"]'), date = btn.querySelector('time').dateTime;
+    btn.setAttribute('aria-disabled', 'true');
+    note.textContent = T('Файл дайындалып жатыр…');
+    await new Promise(r => setTimeout(r, 60));      // lets the note show before the work holds the page
+    try {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([await exportModel()], { type: 'model/gltf-binary' }));
+        a.download = `qostbil-3d-${date}.glb`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        note.textContent = '';
+    } catch (e) {
+        console.error(e);
+        note.textContent = T('Жүктелмеді, қайталап көріңіз');
+    }
+    btn.removeAttribute('aria-disabled');
+}
+
 window.BILCampus = {
     showFloor,
     walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry, snapshot: walkSnapshot },
@@ -4188,6 +4310,7 @@ window.BILCampus = {
     _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
     VIEWS,
     _info: () => renderer.info.render,
+    _export: exportModel,
     _renderer: () => renderer,
     _mirror: () => mirror,
     init, setView: n => setView(typeof n === 'number' ? n : VIEWS.findIndex(v => v.name === n)), sunPosition, qostanayParts, seasonOf,
