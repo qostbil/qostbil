@@ -253,6 +253,7 @@ function createMaterials() {
     mats.hedge = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
     mats.snow = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 });
 
+    mats.lampHead = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, emissive: 0x000000 });
     mats.headlight = new THREE.MeshStandardMaterial({ color: 0xfefce8, emissive: 0x000000 });
     mats.taillight = new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x000000 });
     mats.nbRoof = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, vertexColors: true });
@@ -1546,7 +1547,7 @@ function createCanopyTextSign(group, x, y, z, width, height) {
     glow.width = 1024; glow.height = 128;
     const g = glow.getContext('2d');
     g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 128);
-    g.font = ctx.font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#b9ccff';
+    g.font = ctx.font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1f4dff'; // deep neon blue: pale letters were lost on the cream canopy
     [['БІЛІМ-ИННОВАЦИЯ', 'ЛИЦЕЙІ', 240], ['BILIM-INNOVATION', 'HIGH SCHOOL', 790]].forEach(([l1, l2, cx]) => {
         g.fillText(l1, cx, 40); g.fillText(l2, cx, 90);
     });
@@ -1717,7 +1718,7 @@ function createStreetLight(x, y, z) {
     pole.castShadow = true;
     lightGroup.add(pole);
 
-    const lampHead = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, 1.2), mats.whiteTrim);
+    const lampHead = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.2, 1.2), mats.lampHead);
     lampHead.position.set(0, 6.5, 0.4);
     lightGroup.add(lampHead);
 
@@ -1987,7 +1988,8 @@ function applyEnvironment() {
     streetLights.forEach(l => { l.intensity = 2.6 * night; });
     mats.signLetter.emissive.setHex(0xffffff).multiplyScalar(0.85 * night);
     mats.signHeart.emissive.setHex(0xff1a1a).multiplyScalar(0.6 * night);
-    mats.canopyText.emissive.setHex(0xffffff).multiplyScalar(2.2 * night);
+    mats.canopyText.emissive.setHex(0xffffff).multiplyScalar(1.1 * night);
+    mats.lampHead.emissive.setHex(0xffe9b0).multiplyScalar(2 * night);
     mats.headlight.emissive.setHex(0xfff6d5).multiplyScalar(night);
     mats.taillight.emissive.setHex(0xff2020).multiplyScalar(0.2 + 0.8 * night);
     neighborMaterials.forEach(m => { m.emissive.setHex(0xffd49a).multiplyScalar(night * (late < 1 ? 0.35 : 0.9)); });
@@ -3350,6 +3352,7 @@ function init(el, opts = {}) {
     buildSkyExtras();
     buildNeighborhood();
     buildLife();
+    setupHalos();
 
     if (opts.walk) startWalk(); else setupInteraction();
     applyEnvironment();
@@ -3394,8 +3397,74 @@ function animate(t) {
     updateRain(dt, t / 1000);
     updateLife(dt, t / 1000);
     scene.fog.density = fogDensity * Math.min(1, 85 / camera.position.y); // thinner from above, so the district stays visible
+    updateHalos();
     renderMirror();
     renderer.render(scene, camera);
+}
+
+// Bloom as soft halos on the lamps and driving cars only: one draw call instead of a full-screen pass, so phones
+// can have it too and white walls or the sky never start to glow.
+let halos = null;
+function setupHalos() {
+    if (FX_OFF.includes('bloom')) return;
+    const src = [];
+    streetLights.forEach(l => src.push({ obj: l, size: 6, rgb: [1, 0.8, 0.45] }));
+    [...movers.map(m => m.obj), bus].forEach(car => car.traverse(o => {
+        if (o.material === mats.headlight) src.push({ obj: o, size: 3, rgb: [1, 0.92, 0.7], beam: 1 });
+        if (o.material === mats.taillight) src.push({ obj: o, size: 1.8, rgb: [1, 0.1, 0.06], beam: -1 });
+    }));
+    const g = new THREE.BufferGeometry(), n = src.length;
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    g.setAttribute('beam', new THREE.BufferAttribute(new Float32Array(n * 3), 3));   // where the light points; zero = all round
+    g.setAttribute('color', new THREE.Float32BufferAttribute(src.flatMap(s => s.rgb), 3));
+    g.setAttribute('size', new THREE.Float32BufferAttribute(src.map(s => s.size), 1));
+    halos = new THREE.Points(g, new THREE.ShaderMaterial({
+        uniforms: { glow: { value: 0 }, pixels: { value: 1 } },
+        vertexShader: `
+            #include <common>
+            #include <logdepthbuf_pars_vertex>
+            attribute vec3 beam, color; attribute float size;
+            uniform float pixels;
+            varying vec3 vTint;
+            void main() {
+                vec4 world = modelMatrix * vec4(position, 1.0), mvPosition = viewMatrix * world;
+                mvPosition.xyz *= 1.0 - min(0.5, 0.6 / length(mvPosition.xyz));   // in front of the lamp's own body
+                gl_Position = projectionMatrix * mvPosition;
+                gl_PointSize = pixels * size / max(1.0, -mvPosition.z);
+                float facing = dot(beam, beam) > 0.0 ? smoothstep(0.0, 0.7, dot(beam, normalize(cameraPosition - world.xyz))) : 1.0;
+                vTint = color * facing * exp(mvPosition.z * 0.004);
+                #include <logdepthbuf_vertex>
+            }`,
+        fragmentShader: `
+            #include <common>
+            #include <logdepthbuf_pars_fragment>
+            uniform float glow;
+            varying vec3 vTint;
+            void main() {
+                float r = 1.0 - min(1.0, 2.0 * length(gl_PointCoord - 0.5));
+                gl_FragColor = vec4(vTint * glow * (0.55 * r * r + 1.3 * pow(r, 6.0)), 1.0);
+                #include <logdepthbuf_fragment>
+            }`,
+        blending: THREE.AdditiveBlending, transparent: true, depthWrite: false
+    }));
+    halos.userData.src = src;
+    halos.frustumCulled = false;
+    scene.add(halos);
+}
+
+function updateHalos() {
+    if (!halos) return;
+    halos.visible = lifeNight > 0.02;
+    if (!halos.visible) return;
+    const { position, beam } = halos.geometry.attributes;
+    halos.userData.src.forEach((s, i) => {
+        const e = s.obj.matrixWorld.elements;
+        position.setXYZ(i, e[12], e[13], e[14]);
+        if (s.beam) beam.setXYZ(i, e[8] * s.beam, e[9] * s.beam, e[10] * s.beam);
+    });
+    position.needsUpdate = beam.needsUpdate = true;
+    halos.material.uniforms.glow.value = lifeNight * (state.raining ? 1.3 : 1);      // wet air scatters more light
+    halos.material.uniforms.pixels.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
 }
 
 // Puddle reflections: the scene drawn once more from below the ground. Only in the rain, near the ground and on
@@ -3429,8 +3498,11 @@ function renderMirror() {
     const rainShown = rainfall.visible;
     rainfall.visible = false;
     renderer.shadowMap.autoUpdate = false;          // last frame's shadows are good enough
+    const scale = mirror.target.height / renderer.domElement.height;  // halo size is in pixels of the picture being drawn
+    if (halos) halos.material.uniforms.pixels.value *= scale;
     renderer.setRenderTarget(mirror.target);
     renderer.render(scene, m);
+    if (halos) halos.material.uniforms.pixels.value /= scale;
     renderer.setRenderTarget(null);
     renderer.shadowMap.autoUpdate = true;
     rainfall.visible = rainShown;
