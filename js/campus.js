@@ -269,7 +269,26 @@ function createMaterials() {
     mats.carRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.6, roughness: 0.25 });
     mats.carWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3, roughness: 0.3 });
     mats.carDark = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.7, roughness: 0.25 });
+
+    // Facades get their own copies, so the panel pattern stays off cars and gym machines
+    mats.panelBlack = mats.graphiteBlack.clone();
+    mats.panelOrange = mats.brightOrange.clone();
+    mats.panelGrey = mats.slateGrey.clone();
+    mats.warehouseWall = mats.slateGrey.clone();
+    Object.entries(SURFACES).forEach(([kind, keys]) => keys.forEach(k => surface(mats[k], kind)));
 }
+
+// Effects can be compared or switched off from the address: ?off=textures
+const FX_OFF = (new URLSearchParams(location.search).get('off') || '').split(',');
+const SURFACES = {
+    asphalt: ['asphalt', 'basketballCourt', 'volleyballCourt'],
+    concrete: ['concrete'],
+    ground: ['grass', 'outerGrass', 'footballTurf', 'tartanWorkout'],
+    roof: ['flatRoof', 'redHippedRoof', 'warehouseRoof', 'nbRoof'],
+    panel: ['panelBlack', 'panelOrange', 'panelGrey'],
+    plaster: ['dormWall', 'dormPlinth', 'kppWall', 'gatePillar', 'warehouseWall']
+};
+const surface = (mat, kind) => { if (!FX_OFF.includes('textures')) BILSurfaces.apply(mat, kind); };
 
 // =========================================================================
 // 1. TERRITORY BASE & CORRECT SATELLITE ROADWAYS
@@ -293,6 +312,9 @@ function buildTerritoryAndRoadways() {
     outer.receiveShadow = true;
     scene.add(outer);
 
+    // Lawns are the lowest layer: drawn first and without depth, so rounding on these huge planes can never hide the roads
+    [outer, terr].forEach((m, i) => { m.renderOrder = i - 2; m.material.depthWrite = false; });
+
     const flat = (mat, x1, x2, z1, z2, y = 0.02) => {
         const m = new THREE.Mesh(new THREE.PlaneGeometry(x2 - x1, z2 - z1), mat);
         m.rotation.x = -Math.PI / 2;
@@ -304,8 +326,9 @@ function buildTerritoryAndRoadways() {
 
     // The plan itself: asphalt where it draws roads, concrete where it draws footpaths and pavements
     const G = PLAN_GROUND, loader = new THREE.TextureLoader();
-    [['images/ground-road.png', mats.asphalt, 0.02], ['images/ground-walk.png', mats.concrete, 0.03]].forEach(([src, base, y]) => {
-        const m = base.clone();
+    [['images/ground-road.png', 'asphalt', 0.02], ['images/ground-walk.png', 'concrete', 0.03]].forEach(([src, kind, y]) => {
+        const m = mats[kind].clone();
+        surface(m, kind);          // clone() does not copy the shader patch
         m.alphaMap = loader.load(src);
         m.alphaTest = 0.5;
         flat(m, G.x0, G.x1, G.z0, G.z1, y);
@@ -534,21 +557,21 @@ function createBlock1Group() {
     const grp = new THREE.Group();
     const { width: w, depth: d, height: h } = campusConfig.block1;
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.panelBlack);
     base.position.y = h / 2;
     base.castShadow = true;
     base.receiveShadow = true;
     grp.add(base);
 
-    const band1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.8, d + 0.1), mats.brightOrange);
+    const band1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.8, d + 0.1), mats.panelOrange);
     band1.position.y = 2.2;
     grp.add(band1);
 
-    const band2 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.9, d + 0.1), mats.slateGrey);
+    const band2 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.9, d + 0.1), mats.panelGrey);
     band2.position.y = 4.3;
     grp.add(band2);
 
-    const band3 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.3, d + 0.1), mats.brightOrange);
+    const band3 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.3, d + 0.1), mats.panelOrange);
     band3.position.y = 10.1;
     grp.add(band3);
 
@@ -611,8 +634,8 @@ function createEntranceGroup() {
     grp.add(shutter);
 
     // Orange frame with a graphite panel, rising just above the roof line
-    const pOut = new THREE.Mesh(new THREE.BoxGeometry(5.8, 7.2, 0.5), mats.brightOrange);
-    const pIn = new THREE.Mesh(new THREE.BoxGeometry(4.3, 6.0, 0.6), mats.graphiteBlack);
+    const pOut = new THREE.Mesh(new THREE.BoxGeometry(5.8, 7.2, 0.5), mats.panelOrange);
+    const pIn = new THREE.Mesh(new THREE.BoxGeometry(4.3, 6.0, 0.6), mats.panelBlack);
     pOut.position.set(3.0, 8.0, 0.25);
     pIn.position.set(3.0, 7.9, 0.25);
     grp.add(pOut, pIn);
@@ -660,13 +683,13 @@ function createAdditionGroup() {
     const grp = new THREE.Group();
     const { width: w, depth: d, height: h } = campusConfig.addition;
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.panelBlack);
     base.position.y = h / 2;
     base.castShadow = true;
     base.receiveShadow = true;
     grp.add(base);
 
-    const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.4, d + 0.1), mats.brightOrange);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.4, d + 0.1), mats.panelOrange);
     band.position.y = 2.2;
     grp.add(band);
 
@@ -691,7 +714,7 @@ function createBlock2Group() {
     const grp = new THREE.Group();
     const { width: w, depth: d, height: h } = campusConfig.block2;
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.graphiteBlack);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.panelBlack);
     base.position.y = h / 2;
     base.castShadow = true;
     base.receiveShadow = true;
@@ -699,7 +722,7 @@ function createBlock2Group() {
 
     for (let fl = 0; fl < 4; fl++) {
         const stripeY = 2.2 + fl * 3.6;
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 2.5, d + 0.12), mats.brightOrange);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 2.5, d + 0.12), mats.panelOrange);
         stripe.position.y = stripeY;
         stripe.castShadow = true;
         grp.add(stripe);
@@ -707,7 +730,7 @@ function createBlock2Group() {
     }
 
     // South end wall accent (IMG_4103 match)
-    const southEndAccent = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, h * 0.74, 0.25), mats.brightOrange);
+    const southEndAccent = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, h * 0.74, 0.25), mats.panelOrange);
     southEndAccent.position.set(w * 0.08, h * 0.52, d / 2 + 0.12);
     grp.add(southEndAccent);
 
@@ -1047,7 +1070,7 @@ function createWarehouseGroup() {
     const w = 44, d = 14, h = 6.2;
 
     // Industrial Siding Body
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.slateGrey);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.warehouseWall);
     body.position.y = h / 2;
     body.castShadow = true;
     body.receiveShadow = true;
@@ -2861,6 +2884,7 @@ function buildNeighborhood() {
     for (const kind of ['h', 'w']) {
         const [map, emissiveMap] = facadeTextures(kind === 'w');
         const mat = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0x000000, roughness: 0.8, vertexColors: true });
+        surface(mat, 'plaster');
         neighborMaterials.push(mat);
         walls[kind] = Object.assign(triangleBatch(), { mat });
     }
@@ -3194,6 +3218,32 @@ function setupLighting() {
     scene.add(sunLight);
 }
 
+// Color grade: done inside each material's shader, so it costs no extra render pass on phones.
+// The sky and fog colours are drawn as they are; vignette and film grain are CSS on .is-graded.
+function setupGrade() {
+    if (FX_OFF.includes('grade')) return;
+    // Material colours are written as screen (sRGB) values and come out washed out. A full conversion (2.2) turns
+    // the black facade and asphalt into holes, so this goes only part of the way.
+    const lib = THREE.ShaderLib.physical;
+    lib.fragmentShader = lib.fragmentShader.replace('vec4( diffuse, opacity )', 'vec4( pow( diffuse, vec3( 1.55 ) ), opacity )')
+        .replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = 0.6 * pow( emissive, vec3( 1.8 ) );'); // lit windows keep their warm colour
+    const chunk = THREE.ShaderChunk;
+    chunk.tonemapping_pars_fragment = chunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `
+        vec3 CustomToneMapping( vec3 color ) {
+            vec3 c = sqrt( ACESFilmicToneMapping( color ) );
+            c += 0.25 * c * ( 1.0 - c ) * ( c - 0.4 );                       // a little contrast
+            float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+            c = mix( vec3( l ), c, 0.9 );
+            c += vec3( -0.008, 0.004, 0.03 ) * ( 1.0 - smoothstep( 0.0, 0.5, l ) ); // cool shadows that never reach pure black
+            c *= mix( vec3( 1.0 ), vec3( 1.03, 1.0, 0.94 ), smoothstep( 0.45, 1.0, l ) ); // warm light
+            c = clamp( c, 0.0, 1.0 );
+            return c * c;
+        }`);
+    renderer.toneMapping = THREE.CustomToneMapping;
+    renderer.toneMappingExposure = 0.95;
+    container.classList.add('is-graded');
+}
+
 function webglAvailable() {
     try {
         const c = document.createElement('canvas');
@@ -3222,6 +3272,7 @@ function init(el, opts = {}) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
+    setupGrade();
     container.appendChild(renderer.domElement);
     renderer.domElement.setAttribute('aria-label', 'Лицей аумағының 3D моделі');
     renderer.domElement.style.cursor = 'grab';
@@ -3297,6 +3348,7 @@ window.BILCampus = {
     _walk: () => ({ walk, groundAt, blocked, roomAt }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _info: () => renderer.info.render,
+    _renderer: () => renderer,
     init, setView: n => setView(typeof n === 'number' ? n : VIEWS.findIndex(v => v.name === n)), sunPosition, qostanayParts, seasonOf,
     setHour(h) { state.hourOverride = h; applyEnvironment(); },
     setSeason(s) { state.seasonOverride = s; applyEnvironment(); }
