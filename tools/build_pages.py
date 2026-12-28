@@ -243,7 +243,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 
   <div class="sheet glass" id="tools-list">
     <button type="button" id="btn-rooms" aria-pressed="false">{icon("door-open")}Кабинеттер</button>
-    <a href="walk.html">{icon("footprints")}Ішінде жүру</a>
+    <a href="walk.html">{icon("footprints")}<span>Ішінде жүру<small>3D жобаны жақсартуға үлес қосыңыз</small></span></a>
     <button type="button" data-sheet="campus-panel" aria-expanded="false" aria-controls="campus-panel">{icon("cloud-sun")}Мезгіл мен уақыт</button>
   </div>
 
@@ -366,6 +366,10 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
     <!--lang-->
   </div>
   <p class="walk-help glass">Жүру: W A S D немесе көрсеткілер, жүгіру: Shift. Айналып қарау: көріністі тінтуірмен сүйреңіз. Мектеп пен жатақханаға басты есіктен кіресіз, қалаға басты қақпаның ашық есігінен шығасыз.</p>
+  <div class="walk-hint glass" id="walk-hint" role="note" hidden>
+    <p><b>3D жобаны дамытуға үлес қосыңыз.</b> <span>Өзгерткіңіз келетін жерге барып, «Фото қосу» батырмасын басыңыз да, сол жердің өз фотоңызды жүктеңіз. Lyceum Life аккаунты керек.</span></p>
+    <button type="button" id="hint-close" aria-label="Жабу">{icon("x")}</button>
+  </div>
   <div class="walk-pad" aria-label="Жүру батырмалары">
     <button type="button" class="glass" data-walk="f" aria-label="Алға">{icon("chevron-up")}</button>
     <button type="button" class="glass" data-walk="l" aria-label="Солға">{icon("chevron-left")}</button>

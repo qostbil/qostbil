@@ -10,7 +10,7 @@
   <meta property="og:image" content="../images/gallery/school.jpg">
   <meta name="theme-color" content="#1b1e25">
   <link rel="icon" type="image/png" href="../images/favicon.png">
-  <link rel="stylesheet" href="../css/style.css?v=4185245d">
+  <link rel="stylesheet" href="../css/style.css?v=04ef5523">
 </head>
 <body class="app">
 <main id="main">
@@ -22,6 +22,10 @@
     <details class="lang"><summary aria-label="Language: English"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span>Eng</span></summary><ul class="glass"><li><a href="../walk.html" lang="kk" hreflang="kk">Қазақша</a></li><li><a href="../ru/walk.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../en/walk.html" lang="en" hreflang="en" aria-current=true>English</a></li></ul></details>
   </div>
   <p class="walk-help glass">Walk: W A S D or the arrow keys, run: Shift. Look around: drag the view with the mouse. Enter the school or the dormitory by the main door; the open wicket of the main gate leads out to the city.</p>
+  <div class="walk-hint glass" id="walk-hint" role="note" hidden>
+    <p><b>Help improve the 3D project.</b> <span>Go to the place you want to change, press “Add photo” and upload your own photo of it. You need a Lyceum Life account.</span></p>
+    <button type="button" id="hint-close" aria-label="Close"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+  </div>
   <div class="walk-pad" aria-label="Movement buttons">
     <button type="button" class="glass" data-walk="f" aria-label="Forward"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m18 15-6-6-6 6" /></svg></button>
     <button type="button" class="glass" data-walk="l" aria-label="Left"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button>
@@ -108,6 +112,6 @@
 <script src="../js/campus.js?v=38771e84"></script>
 <script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>
 <script src="../js/main.js?v=c8731e81"></script>
-<script src="../js/walk-ui.js?v=fc8f47e0"></script>
+<script src="../js/walk-ui.js?v=03d0e688"></script>
 </body>
 </html>
