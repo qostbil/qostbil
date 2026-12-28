@@ -2243,7 +2243,10 @@ function setView(i) {
     flying = true;
     controls.autoRotate = false;
     if (roomsFloor) showFloor(0);
-    if ($('view-name')) $('view-name').textContent = v.name;
+    if ($('view-name')) {
+        $('view-name').textContent = $('view-name').parentElement.title = v.name;
+        document.querySelectorAll('[data-view-icon]').forEach(s => { s.hidden = s.dataset.viewIcon !== v.id; });
+    }
     document.querySelectorAll('[data-view]').forEach((b, k) => { b.classList.toggle('is-active', k === viewIndex); b.setAttribute('aria-pressed', k === viewIndex); });
     container.parentElement.classList.toggle('is-touring', viewIndex > 0);
 }
