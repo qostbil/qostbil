@@ -337,7 +337,7 @@ function buildTerritoryAndRoadways() {
 
     // The plan itself: asphalt where it draws roads, concrete where it draws footpaths and pavements
     const G = PLAN_GROUND, loader = new THREE.TextureLoader();
-    [['images/ground-road.png', 'asphalt', 0.02], ['images/ground-walk.png', 'concrete', 0.03]].forEach(([src, kind, y]) => {
+    [[ROOT + 'images/ground-road.png', 'asphalt', 0.02], [ROOT + 'images/ground-walk.png', 'concrete', 0.03]].forEach(([src, kind, y]) => {
         const m = mats[kind].clone();
         surface(m, kind);          // clone() does not copy the shader patch
         m.alphaMap = loader.load(src);
@@ -1330,7 +1330,7 @@ function createSignGroup() {
     heart.position.set(-1.75, 1.55, -0.22);
     heart.castShadow = true;
     grp.add(heart);
-    const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load('images/logo.png'), transparent: true }));
+    const logo = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load(ROOT + 'images/logo.png'), transparent: true }));
     logo.position.set(-1.75, 1.6, 0.3);
     grp.add(logo);
 
@@ -1814,9 +1814,10 @@ function pickGlass() {
 // =========================================================================
 // INFO SHOWN WHEN A VISITOR CLICKS A BUILDING
 // =========================================================================
+const T = window.BIL_T, ROOT = document.documentElement.lang === 'kk' ? '' : '../';   // js/i18n.js; the Russian and English pages are one folder down
 const INFO = {
     block1:      { title: '1-корпус және спорт залы', text: 'Лицейдің бас ғимараты. Екінші қабаттағы панорамалық терезелердің артында — спорт залы.', link: 'life.html#sport', img: 'images/gallery/school.jpg' },
-    entrance:    { title: 'Басты кіреберіс', text: '«Білім-Инновация лицейі — Bilim-Innovation High School». Оқушылар мен қонақтар осы есіктен кіреді.', link: 'about.html', img: 'images/gallery/school.jpg' },
+    entrance:    { title: 'Басты кіреберіс', text: 'Қостанай Білім-Инновация лицейінің басты есігі. Оқушылар мен қонақтар осы есіктен кіреді.', link: 'about.html', img: 'images/gallery/school.jpg' },
     addition:    { title: 'Байланыстырушы корпус', text: 'Бірінші және екінші корпустарды жалғайтын екі қабатты ғимарат.', link: 'about.html' },
     block2:      { title: '2-корпус (оқу корпусы)', text: '4 қабатты оқу корпусы: сыныптар, зертханалар және кабинеттер.', link: 'teachers.html' },
     dormitory:   { title: 'Жатақхана', text: 'Жатақхана лицейдің әр оқушысына беріледі. Тәрбиешілер, медбике және күніне алты рет тамақ.', link: 'life.html#dorm' },
@@ -2203,7 +2204,7 @@ function updateHud(env, elev) {
     const dn = $('btn-daynight');
     if (dn) {
         dn.querySelectorAll('[data-when]').forEach(e => { e.hidden = (e.dataset.when === 'night') !== isNight; });
-        dn.setAttribute('aria-label', isNight ? 'Күндізгі көрініске ауысу' : 'Түнгі көрініске ауысу');
+        dn.setAttribute('aria-label', T(isNight ? 'Күндізгі көрініске ауысу' : 'Түнгі көрініске ауысу'));
     }
     const live = state.hourOverride == null && !state.seasonOverride && state.rainOverride == null;
     const rainBtn = $('btn-rain');
@@ -2251,7 +2252,7 @@ function setView(i) {
     controls.autoRotate = false;
     if (roomsFloor) showFloor(0);
     if ($('view-name')) {
-        $('view-name').textContent = $('view-name').parentElement.title = v.name;
+        $('view-name').textContent = $('view-name').parentElement.title = T(v.name);
         document.querySelectorAll('[data-view-icon]').forEach(s => { s.hidden = s.dataset.viewIcon !== v.id; });
     }
     document.querySelectorAll('[data-view]').forEach((b, k) => { b.classList.toggle('is-active', k === viewIndex); b.setAttribute('aria-pressed', k === viewIndex); });
@@ -2287,11 +2288,11 @@ function isDescendant(o, root) { for (; o; o = o.parent) if (o === root) return 
 function showInfo(key) {
     const card = $('campus-info'), info = INFO[key];
     if (!card || !info) return;
-    card.querySelector('[data-info-title]').textContent = info.title;
-    card.querySelector('[data-info-text]').textContent = info.text;
+    card.querySelector('[data-info-title]').textContent = T(info.title);
+    card.querySelector('[data-info-text]').textContent = T(info.text);
     const img = card.querySelector('[data-info-img]');
     img.hidden = !info.img;
-    if (info.img) { img.src = info.img; img.alt = info.title; }
+    if (info.img) { img.src = ROOT + info.img; img.alt = T(info.title); }
     const link = card.querySelector('[data-info-link]');
     link.hidden = !info.link;
     if (info.link) link.href = info.link;
@@ -2324,7 +2325,7 @@ function setupInteraction() {
             el.style.cursor = hit ? 'pointer' : 'grab';
             if (!tip) return;
             if (hit && INFO[hit.key]) {
-                tip.textContent = INFO[hit.key].title;
+                tip.textContent = T(INFO[hit.key].title);
                 const r = container.getBoundingClientRect();
                 tip.style.transform = 'translate(' + (e.clientX - r.left + 14) + 'px,' + (e.clientY - r.top + 14) + 'px)';
                 tip.hidden = false;
@@ -2338,7 +2339,7 @@ function setupInteraction() {
     if (grid) VIEWS.forEach((v, i) => {
         const b = document.createElement('button');
         b.type = 'button'; b.dataset.view = v.id;
-        b.innerHTML = '<img src="images/views/' + v.id + '.jpg" alt="" width="240" height="160" loading="lazy">' + v.name;
+        b.innerHTML = '<img src="' + ROOT + 'images/views/' + v.id + '.jpg" alt="" width="240" height="160" loading="lazy">' + T(v.name);
         b.classList.toggle('is-active', i === viewIndex); b.setAttribute('aria-pressed', i === viewIndex);
         b.addEventListener('click', () => setView(i));
         grid.append(b);
@@ -2871,7 +2872,7 @@ function buildFloor(f, k, open, bare = []) {
         if (inStair(r.x, r.z)) return;
         if (!bare.includes(r.id)) furn.push(...furnishRoom(r, name, k));
         if (!name || /склад/i.test(name) || !(open || walk.on)) return;
-        addLabel(QUIET.test(name) ? makeSign(name) : makeRoomLabel(name), r.x, r.z);
+        addLabel(QUIET.test(name) ? makeSign(name) : makeRoomLabel(T(name)), r.x, r.z);
     });
     // nothing stands in front of a door: long units are cut there, smaller things are left out
     const clear = p.doors.map(([x, z, w, d]) => (w > d ? [x, z - 0.8, w, d + 1.6] : [x - 0.8, z, w + 1.6, d]));
@@ -3326,7 +3327,7 @@ function updateWalk(dt) {
     const hud = $('walk-where');
     if (hud) {
         const p = walkHere(), { x, z } = walk.pos, edge = Math.min(x - TOWN[0], z - TOWN[1], TOWN[2] - x, TOWN[3] - z) < 1;
-        const text = edge ? 'Карта осы жерде бітеді' : !p.f ? p.name : p.f + '-қабат' + (QUIET.test(p.name) ? '' : ' · ' + p.name);
+        const text = T(edge ? 'Карта осы жерде бітеді' : !p.f ? p.name : p.f + '-қабат' + (QUIET.test(p.name) ? '' : ' · ' + p.name));
         if (hud.textContent !== text) hud.textContent = text;
     }
 }
@@ -3808,7 +3809,7 @@ function init(el, opts = {}) {
     setupGrade();
     setupMirror();
     container.appendChild(renderer.domElement);
-    renderer.domElement.setAttribute('aria-label', 'Лицей аумағының 3D моделі');
+    renderer.domElement.setAttribute('aria-label', T('Лицей аумағының 3D моделі'));
     renderer.domElement.style.cursor = 'grab';
 
     controls = new THREE.OrbitControls(camera, renderer.domElement);
