@@ -342,11 +342,16 @@ body.app { --header-h: 0px; background: #1b1e25; overflow: hidden; }
 .walk .is-bad, .walk-dialog .msg.is-bad { color: #ffb4a8; }
 .walk .btn:disabled { opacity: .5; cursor: default; }
 .walk .btn { font-weight: 700; } .walk .btn-primary { color: var(--on-amber); }
-#add-preview { max-height: 240px; border-radius: 16px; justify-self: start; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 8px; }
+.pair > span { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.pair img { width: 100%; max-height: 240px; object-fit: contain; object-position: left; border-radius: 14px; }
+#compare-pair .pair img { max-height: 60dvh; }
+#dlg-compare { width: min(1200px, calc(100% - 24px)); }
+@media (max-width: 600px) { #compare-pair .pair { grid-auto-flow: row; } }
 .place-group { display: flex; flex-wrap: wrap; gap: 8px; }
 .place-group button, .photo button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 16px; background: rgba(255,255,255,.12); text-align: left; font-size: .92rem; }
 #photo-filter { margin-top: 12px; }
-#photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+#photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
 .photo { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 20px; background: rgba(255,255,255,.08); font-size: .9rem; overflow-wrap: anywhere; }
 .photo.is-picked { box-shadow: 0 0 0 3px var(--amber); }
 .photo label { position: relative; cursor: pointer; }

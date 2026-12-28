@@ -3101,6 +3101,15 @@ function walkHere() {
     return { ...(walkPlaces().find(p => p.f === f && p.k === b.k && p.G.has(b.lx, b.lz)) || { id: 'C-' + b.k + '-' + f, name: 'Дәліз', f }), at };
 }
 
+// what the walker sees now, as a JPEG; drawn afresh because the browser clears the 3D canvas after each frame
+function walkSnapshot() {
+    renderer.render(scene, camera);
+    const src = renderer.domElement, k = Math.min(1, 1280 / Math.max(src.width, src.height)), c = document.createElement('canvas');
+    c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.8));
+}
+
 // stand at a saved point, or at a free spot of the place facing its middle
 function walkTo(id, at) {
     const p = walkPlaces().find(q => q.id === id);
@@ -3984,7 +3993,7 @@ function renderMirror() {
 
 window.BILCampus = {
     showFloor,
-    walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry },
+    walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry, snapshot: walkSnapshot },
     _walk: () => ({ walk, groundAt, blocked }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
