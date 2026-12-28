@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     };
     const content: Anthropic.Beta.BetaContentBlockParam[] = [];
     for (const [i, r] of rows.entries()) {
-      const [photo, view] = await Promise.all([read(`${r.author}/${r.id}.jpg`), read(`${r.author}/${r.id}-view.jpg`)]);
+      const [photo, view] = await Promise.all([read(`${r.author ?? 'guest'}/${r.id}.jpg`), read(`${r.author ?? 'guest'}/${r.id}-view.jpg`)]);
       if (!photo) return json({ error: 'Фото ашылмады' }, 404);
       const [ox, oz] = b.geometry?.origin ?? [0, 0], yaw = Number(r.at?.yaw) || 0;      // yaw 0 looks north, grows to the west
       const camera = { x: r.at?.x - ox, z: r.at?.z - oz, looks: ['north', 'west', 'south', 'east'][((Math.round(yaw / (Math.PI / 2)) % 4) + 4) % 4] };
