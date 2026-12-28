@@ -83,43 +83,43 @@ const campusConfig = {
     },
     football: {
         name: "6. Футбол алаңы (40×20м)",
-        posX: 30,
-        posZ: -16,
+        posX: 35.5,
+        posZ: -20.5,
         rotY: 0,
         width: 40,
         depth: 20,
         height: 2.2,
-        default: { posX: 30, posZ: -16, rotY: 0 }
+        default: { posX: 35.5, posZ: -20.5, rotY: 0 }
     },
     workout: {
         name: "7. ТРЕНАЖЕР аймағы (10×20м)",
-        posX: 4,
-        posZ: -16,
+        posX: 6,
+        posZ: -21.5,
         rotY: 0,
         width: 10,
         depth: 20,
         height: 2.6,
-        default: { posX: 4, posZ: -16, rotY: 0 }
+        default: { posX: 6, posZ: -21.5, rotY: 0 }
     },
     basketball: {
         name: "8. Баскетбол алаңы (28м × 15м)",
         posX: 24,
-        posZ: -41,
+        posZ: -47.5,
         rotY: 0,
         width: 28,
         depth: 15,
         height: 3.5,
-        default: { posX: 24, posZ: -41, rotY: 0 }
+        default: { posX: 24, posZ: -47.5, rotY: 0 }
     },
     volleyball: {
         name: "9. Волейбол алаңы (18м × 9м)",
         posX: 52,
-        posZ: -41,
+        posZ: -47.5,
         rotY: 0,
         width: 18,
         depth: 9,
         height: 3.5,
-        default: { posX: 52, posZ: -41, rotY: 0 }
+        default: { posX: 52, posZ: -47.5, rotY: 0 }
     },
     warehouse: {
         name: "10. Арқа қойма ғимараты (44м × 14м)",
@@ -142,14 +142,14 @@ const campusConfig = {
         default: { posX: -73.5, posZ: 22, rotY: 0 }
     },
     rect_gazebo: {
-        name: "12. Төртбұрышты күрке (Алаң мен Жатақхана арасы)",
-        posX: 58,
-        posZ: -14,
+        name: "12. Төртбұрышты күрке (Алаң мен жатақхана артындағы жол арасы)",
+        posX: 17.1,
+        posZ: -4.7,
         rotY: 0,
-        width: 6.0,
-        depth: 4.2,
-        height: 3.6,
-        default: { posX: 58, posZ: -14, rotY: 0 }
+        width: 2.8,
+        depth: 2.9,
+        height: 2.9,
+        default: { posX: 17.1, posZ: -4.7, rotY: 0 }
     },
     sign: {
         name: "13. «I ❤ BIL» 3D стеласы",
@@ -251,17 +251,17 @@ function createMaterials() {
     mats.kppPlinth = new THREE.MeshStandardMaterial({ color: 0x4a7ba6, roughness: 0.8 });
     mats.kppBlueRoof = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.3, metalness: 0.2 });
     mats.bushGreen = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
-    mats.treeTrunk = new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.9 });
+    mats.treeTrunk = new THREE.MeshStandardMaterial({ color: 0x5b4a3c, roughness: 0.9 });
     mats.birchTrunk = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
     mats.treeLeaves = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
     mats.pineLeaves = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.75 });
     mats.metalFence = new THREE.MeshStandardMaterial({ color: 0x09090b, metalness: 0.8, roughness: 0.2 });
+    mats.pitchFence = new THREE.MeshStandardMaterial({ color: 0x1f5a41, roughness: 0.6 });
     mats.chainlinkFence = new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true, transparent: true, opacity: 0.4 });
     mats.sportsYellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.3 });
 
     // Seasonal-only materials
     mats.outerGrass = new THREE.MeshStandardMaterial({ color: 0x1f4b2c, roughness: 0.95 });
-    mats.hedge = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
     mats.snow = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 });
 
     mats.lampHead = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, emissive: 0x000000 });
@@ -363,6 +363,13 @@ function buildTerritoryAndRoadways() {
         if (x > 44 && x < 58) continue;            // zebra crossing (drawn on the plan)
         for (const lz of x < AVENUE_E - 8 ? [64.4, 68.1, 80.5] : [80.5]) flat(whiteLineMat, x, x + 4.5, lz - 0.12, lz + 0.12, 0.05);
     }
+
+    // kerbs of the yard and the road behind the dormitory
+    [[10.4, 10.55, -11.5, -2.2], [10.4, 99.5, -2.35, -2.2], [-0.5, 10.55, -11.55, -11.4], [6.5, 99.5, 0.9, 1.05]].forEach(([xa, xb, za, zb]) => {
+        const kerb = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.12, zb - za), mats.concrete);
+        kerb.position.set((xa + xb) / 2, 0.06, (za + zb) / 2);
+        scene.add(kerb);
+    });
 
     buildBusStop(-8.6, 49.6);
 }
@@ -779,6 +786,7 @@ function createBlock2Group() {
 // =========================================================================
 // 6. DORMITORY (78x16m, 5 floors, Hipped Roof & Maroon/Beige Cladding)
 // =========================================================================
+const DORM_BACK_DOORS = [24.1, 60.8];     // world x, from the photo and the satellite picture
 function createDormitoryGroup() {
     const grp = new THREE.Group();
     const w = 78, d = 16, h = 18.5;
@@ -803,9 +811,25 @@ function createDormitoryGroup() {
         const wy = 2.4 + fl * 3.3;
         for (let x = -w/2 + 3.5; x <= w/2 - 3.5; x += 3.8) {
             createClassWindow(grp, x, wy, d/2 + 0.08, 1.8, 1.9, 'front');
-            createClassWindow(grp, x, wy, -d/2 - 0.08, 1.8, 1.9, 'back');
+            if (fl || !DORM_BACK_DOORS.some(b => Math.abs(b - campusConfig.dormitory.posX - x) < 2)) createClassWindow(grp, x, wy, -d/2 - 0.08, 1.8, 1.9, 'back');
         }
     }
+
+    // the west end is clad in cream siding
+    const siding = new THREE.Mesh(new THREE.BoxGeometry(0.06, h - 2.4, d), new THREE.MeshStandardMaterial({ color: 0xddcfa6, roughness: 0.7 }));
+    siding.position.set(-w / 2 - 0.03, 2.4 + (h - 2.4) / 2, 0);
+    grp.add(siding);
+
+    // rear entrances: door, step and a flat canopy on two posts
+    const part = (mat, x, y, z, bw, bh, bd) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; grp.add(m); };
+    DORM_BACK_DOORS.forEach(wx => {
+        const x = wx - campusConfig.dormitory.posX, z = -d / 2;
+        part(mats.concrete, x, 0.09, z - 1.05, 3.2, 0.18, 2.1);
+        part(mats.whiteTrim, x, 1.33, z - 0.1, 1.5, 2.3, 0.12);
+        part(mats.slateGrey, x, 1.28, z - 0.17, 1.25, 2.15, 0.06);
+        part(mats.whiteTrim, x, 2.85, z - 1.1, 3.4, 0.16, 2.2);
+        [-1.4, 1.4].forEach(a => part(mats.metalFence, x + a, 1.45, z - 2.04, 0.09, 2.7, 0.09));
+    });
 
     const porchW = 8.0, porchH = 3.4, porchD = 3.0;
     const porch = new THREE.Mesh(new THREE.BoxGeometry(porchW, porchH, porchD), mats.whiteTrim);
@@ -1039,6 +1063,7 @@ function createVolleyballGroup() {
     return grp;
 }
 
+const PITCH_GATE = -6;       // the gate in the pitch fence, metres from the middle of its south side
 function createSportsFence(group, width, depth, height) {
     const hw = width / 2, hd = depth / 2;
     const postGeo = new THREE.CylinderGeometry(0.06, 0.06, height);
@@ -1046,14 +1071,14 @@ function createSportsFence(group, width, depth, height) {
     // Fence posts around perimeter
     for (let x = -hw; x <= hw; x += 4) {
         for (let z of [-hd, hd]) {
-            const p = new THREE.Mesh(postGeo, mats.metalFence);
+            const p = new THREE.Mesh(postGeo, mats.pitchFence);
             p.position.set(x, height / 2, z);
             group.add(p);
         }
     }
     for (let z = -hd; z <= hd; z += 4) {
         for (let x of [-hw, hw]) {
-            const p = new THREE.Mesh(postGeo, mats.metalFence);
+            const p = new THREE.Mesh(postGeo, mats.pitchFence);
             p.position.set(x, height / 2, z);
             group.add(p);
         }
@@ -1064,9 +1089,18 @@ function createSportsFence(group, width, depth, height) {
     mesh1.position.set(0, height / 2, -hd);
     group.add(mesh1);
 
-    const mesh2 = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mats.chainlinkFence);
-    mesh2.position.set(0, height / 2, hd);
-    group.add(mesh2);
+    // the south side has the gate; every side has a rail at the top and in the middle
+    for (const [x0, x1] of [[-hw, PITCH_GATE - 1.2], [PITCH_GATE + 1.2, hw]]) {
+        const mesh2 = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, height), mats.chainlinkFence);
+        mesh2.position.set((x0 + x1) / 2, height / 2, hd);
+        group.add(mesh2);
+    }
+    const rail = (x, y, z, w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.pitchFence); m.position.set(x, y, z); group.add(m); };
+    [-1.2, 1.2].forEach(a => rail(PITCH_GATE + a, height / 2, hd, 0.1, height, 0.1));
+    rail(0, height, hd, width, 0.06, 0.06);
+    rail((-hw + PITCH_GATE - 1.2) / 2, height / 2, hd, hw + PITCH_GATE - 1.2, 0.06, 0.06);
+    rail((hw + PITCH_GATE + 1.2) / 2, height / 2, hd, hw - PITCH_GATE - 1.2, 0.06, 0.06);
+    [height / 2, height].forEach(y => { rail(0, y, -hd, width, 0.06, 0.06); [-hw, hw].forEach(x => rail(x, y, 0, 0.06, 0.06, depth)); });
 
     const mesh3 = new THREE.Mesh(new THREE.PlaneGeometry(depth, height), mats.chainlinkFence);
     mesh3.position.set(-hw, height / 2, 0);
@@ -1223,64 +1257,40 @@ function createOctagonalGazeboGroup() {
 }
 
 // =========================================================================
-// 13. UPGRADED: RECTANGULAR GAZEBO (PICNIC PAVILION BETWEEN FIELD & DORM)
+// 13. SMALL SQUARE GAZEBO BETWEEN THE PITCH AND THE ROAD BEHIND THE DORMITORY
 // =========================================================================
 function createRectangularGazeboGroup() {
     const grp = new THREE.Group();
-    const w = 6.0, d = 4.2, h = 2.6;
-
-    // Wooden Deck Platform
-    const base = new THREE.Mesh(new THREE.BoxGeometry(w, 0.25, d), mats.gazeboFloor);
-    base.position.y = 0.125;
+    const w = 2.8, d = 2.9, h = 2.0, x1 = w / 2 - 0.05, z1 = d / 2 - 0.05;
+    const bar = (x, y, z, bw, bh, bd, rx = 0, rz = 0) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mats.gazeboWood);
+        m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = true;
+        grp.add(m);
+    };
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), mats.gazeboFloor);
+    base.position.y = 0.06;
     base.receiveShadow = true;
     grp.add(base);
 
-    // 6 Timber Posts with Knee Braces
-    const postGeo = new THREE.BoxGeometry(0.18, h, 0.18);
-    for (let px of [-w/2 + 0.3, 0, w/2 - 0.3]) {
-        for (let pz of [-d/2 + 0.3, d/2 - 0.3]) {
-            const post = new THREE.Mesh(postGeo, mats.gazeboWood);
-            post.position.set(px, h / 2 + 0.25, pz);
-            post.castShadow = true;
-            grp.add(post);
+    [-z1, -0.5, 0.5, z1].forEach(z => bar(-x1, h / 2, z, 0.1, h, 0.1));        // the entry is in the middle of the west side
+    [-z1, 0, z1].forEach(z => bar(x1, h / 2, z, 0.1, h, 0.1));
+    [-z1, z1].forEach(z => { bar(0, h, z, w, 0.1, 0.1); bar(0, 0.95, z, w, 0.07, 0.07); });
+    [-x1, x1].forEach(x => bar(x, h, 0, 0.1, 0.1, d));
+    bar(x1, 0.95, 0, 0.07, 0.07, d);
+    // crossed boards under the rails, a bench along the three closed sides
+    const cross = Math.atan2(0.75, w), side = Math.atan2(0.75, z1), front = Math.atan2(0.75, z1 - 0.5);
+    [-cross, cross].forEach(a => [-z1, z1].forEach(z => bar(0, 0.55, z, Math.hypot(0.75, w - 0.1), 0.06, 0.04, 0, a)));
+    [-side, side].forEach(a => [-z1 / 2, z1 / 2].forEach(z => bar(x1, 0.55, z, 0.04, 0.06, Math.hypot(0.75, z1), a)));
+    [-1, 1].forEach(k => {
+        const z = k * (z1 + 0.5) / 2;
+        bar(-x1, 0.95, z, 0.07, 0.07, z1 - 0.5);
+        [-front, front].forEach(a => bar(-x1, 0.55, z, 0.04, 0.06, Math.hypot(0.75, z1 - 0.5), a));
+        bar(0.1, 0.48, k * (z1 - 0.25), w - 0.5, 0.06, 0.35);
+    });
+    bar(x1 - 0.25, 0.48, 0, 0.35, 0.06, d - 0.9);
 
-            // Knee braces
-            const brace = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.08), mats.gazeboWood);
-            brace.position.set(px * 0.9, h + 0.1, pz * 0.9);
-            brace.rotation.z = px < 0 ? -0.5 : 0.5;
-            grp.add(brace);
-        }
-    }
-
-    // X-Braced Railings on 3 sides
-    const railMat = mats.gazeboWood;
-    // Back
-    const backRail = new THREE.Mesh(new THREE.BoxGeometry(w - 0.6, 0.08, 0.1), railMat);
-    backRail.position.set(0, 0.85, -d/2 + 0.3);
-    grp.add(backRail);
-
-    // Central Picnic Table & Two Benches inside!
-    const tTable = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.08, 1.1), railMat);
-    tTable.position.set(0, 0.9, 0);
-    grp.add(tTable);
-
-    for (let tx of [-1.2, 1.2]) {
-        const tLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.65), mats.metalFence);
-        tLeg.position.set(tx, 0.55, 0);
-        grp.add(tLeg);
-    }
-
-    // 2 Benches along table
-    for (let bz of [-1.1, 1.1]) {
-        const bSeat = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.08, 0.4), railMat);
-        bSeat.position.set(0, 0.5, bz);
-        grp.add(bSeat);
-    }
-
-    // 4-Sided Hipped Roof
-    const roofGeo = createHippedRoofGeometryEW(w + 0.8, 1.5, d + 0.8, 1.0);
-    const roof = new THREE.Mesh(roofGeo, mats.gazeboRoof);
-    roof.position.y = h + 0.25;
+    const roof = new THREE.Mesh(createHippedRoofGeometryEW(w + 0.5, 0.8, d + 0.5, 1.4), mats.gazeboRoof);
+    roof.position.y = h + 0.05;
     roof.castShadow = true;
     grp.add(roof);
 
@@ -1693,32 +1703,60 @@ function buildFenceAndPerimeter() {
 }
 
 function buildCampusTreesAndFlora() {
-    for (let x = 6; x <= 82; x += 1.2) createSquareBush(x, 0.45, 3.2);   // hedge behind the dormitory
-
     // Trees as drawn on the road plan (printed by tools/plan_ground.py); pines along the gate road and by the avenue
-    const planTrees = [[10.0,-28.9],[25.2,-28.9],[40.5,-28.9],[-64.3,-22.7],[-80.4,-22.7],[-48.0,-22.7],[-7.3,-15.6],[-8.2,-11.6],[-7.3,-7.5],[14.1,-3.5],[29.3,-3.5],[44.6,-3.5],[-68.3,4.7],[-64.2,4.7],[-60.1,4.7],[-56.1,4.6],[-94.8,9.3],[-75.3,16.8],[-98.7,18.9],[-79.4,18.9],[-79.4,24.0],[-56.0,24.9],[-72.3,26.0],[-76.4,27.1],[-99.2,27.1],[-56.1,29.0],[-10.3,31.1],[-3.2,31.1],[65.9,31.1],[6.0,31.1],[75.1,31.1],[-30.6,32.1],[-19.5,32.1],[-56.0,33.1],[-3.2,39.2],[62.9,39.2],[-83.4,40.3],[-68.3,40.3],[-24.6,41.3],[16.1,41.3],[-34.7,41.3],[-14.4,41.3],[6.0,41.3]];
+    const planTrees = [[-64.3,-22.7],[-80.4,-22.7],[-48.0,-22.7],[-7.3,-15.6],[-8.2,-11.6],[-7.3,-7.5],[-68.3,4.7],[-64.2,4.7],[-60.1,4.7],[-56.1,4.6],[-94.8,9.3],[-75.3,16.8],[-98.7,18.9],[-79.4,18.9],[-79.4,24.0],[-56.0,24.9],[-72.3,26.0],[-76.4,27.1],[-99.2,27.1],[-56.1,29.0],[-10.3,31.1],[-3.2,31.1],[65.9,31.1],[6.0,31.1],[75.1,31.1],[-30.6,32.1],[-19.5,32.1],[-56.0,33.1],[-3.2,39.2],[62.9,39.2],[-83.4,40.3],[-68.3,40.3],[-24.6,41.3],[16.1,41.3],[-34.7,41.3],[-14.4,41.3],[6.0,41.3]];
     planTrees.forEach(([x, z]) => {
-        const type = z > 38 || (x > -57 && x < -55) ? 'pine' : z < -25 || (x > -9 && x < -7) || (z > -5 && z < -2) ? 'birch' : 'deciduous';
+        const type = z > 38 || (x > -57 && x < -55) ? 'pine' : (x > -9 && x < -7) ? 'birch' : 'deciduous';
         createRealisticTree(x, 0, z, type);
     });
     // Grove behind block 2 (satellite photo; the plan leaves it out)
     [[-30, -40], [-24, -44], [-18, -40], [-13, -45], [-28, -47], [-20, -48], [-15, -38]].forEach(([x, z]) => createRealisticTree(x, 0, z, 'deciduous'));
 
+    // Behind the school, from the photo out of the 4th floor window (tall old trees) ...
+    [[4.4, -12.9], [6.7, -12.7], [8.3, -12.5], [8.5, -14.7], [10.5, -14.6], [34.6, -4.8], [36.9, -4.4], [49.3, -5.1], [62, -5.2], [66, -7]].forEach(([x, z]) => createRealisticTree(x, 0, z, 'deciduous', 1.4));
+    createRealisticTree(12, 0, -5.6, 'deciduous');
+    // ... and the grove north of the pitch and by block 2, from the satellite photo
+    [[-5.4, -33], [-5, -25.7], [-1.5, -29.5], [-6, -20.5], [-1.5, -16.5], [3, -35], [9, -36.5], [15, -35], [21, -36.8], [27, -34.8], [33, -36.6], [39, -35], [45, -36.8], [51, -35], [57, -36.6], [63, -35], [69, -36.5]].forEach(([x, z]) => createRealisticTree(x, 0, z, 'deciduous', 1.2));
+
     createStreetLight(-52, 0, 11);
     createStreetLight(-8, 0, 17);
     createStreetLight(35, 0, 25.5);
     createStreetLight(75, 0, 25.5);
-    createStreetLight(28, 0, -4);
+    createStreetLight(9.9, 0, -7.2);
 }
 
 const trunks = [];   // [x, z] of trees and lamp posts, for the walk
-function createRealisticTree(x, y, z, type) {
+// bare trunk and branches in one geometry; three shapes shared by all trees
+const treeShapes = [];
+function treeShape(k) {
+    if (treeShapes[k]) return treeShapes[k];
+    const pos = [], nor = [], up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+    const limb = (from, dir, len, r, level) => {
+        const g = new THREE.CylinderGeometry(r * 0.6, r, len, level < 2 ? 6 : 3, 1, true).toNonIndexed();
+        g.applyMatrix4(new THREE.Matrix4().compose(from.clone().addScaledVector(dir, len / 2), q.setFromUnitVectors(up, dir), one));
+        pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
+        if (level === 3) return;
+        const n = level ? 4 : 6;
+        for (let i = 0; i < n; i++) {
+            const a = i * 2.4 + k + Math.random() * 0.8, lean = 0.45 + Math.random() * 0.4;
+            const side = new THREE.Vector3(Math.cos(a), 0.15, Math.sin(a)).multiplyScalar(lean);
+            limb(from.clone().addScaledVector(dir, len * (0.5 + 0.5 * i / (n - 1))), dir.clone().add(side).normalize(), len * (level ? 0.62 : 0.6), r * 0.5, level + 1);
+        }
+    };
+    limb(new THREE.Vector3(), up.clone(), 3.6, 0.18, 0);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    return (treeShapes[k] = geo);
+}
+
+function createRealisticTree(x, y, z, type, size = 1) {
     trunks.push([x, z]);
     const tree = new THREE.Group();
     const trunkMat = type === 'birch' ? mats.birchTrunk : mats.treeTrunk;
     const trunkH = type === 'pine' ? 4.5 : 3.6;
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.45, trunkH), trunkMat);
-    trunk.position.y = trunkH / 2;
+    const trunk = new THREE.Mesh(type === 'pine' ? new THREE.CylinderGeometry(0.25, 0.45, trunkH) : treeShape(trunks.length % 3), trunkMat);
+    if (type === 'pine') trunk.position.y = trunkH / 2;
     trunk.castShadow = true;
     tree.add(trunk);
 
@@ -1734,13 +1772,9 @@ function createRealisticTree(x, y, z, type) {
             tree.add(cone);
         }
     } else {
-        for (let k = 0; k < 4; k++) {
-            const br = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.11, 2.4, 5), trunkMat);
-            const a = k * Math.PI / 2 + 0.4;
-            br.position.set(Math.cos(a) * 0.45, trunkH + 0.6, Math.sin(a) * 0.45);
-            br.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6);
-            tree.add(br);
-        }
+        const lime = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.19, 0.9, 8, 1, true), mats.whiteTrim);   // whitewashed foot
+        lime.position.y = 0.45;
+        tree.add(lime);
         const foliageColor = type === 'birch' ? mats.treeLeaves : mats.bushGreen;
         const blobs = type === 'birch' ? 5 : 7;
         for (let b = 0; b < blobs; b++) {
@@ -1756,16 +1790,8 @@ function createRealisticTree(x, y, z, type) {
 
     tree.position.set(x, y, z);
     tree.rotation.y = Math.random() * Math.PI * 2;
-    tree.scale.setScalar(0.85 + Math.random() * 0.4);
+    tree.scale.setScalar(size * (0.85 + Math.random() * 0.4));
     scene.add(tree);
-}
-
-function createSquareBush(x, y, z) {
-    const bush = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.9, 0.95), mats.hedge);
-    bush.position.set(x, y, z);
-    bush.castShadow = true;
-    bush.receiveShadow = true;
-    scene.add(bush);
 }
 
 function createStreetLight(x, y, z) {
@@ -1921,11 +1947,11 @@ const SEASON_LOOKS = {
     snow: {
         grass: 0xeef3f8, outerGrass: 0xe2e8ef, footballTurf: 0xe9eff5, tartanWorkout: 0xe9eef4,
         basketballCourt: 0xe6ecf2, volleyballCourt: 0xe6ecf2, flatRoof: 0xf1f5f9, redHippedRoof: 0xe8e4e6,
-        warehouseRoof: 0xeef2f6, nbRoof: 0xeef2f6, gazeboRoof: 0xeae6e8, kppBlueRoof: 0xe9eef5, hedge: 0xe5ebf1, pineLeaves: 0x1d4a33
+        warehouseRoof: 0xeef2f6, nbRoof: 0xeef2f6, gazeboRoof: 0xeae6e8, kppBlueRoof: 0xe9eef5, pineLeaves: 0x1d4a33
     },
-    spring: { grass: 0x4e9a48, outerGrass: 0x3f7f3b, treeLeaves: 0x86efac, bushGreen: 0x4ade80, hedge: 0x22c55e },
+    spring: { grass: 0x4e9a48, outerGrass: 0x3f7f3b, treeLeaves: 0x86efac, bushGreen: 0x4ade80 },
     summer: {},
-    autumn: { grass: 0x7d8a40, outerGrass: 0x5d6631, treeLeaves: 0xfacc15, bushGreen: 0xea580c, hedge: 0x65a30d }
+    autumn: { grass: 0x7d8a40, outerGrass: 0x5d6631, treeLeaves: 0xfacc15, bushGreen: 0xea580c }
 };
 
 function applySeasonLook(look, leaves) {
@@ -2232,9 +2258,9 @@ const VIEWS = [
     { id: 'block2', name: '2-корпус', pos: [-2, 14, 40], look: [-18, 8, 0] },
     { id: 'dormitory', name: 'Жатақхана', pos: [4, 20, 62], look: [42, 7, 10] },
     { id: 'park', name: 'Саябақ', pos: [-58, 6, 38], look: [-74, 2.5, 20] },
-    { id: 'football', name: 'Футбол алаңы', pos: [66, 13, -34], look: [28, 0, -15] },
-    { id: 'courts', name: 'Баскетбол, волейбол', pos: [38, 17, -68], look: [37, 0, -36] },
-    { id: 'workout', name: 'Тренажерлер', pos: [-5, 8, 0], look: [4, 1, -17] },
+    { id: 'football', name: 'Футбол алаңы', pos: [71.5, 13, -38], look: [33, 0, -19] },
+    { id: 'courts', name: 'Баскетбол, волейбол', pos: [38, 17, -74], look: [37, 0, -43] },
+    { id: 'workout', name: 'Тренажерлер', pos: [-3, 8, -4], look: [6, 1, -22] },
     { id: 'gate', name: 'Күзет бекеті', pos: [-38, 7, 58], look: [-53, 2, 40] },
     { id: 'avenue', name: 'Даңғыл жақтан', pos: [-6, 14, 92], look: [-28, 6, 0] },
     { id: 'back', name: 'Артқы жақтан', pos: [-15, 42, -92], look: [-8, 0, -6] },
@@ -2732,6 +2758,23 @@ function facade(k, f, sill, winTop, top, doorTop) {
     return { dark, orange };
 }
 
+// blue mountains with snowy ridges, after the photo of the 4th floor
+function muralTexture() {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = 512; c.height = 896;
+    const sky = g.createLinearGradient(0, 0, 0, 896);
+    [[0, '#14263f'], [0.35, '#1f4a78'], [0.7, '#2f7fae'], [1, '#173a5c']].forEach(([t, col]) => sky.addColorStop(t, col));
+    g.fillStyle = sky; g.fillRect(0, 0, 512, 896);
+    [['#3f77a8', 130, 60], ['#dfeaf2', 175, 70], ['#2a5f92', 215, 65], ['#8fc0dc', 330, 55], ['#1d4872', 370, 60], ['#e8f1f6', 520, 45], ['#2c6d9f', 555, 50], ['#5fa3c9', 700, 40], ['#16375a', 735, 45]].forEach(([col, y, a], i) => {
+        g.fillStyle = col; g.beginPath(); g.moveTo(0, 896);
+        for (let x = 0; x <= 512; x += 8) g.lineTo(x, y + a * Math.sin(x / 95 + i * 1.7) + a * 0.35 * Math.sin(x / 31 + i * 2.3));
+        g.lineTo(512, 896); g.fill();
+    });
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+}
+
 // one floor of one building as a group in building coordinates, the same for the walk and the rooms view;
 // open = without the ceiling and everything above CUT, to look in from above; bare = ids of rooms without the automatic furniture
 const CUT = 3.05;
@@ -2816,7 +2859,7 @@ function buildFloor(f, k, open, bare = []) {
     if (WALL_H > WIN_TOP) g.add(boxes(p.windows, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + (WIN_TOP + WALL_H) / 2, z + d / 2, w, WALL_H - WIN_TOP, d)));
     // doors: lintel over the opening, leaf standing open about 70 degrees from its hinge
     g.add(boxes(p.doors, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + (DOOR_H + WALL_H) / 2, z + d / 2, w, WALL_H - DOOR_H, d)));
-    g.add(boxes(p.doors, mats.doorLeaf, ([x, z, w, d]) => {
+    g.add(boxes(p.doors, k === 'block2' && f === 4 ? mats.whiteTrim : mats.doorLeaf, ([x, z, w, d]) => {
         const along = w > d, L = Math.max(w, d) - 0.1, a = along ? 1.2 : Math.PI / 2 + 1.2;
         const hx = along ? x + 0.05 : x + w / 2, hz = along ? z + d / 2 : z + 0.05;
         q.setFromAxisAngle(up, -a);
@@ -2853,11 +2896,24 @@ function buildFloor(f, k, open, bare = []) {
         // wall between the two flights, and on the top floor a rail where the way up would start
         const div = [[STRIP + fr.run / 2, half, fr.run, 0.12]];
         if (top) div.push([STRIP, half / 2, 0.06, half]);
-        const divH = top ? 1.0 : WALL_H;
-        g.add(boxes(div, mats.roomWall, ([u, t, su, st2]) => {
+        // [height of the bottom, height]: a wall, or on the top floor three white rails
+        const bars = top ? [[0.3, 0.04], [0.62, 0.04], [0.96, 0.05]] : [[0, WALL_H]];
+        g.add(boxes(div.flatMap(r => bars.map(b => [...r, ...b])), top ? mats.whiteTrim : mats.roomWall, ([u, t, su, st2, y, h]) => {
             const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
-            box(x, base + divH / 2, z, sx, divH, sz);
+            box(x, base + y + h / 2, z, top ? Math.max(sx, 0.05) : sx, h, sz);
         }));
+        if (top) g.add(boxes([[STRIP, 0.05], [STRIP, half], [STRIP + fr.run / 2, half], [STRIP + fr.run, half]], mats.whiteTrim, ([u, t]) => {
+            const [x, z] = fr.toPlan(u, t);
+            box(x, base + 0.5, z, 0.05, 1, 0.05);
+        }));
+        if (k === 'block2' && top && st[5] === 0) {                    // the painted wall by the hall of the 4th floor
+            if (!mats.mural) mats.mural = new THREE.MeshStandardMaterial({ map: muralTexture(), roughness: 0.9 });
+            const [x, z] = fr.toPlan(fr.L - 0.06, half), y0 = base - H / 2, y1 = base + WALL_H;
+            const wall = new THREE.Mesh(new THREE.PlaneGeometry(fr.T, y1 - y0), mats.mural);
+            wall.position.set(x, (y0 + y1) / 2, z);
+            wall.rotation.y = Math.PI;                                   // looks north, to the hall
+            g.add(wall);
+        }
         div.forEach(([u, t, su, st2]) => {
             const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
             solids.push([x - sx / 2, z - sz / 2, sx, sz]);
@@ -2957,10 +3013,10 @@ const TOWN = [-370, -330, 370, 355];        // how far the walk goes: the street
 // yard places: [id, name, x0, z0, x1, z1, start x, start z, look-at x, look-at z]; the streets after the campus, the last one is everywhere else
 const YARD = [
     ['Y-entrance', 'Басты кіреберіс', -58, 3, -36, 14, -48.5, 13.5, -48.5, 3],
-    ['Y-football', 'Футбол алаңы', 9, -28, 51, -4, 30, -6, 30, -16],
-    ['Y-workout', 'Тренажер аймағы', -2, -27, 9, -5, 3.5, -5.6, 4, -16],
-    ['Y-basketball', 'Баскетбол алаңы', 9, -49, 39, -32, 24, -33, 24, -41],
-    ['Y-volleyball', 'Волейбол алаңы', 42, -46, 62, -35, 52, -35.4, 52, -41],
+    ['Y-football', 'Футбол алаңы', 14.5, -32.5, 56.5, -7, 29.5, -8, 35.5, -20.5],
+    ['Y-workout', 'Тренажер аймағы', -2, -32, 12, -10.6, 1, -11, 6, -21.5],
+    ['Y-basketball', 'Баскетбол алаңы', 9, -56, 39, -38.5, 24, -39.5, 24, -47.5],
+    ['Y-volleyball', 'Волейбол алаңы', 42, -53, 62, -41.5, 52, -41.9, 52, -47.5],
     ['Y-park', 'Саябақ', -105, 14, -58, 44.2, -66, 17, -73.5, 22],
     ['Y-dorm', 'Жатақхана алды', 2, 20, 99.5, 44.2, 40, 36, 44, 20],
     ['Y-gate', 'Басты қақпа', -58, 30, -40, 44.2, -48, 32, -51, 44],
@@ -3021,13 +3077,13 @@ const touches = (x, z, rx, rz, rw, rd) => {
     return (x - nx) ** 2 + (z - nz) ** 2 < RADIUS * RADIUS;
 };
 
-// solid things in the yard as [x, z, width, depth]; the ball court fence has a gap in the middle of its south side
+// solid things in the yard as [x, z, width, depth]; the ball court fence has a gate in its south side
 let yardSolids = null, cars = [];
 function yardBlocked(x, z) {
     if (x < TOWN[0] || z < TOWN[1] || x > TOWN[2] || z > TOWN[3]) return true;
     if (!yardSolids) {
         const rect = (k, pad = 0) => { const c = campusConfig[k]; return [c.posX - c.width / 2 - pad, c.posZ - c.depth / 2 - pad, c.width + pad * 2, c.depth + pad * 2]; };
-        const kp = campusConfig.kpp, s = campusConfig.sign, fb = campusConfig.football, hw = 20.5, hd = 11.5;
+        const kp = campusConfig.kpp, s = campusConfig.sign, fb = campusConfig.football, gz = campusConfig.rect_gazebo, hw = 20.5, hd = 11.5;
         yardSolids = [
             ...SHELLS.map(k => rect(k)), rect('dormitory', 0.4), rect('warehouse', 0.2), rect('kpp'),
             // handrail, turnstile and the short rail beside it; its arms let the walker through
@@ -3036,8 +3092,10 @@ function yardBlocked(x, z) {
             [kp.posX + KPP_BARRIER[0] - 0.23, kp.posZ + KPP_BARRIER[1] - 0.23, 0.45, 0.45],
             [s.posX - s.depth / 2, s.posZ - s.width / 2, s.depth, s.width],          // the sign is turned by 90 degrees
             [fb.posX - hw, fb.posZ - hd, hw * 2, 0.05], [fb.posX - hw, fb.posZ - hd, 0.05, hd * 2], [fb.posX + hw, fb.posZ - hd, 0.05, hd * 2],
-            [fb.posX - hw, fb.posZ + hd, hw - 1.2, 0.05], [fb.posX + 1.2, fb.posZ + hd, hw - 1.2, 0.05],
-            [5.5, 2.7, 77, 1],                                                       // hedge behind the dormitory
+            [fb.posX - hw, fb.posZ + hd, hw + PITCH_GATE - 1.2, 0.05], [fb.posX + PITCH_GATE + 1.2, fb.posZ + hd, hw - PITCH_GATE - 1.2, 0.05],
+            // sides of the small gazebo, open to the west; posts of the canopies behind the dormitory
+            [gz.posX - 1.4, gz.posZ - 1.45, 2.8, 0.1], [gz.posX - 1.4, gz.posZ + 1.35, 2.8, 0.1], [gz.posX + 1.3, gz.posZ - 1.45, 0.1, 2.9], [gz.posX - 1.4, gz.posZ - 1.45, 0.1, 0.95], [gz.posX - 1.4, gz.posZ + 0.5, 0.1, 0.95],
+            ...DORM_BACK_DOORS.flatMap(x => [-1.4, 1.4].map(a => [x + a - 0.06, 1.9, 0.12, 0.12])),
             // campus fence: the west gate and the wicket of the main gate stand open (buildFenceAndPerimeter)
             [-105.5, -56.5, 205.5, 0.05], [-105.5, -56.5, 0.05, 101.1], [100, -56.5, 0.05, 101.1],
             [-99.9, 44.6, 47.5, 0.05], [-50.9, 44.6, 150.9, 0.05], ...[-105.5, -99.9, -52.4, -50.9].map(px => [px - 0.1, 44.5, 0.2, 0.2]),
@@ -3507,7 +3565,7 @@ function buildLife() {
         [[55, 21], [-3.5, 22], [-15, 21], [-18, 20.5]],               // dormitory <-> block 2
         [[-45, 5.5], [-47.6, 14], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [-20, 47.8], [-9, 48]], // school -> main wicket -> bus stop
         [[47, 21], [-44, 22.3], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
-        [[60, 22], [-3.5, 22], [-3.5, 0], [27, 0], [27, -7]],         // dormitory <-> football pitch
+        [[60, 22], [-3.5, 22], [-3.5, -0.6], [29.5, -0.6], [29.5, -13]],         // dormitory <-> football pitch
         [[-64, 14], [-82, 14], [-82, 28], [-64, 28], [-64, 14]],      // park around the gazebo
         [[-200, 47.6], [200, 47.6]],                                  // pavement along the avenue
         [[200, 86.2], [-200, 86.2]]
@@ -3527,15 +3585,15 @@ function buildLife() {
         scene.add(p);
     }
 
-    // Pupils playing football: two teams chase the ball around the pitch (x 10..50, z -25..-7)
+    // Pupils playing football: two teams chase the ball around the pitch (x 15.5..55.5, z -30.5..-10.5)
     const kits = [0xdc2626, 0x2563eb].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
     ball = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), mats.whiteTrim);
-    ball.position.set(30, 0.22, -16);
-    ball.userData.to = new THREE.Vector3(30, 0.22, -16);
+    ball.position.set(35.5, 0.22, -20.5);
+    ball.userData.to = new THREE.Vector3(35.5, 0.22, -20.5);
     scene.add(ball);
     for (let i = 0; i < 10; i++) {
         const p = makePerson(kits[i % 2], skin, legs);
-        p.position.set(14 + Math.random() * 32, 0, -24 + Math.random() * 16);
+        p.position.set(19.5 + Math.random() * 32, 0, -28.5 + Math.random() * 16);
         p.userData.home = p.position.clone();
         p.userData.speed = 3 + Math.random() * 1.5;
         players.push(p);
@@ -3686,7 +3744,7 @@ function updateLife(dt, t) {
             p.userData.legs[0].rotation.x = p.userData.arms[1].rotation.x = swing;
             p.userData.legs[1].rotation.x = p.userData.arms[0].rotation.x = -swing;
         } else if (i % 5 < 2 && ball.position.distanceTo(ball.userData.to) < 0.5) {
-            ball.userData.to.set(12 + Math.random() * 36, 0.22, -24 + Math.random() * 16); // kick
+            ball.userData.to.set(17.5 + Math.random() * 36, 0.22, -28.5 + Math.random() * 16); // kick
         }
     });
     if (play) {

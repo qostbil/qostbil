@@ -61,6 +61,16 @@ for y in range(628, 657):
         rp[x, y], wp[x, y] = (0, 255) if y >= 643 else (255, 0)
 # close the 1-3 px holes left by text, arrows and the frame line
 road = road.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+# Behind the dormitory the plan was corrected by a photo from the 4th floor window and the satellite picture:
+# a wide asphalt yard with its corner at x 10.4, z -2.2, a 3 m road along the dormitory, no road north of the yard.
+def rect(mask, xa, za, xb, zb, value):
+    a, b = [(round(ANCHOR_PX[0] + (x - ANCHOR_M[0]) * K), round(ANCHOR_PX[1] + (z - ANCHOR_M[1]) * K)) for x, z in ((xa, za), (xb, zb))]
+    mask.paste(value, (*a, min(b[0], mask.size[0]), b[1]))
+rect(road, -5.2, -45, 101, 3, 0)
+rect(walk, -5.2, -45, 101, 3.8, 0)
+rect(road, -5, -11.4, 10.4, 0.9, 255)
+rect(road, 10, -2.2, 101, 0.9, 255)
+rect(road, -5, 0.5, 4.6, 4, 255)
 size = (img.size[0] * UP, img.size[1] * UP)
 road.resize(size, Image.NEAREST).save('images/ground-road.png', optimize=True)
 walk.resize(size, Image.NEAREST).save('images/ground-walk.png', optimize=True)
