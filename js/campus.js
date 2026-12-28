@@ -208,8 +208,10 @@ function createMaterials() {
 
     // Dormitory walls & plinth
     mats.dormRoof = new THREE.MeshStandardMaterial({ color: 0x6e2a33, roughness: 0.5, metalness: 0.1 });
-    mats.dormWall = new THREE.MeshStandardMaterial({ color: 0xdabf88, roughness: 0.65 });
-    mats.dormPlinth = new THREE.MeshStandardMaterial({ color: 0x4a1a22, roughness: 0.55 });
+    mats.dormWall = new THREE.MeshStandardMaterial({ color: 0xe3cd9c, roughness: 0.65 });
+    mats.porchBand = new THREE.MeshStandardMaterial({ color: 0xeef1f3, roughness: 0.5 });
+    mats.porchGlass = new THREE.MeshStandardMaterial({ color: 0x24343a, roughness: 0.08, metalness: 0.3, transparent: true, opacity: 0.6 });
+    mats.dormPlinth = new THREE.MeshStandardMaterial({ color: 0x5c1c22, roughness: 0.55 });
 
     // Gazebos Wood & Roof
     mats.gazeboWood = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.75 });
@@ -298,7 +300,9 @@ const SURFACES = {
     ground: ['grass', 'outerGrass', 'footballTurf', 'tartanWorkout'],
     roof: ['flatRoof', 'redHippedRoof', 'dormRoof', 'warehouseRoof', 'nbRoof'],
     panel: ['panelBlack', 'panelOrange', 'panelGrey'],
-    plaster: ['dormWall', 'dormPlinth', 'warehouseWall']
+    siding: ['dormWall', 'dormPlinth'],
+    ribbed: ['porchBand'],
+    plaster: ['warehouseWall']
 };
 const surface = (mat, kind) => { if (!FX_OFF.includes('textures')) BILSurfaces.apply(mat, kind, !FX_OFF.includes('relief')); };
 
@@ -787,13 +791,13 @@ function createBlock2Group() {
 // =========================================================================
 // 6. DORMITORY (78x16m, 5 floors, Hipped Roof & Maroon/Beige Cladding)
 // =========================================================================
-const DORM_PORCH = { x: 46, w: 9.5, d: 5.8 };
+const DORM_PORCH = { x: 45.4, w: 11.1, d: 5.7 };   // from the photo of the entrance: under the 11th wide window
 const DORM_BACK_DOORS = [24.1, 60.8];     // world x, from the photo and the satellite picture
 function createDormitoryGroup() {
     const grp = new THREE.Group();
     // sizes, rows and columns measured on the photo from the avenue (length 78 m given)
     const w = 78, d = 16, h = 15.2, PLINTH = 3.5;
-    const part = (mat, x, y, z, bw, bh, bd) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; grp.add(m); };
+    const part = (mat, x, y, z, bw, bh, bd) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; grp.add(m); return m; };
     part(mats.dormWall, 0, h / 2, 0, w, h, d);
     part(mats.dormPlinth, 0, PLINTH / 2, 0, w + 0.1, PLINTH, d + 0.1);
 
@@ -827,14 +831,27 @@ function createDormitoryGroup() {
         [-1, 1].forEach(m => part(mats.dormPlinth, m * (w / 2 - 0.05), h / 2, k * (d / 2 + 0.05), 0.16, h, 0.16));
     });
 
+    // wide white frame; in the wide ones a narrow casement with a small pane above it stands between two fixed panes
+    const dormWindow = (x, y, z, ww, turn) => {
+        const win = new THREE.Group(), H = 1.2;
+        const bar = (mat, bx, by, bz, bw, bh, bd) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(bx, by, bz); win.add(m); };
+        addFrame(win, ww, H, 0.15, 0.2);
+        bar(pickGlass(), 0, 0, 0.04, ww, H, 0.04);
+        const m0 = ww > 1.2 ? -0.13 * ww : -0.5 * ww, m1 = ww > 1.2 ? 0.16 * ww : 0.5 * ww;
+        if (ww > 1.2) [m0, m1].forEach(mx => bar(mats.whiteTrim, mx, 0, 0.07, 0.07, H, 0.06));
+        bar(mats.whiteTrim, (m0 + m1) / 2, H * 0.17, 0.07, m1 - m0, 0.07, 0.06);
+        win.position.set(x, y, z);
+        win.rotation.y = turn;
+        grp.add(win);
+    };
     const cols = [[-33.77, 0.95], ...Array.from({ length: 20 }, (_, i) => [-30.23 + i * 3.16, 1.8]), [33.58, 0.95]];
     for (let fl = 0; fl < 5; fl++) {
-        const wy = fl ? 2.32 + fl * 2.76 : 2.4, wh = fl ? 1.2 : 1.4;
+        const wy = 2.32 + fl * 2.76;
         cols.forEach(([x, ww]) => {
-            if (fl || Math.abs(x - 2) > 5) createClassWindow(grp, x, wy, d / 2 + 0.08, ww, wh, 'front');
-            if (fl || !DORM_BACK_DOORS.some(b => Math.abs(b - campusConfig.dormitory.posX - x) < 2)) createClassWindow(grp, x, wy, -d / 2 - 0.08, ww, wh, 'back');
+            if (fl || Math.abs(x + campusConfig.dormitory.posX - DORM_PORCH.x) > 6) dormWindow(x, wy, d / 2, ww, 0);
+            if (fl || !DORM_BACK_DOORS.some(b => Math.abs(b - campusConfig.dormitory.posX - x) < 2)) dormWindow(x, wy, -d / 2, ww, Math.PI);
         });
-        if (fl) [0.2, 2.6].forEach(z => createClassWindow(grp, -w / 2 - 0.08, wy, z, 1.1, 1.2, 'side_west'));
+        if (fl) [0.2, 2.6].forEach(z => dormWindow(-w / 2, wy, z, 1.1, -Math.PI / 2));
     }
 
     // rear entrances: door, step and a flat canopy on two posts
@@ -847,16 +864,32 @@ function createDormitoryGroup() {
         [-1.4, 1.4].forEach(a => part(mats.metalFence, x + a, 1.45, z - 2.04, 0.09, 2.7, 0.09));
     });
 
-    // main entrance: a porch with a white fascia and a low roof (place from the satellite picture)
-    const px = DORM_PORCH.x - campusConfig.dormitory.posX, { w: pw, d: pd } = DORM_PORCH;
-    part(mats.concrete, px, 0.09, d / 2 + pd / 2, pw, 0.18, pd);
-    part(mats.whiteTrim, px, 3.7, d / 2 + pd / 2, pw, 0.9, pd);
-    [-1, 1].forEach(k => part(mats.whiteTrim, px + k * (pw / 2 - 0.25), 1.7, d / 2 + pd - 0.3, 0.4, 3.1, 0.4));
-    part(mats.whiteTrim, px, 1.55, d / 2 + 0.12, 3.6, 2.75, 0.12);
-    [-1, 1].forEach(k => part(mats.glass, px + k * 0.85, 1.5, d / 2 + 0.19, 1.5, 2.4, 0.06));
-    const porchRoof = new THREE.Mesh(createHippedRoofGeometryEW(pw + 0.2, 0.8, pd + 0.2, 2.5), mats.dormRoof);
-    porchRoof.position.set(px, 4.15, d / 2 + pd / 2);
-    grp.add(porchRoof);
+    // main entrance, measured on its photo: a glazed porch between red walls under a deep white ribbed band
+    const px = DORM_PORCH.x - campusConfig.dormitory.posX, { w: pw, d: pd } = DORM_PORCH, z0 = d / 2, z1 = d / 2 + pd, TOP = 3.3;
+    part(mats.concrete, px, 0.03, z0 + pd / 2, pw, 0.06, pd);
+    part(mats.concrete, px - 0.65, 0.05, z1 + 0.35, 8.9, 0.1, 0.7);
+    [-1, 1].forEach(k => {
+        part(mats.dormPlinth, px + k * (pw / 2 - 0.05), TOP / 2, z0 + pd / 2, 0.1, TOP, pd);
+        part(mats.dormPlinth, px + k * (pw / 2 - 0.25), TOP / 2, z1 - 0.05, 0.4, TOP, 0.1);
+        part(mats.whiteTrim, px + k * (pw / 2), TOP / 2, z1, 0.09, TOP, 0.09);
+        part(mats.whiteTrim, px + k * 4.95, TOP / 2, z1, 0.22, TOP, 0.12);
+    });
+    part(mats.porchBand, px, TOP + 0.52, z0 + (pd + 0.35) / 2, pw + 0.6, 1.04, pd + 0.35);
+    part(mats.whiteTrim, px, TOP + 1.05, z0 + (pd + 0.35) / 2, pw + 0.66, 0.06, pd + 0.41);
+    part(mats.dormRoof, px, TOP + 1.07, z0 + pd / 2, pw + 0.3, 0.06, pd - 0.1);
+    const glazing = part(mats.porchGlass, px, TOP / 2, z1 - 0.02, 9.7, TOP - 0.1, 0.02);
+    glazing.castShadow = false;
+    // [x from the middle, width] of the posts, then the bars at the bottom, the middle, above the doors and on top
+    [[-3.5, 0.08], [-2.5, 0.08], [-1.79, 0.15], [-1.13, 0.08], [-0.12, 0.08], [1.46, 0.46], [2.74, 0.08], [3.85, 0.08]].forEach(([x, bw]) => part(mats.whiteTrim, px + x, TOP / 2, z1 + 0.01, bw, TOP, 0.1));
+    [0.06, 0.76, 2.25, TOP - 0.05].forEach(y => part(mats.whiteTrim, px, y, z1, 9.7, 0.08, 0.08));
+    [-3.0, -0.62].forEach(x => {                                     // two doors: a frame of their own and a handle
+        [-0.45, 0.45].forEach(k => part(mats.whiteTrim, px + x + k, 1.12, z1 + 0.04, 0.1, 2.16, 0.07));
+        [0.1, 2.17].forEach(y => part(mats.whiteTrim, px + x, y, z1 + 0.04, 0.9, 0.1, 0.07));
+        part(mats.whiteTrim, px + x - 0.36, 1.05, z1 + 0.13, 0.04, 0.36, 0.05);
+    });
+    // the way from the porch into the building
+    part(mats.whiteTrim, px, 1.2, z0 + 0.08, 1.9, 2.4, 0.08);
+    part(mats.slateGrey, px, 1.15, z0 + 0.13, 1.6, 2.2, 0.06);
 
     return grp;
 }
@@ -3136,7 +3169,7 @@ function yardBlocked(x, z) {
             [fb.posX - hw, fb.posZ + hd, hw + PITCH_GATE - 1.2, 0.05], [fb.posX + PITCH_GATE + 1.2, fb.posZ + hd, hw - PITCH_GATE - 1.2, 0.05],
             // sides of the small gazebo, open to the west; posts of the canopies behind the dormitory
             [gz.posX - 1.4, gz.posZ - 1.45, 2.8, 0.1], [gz.posX - 1.4, gz.posZ + 1.35, 2.8, 0.1], [gz.posX + 1.3, gz.posZ - 1.45, 0.1, 2.9], [gz.posX - 1.4, gz.posZ - 1.45, 0.1, 0.95], [gz.posX - 1.4, gz.posZ + 0.5, 0.1, 0.95],
-            ...[-1, 1].map(k => [DORM_PORCH.x + k * (DORM_PORCH.w / 2 - 0.25) - 0.2, 19.5 + DORM_PORCH.d, 0.4, 0.4]),
+            [DORM_PORCH.x - DORM_PORCH.w / 2, 20, DORM_PORCH.w, DORM_PORCH.d],
             ...DORM_BACK_DOORS.flatMap(x => [-1.4, 1.4].map(a => [x + a - 0.06, 1.9, 0.12, 0.12])),
             // campus fence: the west gate and the wicket of the main gate stand open (buildFenceAndPerimeter)
             [-105.5, -56.5, 205.5, 0.05], [-105.5, -56.5, 0.05, 101.1], [100, -56.5, 0.05, 101.1],
@@ -3603,11 +3636,11 @@ function buildLife() {
 
     // Lyceum pupils (js/student.js) and passers-by on the pavement
     const routes = [
-        [[30, 21], [-8, 22], [-40, 22], [-45, 12], [-45, 5.5]],       // dormitory <-> main entrance
-        [[55, 21], [-3.5, 22], [-15, 21], [-18, 20.5]],               // dormitory <-> block 2
+        [[44.8, 26.8], [39, 27.2], [37, 23], [-8, 22], [-40, 22], [-45, 12], [-45, 5.5]],       // dormitory <-> main entrance
+        [[42.4, 26.8], [38.6, 27.2], [36.6, 23], [-3.5, 22], [-15, 21], [-18, 20.5]],               // dormitory <-> block 2
         [[-45, 5.5], [-47.6, 14], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [-20, 47.8], [-9, 48]], // school -> main wicket -> bus stop
-        [[47, 21], [-44, 22.3], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
-        [[60, 22], [-3.5, 22], [-3.5, -0.6], [29.5, -0.6], [29.5, -13]],         // dormitory <-> football pitch
+        [[44.8, 26.8], [39, 27.2], [37, 23], [-44, 22.3], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
+        [[42.4, 26.8], [38.6, 27.2], [36.6, 23], [-3.5, 22], [-3.5, -0.6], [29.5, -0.6], [29.5, -13]],         // dormitory <-> football pitch
         [[-64, 14], [-82, 14], [-82, 28], [-64, 28], [-64, 14]],      // park around the gazebo
         [[-200, 47.6], [200, 47.6]],                                  // pavement along the avenue
         [[200, 86.2], [-200, 86.2]]
