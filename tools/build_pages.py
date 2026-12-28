@@ -184,35 +184,86 @@ def write(name, body, title, desc, extra_head='', scripts='', app=False):     # 
             f.write(re.sub(r'(<h1>[^<]*?)(«?\w+[-–]\w+»?)', r'\1<span style="white-space:nowrap">\2</span>', text))
 
 # ---------------------------------------------------------------- data
-STAFF_YEAR = '2026–2027'  # change once a year, together with the two lists
-LEADERS = [
-    ('Sadyrbayev_Darkhan', 'Садырбаев Дархан', 'Директор'),
-    ('Beksultanova_Raushan', 'Бексултанова Раушан', 'Директордың оқу ісі жөніндегі орынбасары'),
-    ('Sarsenbekov_Abzal', 'Сәрсенбеков Абзал', 'Директордың бейіндік оқыту жөніндегі орынбасары'),
-    ('Gulsaya_Ermaganbetova', 'Ермаганбетова Гулсая', 'Директордың тәрбие ісі жөніндегі орынбасары'),
-    ('Kabdushev_Erdaulet', 'Кабдушев Ердаулет', 'Директордың тәрбие ісі жөніндегі орынбасары'),
-    ('Kapashev_Medet', 'Капашев Медет', 'Директордың ақпарат ісі жөніндегі орынбасары'),
-    ('Jumat_Nursultan', 'Жұмат Нұрсұлтан', 'Жатақхана меңгерушісі'),
-    ('Seken_Erdana', 'Секен Ердана', 'Қоғамдық істер жауаптысы, математика мұғалімі'),
-]
-TEACHERS = [     # (photo, name, second role if there is one)
-    ('Математика', [('Musabayeva_Jamilya', 'Мусабаева Жамиля'), ('Sovet_Nurlykhan', 'Совет Нурлыхан')]),
-    ('Физика', [('Mambetov_Olzhas', 'Мамбетов Олжас'), ('Kadyr_Ibrahim', 'Қадыр Ибрахим', 'college counselor')]),
-    ('Химия', [('Abuova_Dana', 'Абуова Дана'), ('Ibragimov_Ali', 'Ибрагимов Али')]),
-    ('Биология', [('Sanzybayev_Zhandos', 'Сансызбаев Жандос')]),
-    ('Информатика', [('Abdikarim_Bagdaulet', 'Әбдікәрім Бағдәулет')]),
-    ('Қазақ тілі', [('Korganbekova_Kyzylgul', 'Қорғанбекова Қызылгүл'), ('Uspanova_Juldyz', 'Успанова Жұлдыз'), ('Alim_Ryskul', 'Әлім Рыскүл')]),
-    ('Ағылшын тілі', [('Adilbayeva_Dina', 'Адильбаева Дина'), ('Ibraeva_Aizhan', 'Ибраева Айжан'), ('Saken_Jasulan', 'Сәкен Жасұлан')]),
-    ('Орыс тілі', [('Sarmanova_Sairan', 'Сарманова Сайран'), ('Muratova_Zulfiya', 'Муратова Зульфия')]),
-    ('Түрік тілі', [('Dilik_Mustafa', 'Дилик Мустафа'), ('Ergalieva_Aigul', 'Ергалиева Айгул')]),
-    ('География', [('Mirzabayev_Ramazan', 'Мирзабаев Рамазан', 'SMM')]),
-    ('Тарих', [('Bekturganov_Kuanysh', 'Бектұрғанов Қуаныш'), ('Sartayev_Rauan', 'Сартаев Рауан')]),
-    ('Дене шынықтыру', [('Maratuly_Kairat', 'Маратұлы Қайрат'), ('Ashabayev_Maral', 'Ашабаев Марал')]),
-    ('Психологиялық қолдау', [('Egen_Abdulgani', 'Еген Абдулғани')]),
-]
+STAFF = {     # newest school year first; photos are in images/teachers/<year> (4:5) and its folder small (square face)
+    '2026–2027': ([
+        ('Sadyrbayev_Darkhan', 'Садырбаев Дархан', 'Директор'),
+        ('Beksultanova_Raushan', 'Бексултанова Раушан', 'Директордың оқу ісі жөніндегі орынбасары'),
+        ('Sarsenbekov_Abzal', 'Сәрсенбеков Абзал', 'Директордың бейіндік оқыту жөніндегі орынбасары'),
+        ('Gulsaya_Ermaganbetova', 'Ермаганбетова Гулсая', 'Директордың тәрбие ісі жөніндегі орынбасары'),
+        ('Kabdushev_Erdaulet', 'Кабдушев Ердаулет', 'Директордың тәрбие ісі жөніндегі орынбасары'),
+        ('Kapashev_Medet', 'Капашев Медет', 'Директордың ақпарат ісі жөніндегі орынбасары'),
+        ('Jumat_Nursultan', 'Жұмат Нұрсұлтан', 'Жатақхана меңгерушісі'),
+        ('Seken_Erdana', 'Секен Ердана', 'Қоғамдық істер жауаптысы, математика мұғалімі'),
+    ], [     # (photo, name, second role if there is one)
+        ('Математика', [('Musabayeva_Jamilya', 'Мусабаева Жамиля'), ('Sovet_Nurlykhan', 'Совет Нурлыхан')]),
+        ('Физика', [('Mambetov_Olzhas', 'Мамбетов Олжас'), ('Kadyr_Ibrahim', 'Қадыр Ибрахим', 'college counselor')]),
+        ('Химия', [('Abuova_Dana', 'Абуова Дана'), ('Ibragimov_Ali', 'Ибрагимов Али')]),
+        ('Биология', [('Sanzybayev_Zhandos', 'Сансызбаев Жандос')]),
+        ('Информатика', [('Abdikarim_Bagdaulet', 'Әбдікәрім Бағдәулет')]),
+        ('Қазақ тілі', [('Korganbekova_Kyzylgul', 'Қорғанбекова Қызылгүл'), ('Uspanova_Juldyz', 'Успанова Жұлдыз'), ('Alim_Ryskul', 'Әлім Рыскүл')]),
+        ('Ағылшын тілі', [('Adilbayeva_Dina', 'Адильбаева Дина'), ('Ibraeva_Aizhan', 'Ибраева Айжан'), ('Saken_Jasulan', 'Сәкен Жасұлан')]),
+        ('Орыс тілі', [('Sarmanova_Sairan', 'Сарманова Сайран'), ('Muratova_Zulfiya', 'Муратова Зульфия')]),
+        ('Түрік тілі', [('Dilik_Mustafa', 'Дилик Мустафа'), ('Ergalieva_Aigul', 'Ергалиева Айгул')]),
+        ('География', [('Mirzabayev_Ramazan', 'Мирзабаев Рамазан', 'SMM')]),
+        ('Тарих', [('Bekturganov_Kuanysh', 'Бектұрғанов Қуаныш'), ('Sartayev_Rauan', 'Сартаев Рауан')]),
+        ('Дене шынықтыру', [('Maratuly_Kairat', 'Маратұлы Қайрат'), ('Ashabayev_Maral', 'Ашабаев Марал')]),
+        ('Психологиялық қолдау', [('Egen_Abdulgani', 'Еген Абдулғани')]),
+    ]),
+    '2025–2026': ([
+        ('Sadyrbayev_Darkhan', 'Садырбаев Дархан', 'Директор'),
+        ('Beksultanova_Raushan', 'Бексұлтанова Раушан', 'Директордың оқу ісі жөніндегі орынбасары'),
+        ('Ergashbayev_Zhasur', 'Ергашбаев Жасур', 'Директордың білім беру жөніндегі орынбасары'),
+        ('Eserkepov_Erlan', 'Есеркепов Ерлан', 'Бейіндік оқыту жөніндегі орынбасар'),
+        ('Gulsaya_Ermaganbetova', 'Ермағанбетова Гүлсая', 'Директордың білім беру жөніндегі орынбасары'),
+        ('Kapashev_Medet', 'Капашев Медет', 'Ақпарат мәселелері жөніндегі орынбасар'),
+        ('Musilim_Erasyl', 'Мүсілім Ерасыл', 'Қоғаммен байланыс жөніндегі орынбасар'),
+        ('Jumat_Nursultan', 'Жұмат Нұрсұлтан', 'Жатақхана директоры'),
+    ], [     # (photo, name, second role if there is one)
+        ('Математика', [('Azizuly_Amangeldi', 'Әзизұлы Амангелді'), ('Dildahan_Togzhan', 'Ділдахан Тоғжан'), ('Musabayeva_Jamilya', 'Мусабаева Жамиля'), ('Tursunov_Shukhrat', 'Турсунов Шухрат')]),
+        ('Физика', [('Kadyr_Ibrahim', 'Қадыр Ибрахим')]),
+        ('Химия', [('Satilkhanov_Shakrubek', 'Сатилханов Шахрухбек')]),
+        ('Биология', [('Muratbek_Nursat', 'Мұратбек Нұрсат'), ('Sanzybayev_Zhandos', 'Сансызбаев Жандос')]),
+        ('География', [('Daurenbekova_Jamilya', 'Дәуренбекова Жамиля')]),
+        ('Тарих', [('Bekturganov_Kuanysh', 'Бектұрғанов Қуаныш'), ('Sartayev_Rauan', 'Сартаев Рауан')]),
+        ('Қазақ тілі', [('Alim_Ryskul', 'Әлім Рыскүл'), ('Uspanova_Juldyz', 'Успанова Жұлдыз')]),
+        ('Орыс тілі', [('Muratova_Zulfiya', 'Муратова Зульфия'), ('Sarmanova_Sairan', 'Сарманова Сайран')]),
+        ('Ағылшын тілі', [('Adilbayeva_Dina', 'Әділбаева Дина'), ('Kurmasheva_Daria', 'Курмашева Дария'), ('Saken_Jasulan', 'Сәкен Жасұлан')]),
+        ('Түрік тілі', [('Dilik_Mustafa', 'Дилик Мустафа'), ('Nurmuratova_Aruzhan', 'Нұрмұратова Аружан')]),
+        ('Информатика', [('Akhmetov_Nuraly', 'Ахметов Нұралы'), ('Yahya_Nursultan', 'Яхья Нұрсұлтан')]),
+        ('Дене шынықтыру', [('Ashabayev_Maral', 'Ашабаев Марал'), ('Maratuly_Kairat', 'Маратұлы Қайрат')]),
+        ('Технология', [('Nurlan_Edresuly', 'Нұрлан Едресұлы')]),
+        ('Психологиялық қолдау', [('Akishova_Aktoty', 'Акишова Ақтоты')]),
+    ]),
+}
+SCIENCES = ('Математика', 'Физика', 'Химия', 'Биология', 'Информатика', 'Технология')     # all other subjects: humanities, as in the lyceum's posts
+
+def photo_dir(year): return 'images/teachers/' + year.replace('–', '-')
 
 def person(img, name, role):
-    return f'''      <article class="person"><img src="images/teachers/{img}.jpg" alt="{name}" loading="lazy" width="480" height="600"><div><b>{name}</b><span>{role}</span></div></article>
+    return f'''      <article class="person"><img src="{photo_dir(next(iter(STAFF)))}/{img}.jpg" alt="{name}" loading="lazy" width="480" height="600"><div><b>{name}</b><span>{role}</span></div></article>
+'''
+
+def staff_year(year):
+    leaders, teachers = STAFF[year]
+    people = [('adm', img, name, role) for img, name, role in leaders]
+    for sciences in (True, False):
+        for subject, staff in teachers:
+            if (subject in SCIENCES) == sciences:
+                role = 'Психолог' if subject == 'Психологиялық қолдау' else subject
+                people += [('nat' if sciences else 'hum', img, name, ', '.join([role, *extra])) for img, name, *extra in staff]
+    return f'''  <div class="staff-year" data-year-panel="{year}">
+    <h2>{year} оқу жылы</h2>
+    <div class="deck" hidden>
+      <div class="deck-stage">
+''' + ''.join(f'''        <figure class="{group}"><img src="{photo_dir(year)}/{img}.jpg" alt="" loading="lazy" draggable="false" width="800" height="1000"><figcaption><b>{name}</b><span>{role}</span></figcaption></figure>
+''' for group, img, name, role in people) + f'''      </div>
+      <p class="deck-count" aria-live="polite"></p>
+      <div class="deck-nav"><button type="button" data-step="-1" aria-label="Алдыңғы ұстаз">{icon("chevron-left")}</button><div class="deck-marks" aria-hidden="true"></div><button type="button" data-step="1" aria-label="Келесі ұстаз">{icon("chevron-right")}</button></div>
+    </div>
+    <ul class="roster container">
+''' + ''.join(f'''      <li class="{group}"><button type="button"><img src="{photo_dir(year)}/small/{img}.jpg" alt="" loading="lazy" width="112" height="112"><span><b>{name}</b>{role}</span></button></li>
+''' for group, img, name, role in people) + '''    </ul>
+  </div>
 '''
 
 GALLERY = [
@@ -348,7 +399,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
   <div class="container">
     <div class="section-head"><h2>Лицей басшылығы</h2></div>
     <div class="people">
-''' + ''.join(person(*p) for p in LEADERS[:4]) + '''    </div>
+''' + ''.join(person(*p) for p in next(iter(STAFF.values()))[0][:4]) + '''    </div>
     <p style="margin-top:24px"><a class="btn btn-ghost" href="teachers.html">Барлық ұстаздар</a></p>
   </div>
 </section>
@@ -491,11 +542,19 @@ write('about.html', about_body, 'Лицей туралы — Қостанай Б
       'Қостанай Білім-Инновация лицейінің миссиясы, құндылықтары және тарихы.')
 
 # ---------------------------------------------------------------- teachers
-teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздарымыз білімнің маңызы мен мұғалім миссиясына шын сенеді, оқушылардың өміріне қызығушылық танытып, тәжірибесімен бөліседі.', 'Ұстаздар', 'teachers-day') + '''
+teachers_body = '''<section class="staff">
+  <h1>Педагогтар ұжымы</h1>
+  <div class="staff-bar container">
+    <fieldset class="switch"><legend>Оқу жылы</legend>''' + ''.join(f'<label><input type="radio" name="year" value="{y}"{" checked" if i == 0 else ""}>{y}</label>' for i, y in enumerate(STAFF)) + '''</fieldset>
+    <fieldset class="switch groups"><legend>Бағыты</legend><label><input type="radio" name="group" value="all" checked>Барлығы</label><label class="adm"><input type="radio" name="group" value="adm">Әкімшілік</label><label class="nat"><input type="radio" name="group" value="nat">Жаратылыстану</label><label class="hum"><input type="radio" name="group" value="hum">Гуманитарлық</label></fieldset>
+  </div>
+''' + ''.join(staff_year(y) for y in STAFF) + '''</section>
+
 <section class="section">
   <div class="container split">
     <div>
       <h2>Ісіне берілген педагогтар</h2>
+      <p>Ұстаздарымыз білімнің маңызы мен мұғалім миссиясына шын сенеді, оқушылардың өміріне қызығушылық танытып, тәжірибесімен бөліседі.</p>
       <p>Олардың шәкірттері жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындарға ие болады.</p>
       <div class="grid grid-2" style="margin-top:20px">
         <div class="card"><h3 style="color:var(--orange)">30+</h3><p>педагог</p></div>
@@ -509,15 +568,6 @@ teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздары
 </section>
 
 <section class="section section-soft">
-  <div class="container">
-    <div class="section-head"><h2>''' + STAFF_YEAR + ''' оқу жылы</h2></div>
-    <h3 class="subject-title">Басшылық</h3>
-    <div class="people">
-''' + ''.join(person(*p) for p in LEADERS) + '''    </div>
-''' + ''.join(f'    <h3 class="subject-title">{subj}</h3>\n    <div class="people">\n' + ''.join(person(i, n, ', '.join([subj if subj != 'Психологиялық қолдау' else 'Психолог', *extra])) for i, n, *extra in ppl) + '    </div>\n' for subj, ppl in TEACHERS) + '''  </div>
-</section>
-
-<section class="section">
   <div class="container">
     <div class="section-head"><h2>Біз қалай жұмыс істейміз</h2></div>
     <div class="steps">
@@ -738,7 +788,7 @@ achievements_body = page_hero('Жетістіктер', 'Оқушыларымы�
 ''' for k, (t, ppl) in enumerate(MEDALS)) + '''
 <section class="section">
   <div class="container split">
-    <img src="images/teachers/Bekturganov_Kuanysh.jpg" alt="Бектұрғанов Қуаныш" loading="lazy" class="portrait">
+    <img src="images/teachers/2026-2027/Bekturganov_Kuanysh.jpg" alt="Бектұрғанов Қуаныш" loading="lazy" class="portrait">
     <div>
       <h2>«Үздік педагог — 2026»</h2>
       <p>Тарих пәнінің мұғалімі Қуаныш Берікболатұлы Бектұрғанов республикалық байқаудың жеңімпазы атанды.</p>
