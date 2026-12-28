@@ -101,6 +101,8 @@ const KINDS = {
     ground:   { flat: true, bump: 2.2, grain: 0.5, stain: 0.75 },
     roof:     { flat: true, grain: 0.2, stain: 0.45 },
     panel:    { grain: 0.06, stain: 0.2, joint: [1, 0.3, 0.014] },  // facade cassettes, measured on images/gallery/school.jpg
+    siding:   { grain: 0.05, stain: 0.18, joint: [6, 0.17, 0.01] },  // long horizontal boards of the dormitory
+    ribbed:   { grain: 0.05, stain: 0.15, joint: [0.2, 6, 0.012] },  // upright ribs of its porch
     plaster:  { grain: 0.12, stain: 0.4, crack: 0.06 }
 };
 

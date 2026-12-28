@@ -6,7 +6,7 @@
     const T = window.BIL_T, LANG = document.documentElement.lang;      // js/i18n.js
     const $ = id => document.getElementById(id), W = window.BILCampus.walk;
     const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-    const placeText = p => (p.f ? p.f + '-қабат · ' : '') + p.name;      // Kazakh, as it is stored; T() when shown
+    const placeText = p => [p.dorm && 'Жатақхана', p.f && p.f + '-қабат', p.name].filter(Boolean).join(' · ');      // Kazakh, as it is stored; T() when shown
 
     // ---- server ----
     let session = null, me = null;
@@ -54,11 +54,11 @@
     const drawPlaces = () => {
         const has = (p, q) => (T(placeText(p)) + ' ' + placeText(p)).toLowerCase().includes(q);
         const q = $('place-search').value.trim().toLowerCase(), found = W.places().filter(p => !p.quiet && !/^T\d+$/.test(p.name)).filter(p => !q || has(p, q));
-        list.replaceChildren(...[0, 'town', 1, 2, 3, 4].flatMap(f => {
-            const here = found.filter(p => (p.town ? 'town' : p.f) === f).sort((a, b) => T(a.name).localeCompare(T(b.name), LANG, { numeric: true }));
+        list.replaceChildren(...[0, 'town', 1, 2, 3, 4, 11, 12, 13, 14, 15].flatMap(f => {
+            const here = found.filter(p => (p.town ? 'town' : p.f + (p.dorm ? 10 : 0)) === f).sort((a, b) => T(a.name).localeCompare(T(b.name), LANG, { numeric: true }));
             if (!here[0]?.f) here.sort((a, b) => W.places().indexOf(a) - W.places().indexOf(b));
-            return here.length ? [el('h3', { textContent: T(f === 'town' ? 'Қала' : f ? f + '-қабат' : 'Аула') }), el('div', { className: 'place-group' }, ...here.map(p => {
-                const b = el('button', { type: 'button', textContent: T(p.name) });
+            return here.length ? [el('h3', { textContent: T(f === 'town' ? 'Қала' : f > 10 ? 'Жатақхана' + ' · ' + (f - 10) + '-қабат' : f ? f + '-қабат' : 'Аула') }), el('div', { className: 'place-group' }, ...here.map(p => {
+                const b = el('button', { type: 'button', textContent: T(p.label || p.name), title: T(p.name), ariaLabel: T(p.name) });
                 b.addEventListener('click', () => { if (W.goTo(p.id)) $('dlg-places').close(); });
                 return b;
             }))] : [];

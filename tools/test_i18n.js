@@ -12,6 +12,7 @@ for (const m of campus.matchAll(/T\((?:[^()]|\([^()]*\))*\)|name: 'Дәліз'|n
 add(read('js/walk-ui.js'));
 add(read('supabase/functions/walk-ai/index.ts'));
 require('../js/room-names.js');
+require('../js/dormitory.js');
 Object.values(window.BIL_ROOM_NAMES).forEach(n => n.split(' · ').filter(t => /[Ѐ-ӿ]/.test(t)).forEach(t => shown.add(t)));
 shown.delete('-қабат'); shown.delete('-қабат · ');
 assert.deepStrictEqual([...shown].filter(t => !BIL_TEXTS[t]), [], 'add these to js/i18n.js');
