@@ -58,7 +58,7 @@ class Shape {
         for (let i = 0; i < g.attributes.position.count; i++) b.col.push(c.r, c.g, c.b);
     }
     box(part, w, h, d, x, y, z, hex) { this.add(part, new THREE.BoxGeometry(w, h, d).translate(x, y, z), hex); }
-    // Lamp geometry is centred on itself, so its mesh sits where the light is
+    // A lamp's origin sits just in front of its glass, so the night halo there is not hidden by the bodywork
     build() {
         const out = {};
         for (const k in this.b) {
@@ -66,7 +66,12 @@ class Shape {
             g.setAttribute('position', new THREE.Float32BufferAttribute(this.b[k].pos, 3));
             g.setAttribute('normal', new THREE.Float32BufferAttribute(this.b[k].nor, 3));
             if (k === 'detail') g.setAttribute('color', new THREE.Float32BufferAttribute(this.b[k].col, 3));
-            if (/^(head|tail)/.test(k)) { g.computeBoundingBox(); g.userData.at = g.boundingBox.getCenter(new THREE.Vector3()); g.center(); }
+            if (/^(head|tail)/.test(k)) {
+                g.computeBoundingBox();
+                const at = g.userData.at = g.boundingBox.getCenter(new THREE.Vector3());
+                at.z = k.startsWith('head') ? g.boundingBox.max.z + 0.05 : g.boundingBox.min.z - 0.05;
+                g.translate(-at.x, -at.y, -at.z);
+            }
         }
         return out;
     }
