@@ -2390,7 +2390,7 @@ function hitKey(ev) {
     mouse.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
     mouse.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
-    const hits = raycaster.intersectObjects(Object.values(objectGroups), true);
+    const hits = raycaster.intersectObjects([...Object.values(objectGroups), ...(drone && drone.obj.visible ? [drone.obj] : [])], true);
     for (const h of hits) {
         let o = h.object;
         while (o && !(o.userData && o.userData.key)) o = o.parent;
@@ -2428,6 +2428,7 @@ function setupInteraction() {
         if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
         const hit = hitKey(e);
         if (!hit) return;
+        if (hit.key === 'drone') { if (!drone.wasNear) drone.stay = DRONE_STAY; return; }
         if (hit.key === 'kpp') isBarrierOpen = !isBarrierOpen;
         showInfo(hit.key);
         focusObject(hit.key);
@@ -4015,7 +4016,7 @@ function init(el, opts = {}) {
     buildLife();
     setupHalos();
 
-    if (opts.walk) startWalk(); else setupInteraction();
+    if (opts.walk) startWalk(); else { setupInteraction(); setupDrone(); }
     applyEnvironment();
     fetchWeather();
     setInterval(applyEnvironment, 30000);
@@ -4067,11 +4068,79 @@ function animate(t) {
     updateSnowfall(dt, t / 1000);
     updateRain(dt, t / 1000);
     updateLife(dt, t / 1000);
+    updateDrone(dt, t / 1000);
     scene.fog.density = fogDensity * Math.min(1, 85 / camera.position.y); // thinner from above, so the district stays visible
     if (skyDome) skyDome.material.uniforms.time.value = t / 1000;
     updateHalos();
     renderMirror();
     renderer.render(scene, camera);
+}
+
+// =========================================================================
+// DRONE with the notice poster (js/drone.js): comes up to the camera when the site opens, then circles over the lyceum.
+// A touch anywhere sends it off, a click on it calls it back. Without images/plakat/plakat.jpg there is no drone.
+// =========================================================================
+const DRONE_STAY = 8, DRONE_FLIGHT = 5;     // seconds in front of the camera, seconds on the way
+let drone = null;
+function setupDrone() {
+    if (FX_OFF.includes('drone')) return;
+    new THREE.TextureLoader().load(ROOT + 'images/plakat/plakat.jpg', tex => {
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // stay: seconds left near the camera; near: 0 on its circle, 1 in front of the camera; turn: place on the circle
+        drone = { ...BILDrone.make(tex, mats), calm, stay: calm ? 0 : DRONE_STAY, near: 0, turn: -1.3, real: 14, wasNear: false, vel: new THREE.Vector3(), last: null };
+        drone.obj.userData.key = 'drone';
+        scene.add(drone.obj);
+    }, undefined, () => {});
+    const leave = () => { if (drone) { drone.wasNear = drone.stay > 0; drone.stay = 0; } };
+    for (const type of ['pointerdown', 'wheel']) container.parentElement.addEventListener(type, leave, { capture: true, passive: true });
+}
+
+// Free part of the screen for the poster, in pixels: beside the greeting on wide screens, above it on upright ones
+function droneFrame() {
+    const c = container.getBoundingClientRect(), head = 100, wide = c.width > c.height, intro = document.querySelector('.campus-intro');
+    const text = !wide && intro ? intro.getBoundingClientRect() : null;
+    return { x: wide ? c.width * 0.5 : 0, y: head, w: wide ? c.width * 0.5 : c.width, h: (text && text.height ? text.top - c.top : c.height - 100) - head, W: c.width, H: c.height };
+}
+
+const droneTo = new THREE.Vector3(), droneAxis = new THREE.Vector3(), droneV = new THREE.Vector3();
+function updateDrone(dt, t) {
+    if (!drone || !dt) return;
+    const d = drone, p = d.obj.position;
+    d.obj.visible = !roomsFloor;                       // the rooms are looked at from above, through its circle
+    if (flying || roomsFloor) d.stay = 0;
+    if (d.stay > 0 && d.near === 1) d.stay = Math.max(0, d.stay - dt);
+    d.near = Math.min(1, Math.max(0, d.near + (d.stay > 0 ? dt : -dt) / DRONE_FLIGHT));
+    const e = d.near * d.near * d.near * (d.near * (d.near * 6 - 15) + 10);
+
+    if (!d.calm) d.turn += dt * 0.07 * (1 - e);
+    p.set(-8 + 70 * Math.cos(d.turn), 29 + Math.sin(t * 0.7) * 0.6, -5 + 45 * Math.sin(d.turn));
+    let yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z), pitch = 0;       // the poster always faces the visitor
+    if (e > 0) {
+        const f = droneFrame(), tan = Math.tan(camera.fov * Math.PI / 360) * 2, tall = d.up + d.down;
+        d.real = Math.max(tall / (f.h / f.H * tan), d.width / (f.w / f.W * tan * camera.aspect)) / 0.88;      // where the full-size drone fills the frame
+        const dist = camera.position.y > 40 ? d.real : 4, k = dist / d.real;                 // low views have walls and trees around: closer and smaller
+        const x = ((f.x + f.w / 2) / f.W - 0.5) * tan * camera.aspect * dist, y = (0.5 - (f.y + f.h / 2) / f.H) * tan * dist + (tall / 2 - d.up) * k;
+        camera.updateMatrixWorld();
+        droneTo.set(x, y + Math.sin(t * 1.6) * 0.012 * dist, -dist).applyMatrix4(camera.matrixWorld);
+        droneAxis.setFromMatrixColumn(camera.matrixWorld, 0);
+        p.lerp(droneTo, e).addScaledVector(droneAxis, 14 * Math.sin(Math.PI * e));           // comes in a curve
+        droneAxis.setFromMatrixColumn(camera.matrixWorld, 2);
+        const turn = Math.atan2(droneAxis.x, droneAxis.z) - yaw;
+        yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * e;
+        pitch = Math.asin(Math.min(1, droneAxis.y)) * e * 0.85;
+    }
+    d.obj.scale.setScalar(Math.min(1, camera.position.distanceTo(p) / d.real));              // never bigger on the screen than its frame
+    d.obj.rotation.y = yaw;
+
+    // leans into the flight, the poster trails behind
+    if (d.last) d.vel.lerp(droneV.copy(p).sub(d.last).divideScalar(dt), 1 - Math.exp(-dt * 3));
+    d.last = (d.last || new THREE.Vector3()).copy(p);
+    droneV.copy(d.vel).applyAxisAngle(droneAxis.set(0, 1, 0), -yaw).multiplyScalar(0.012).clampScalar(-0.3, 0.3);
+    d.body.rotation.set(droneV.z, 0, -droneV.x);
+    d.swing.rotation.set(droneV.z - pitch + Math.sin(t * 1.1) * 0.02, 0, -droneV.x + Math.sin(t * 0.9) * 0.02);
+    d.rotors.forEach(r => { r.rotation.y += r.userData.dir * dt * 38; });
 }
 
 // Bloom as soft halos on the lamps and driving cars only: one draw call instead of a full-screen pass, so phones
@@ -4237,7 +4306,7 @@ function modelForExport() {
 
     const root = new THREE.Scene(), box = new THREE.Box3(), M = new THREE.Matrix4();
     root.name = T('Қостанай Білім-Инновация лицейі');
-    const moving = new Set([...movers, ...people].map(p => p.obj).concat(players, clouds, ball, bus, walk.floors, Object.values(walk.looks).map(l => l.group)));
+    const moving = new Set([...movers, ...people].map(p => p.obj).concat(players, clouds, ball, bus, drone && drone.obj, walk.floors, Object.values(walk.looks).map(l => l.group)));
     scene.children.forEach(top => {
         const key = Object.keys(objectGroups).find(k => objectGroups[k] === top);      // buildings count even while the rooms view hides them
         if (moving.has(top) || !(top.visible || key)) return;
@@ -4313,6 +4382,7 @@ window.BILCampus = {
     _export: exportModel,
     _renderer: () => renderer,
     _mirror: () => mirror,
+    _drone: () => drone,
     init, setView: n => setView(typeof n === 'number' ? n : VIEWS.findIndex(v => v.name === n)), sunPosition, qostanayParts, seasonOf,
     setRain,
     setHour(h) { state.hourOverride = h; applyEnvironment(); },

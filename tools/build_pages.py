@@ -408,7 +408,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 write('index.html', index_body,
       'Қостанай Білім-Инновация лицейі',
       'Қостанай Білім-Инновация лицейі: лицейдің 3D моделі, мектеп өмірі, ұстаздар және түсу туралы ақпарат.',
-      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/dormitory.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/walk-look.js"></script>\n<script src="js/room-looks.js"></script>\n<script src="js/letters.js"></script>\n<script src="js/i18n.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
+      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/dormitory.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/drone.js"></script>\n<script src="js/walk-look.js"></script>\n<script src="js/room-looks.js"></script>\n<script src="js/letters.js"></script>\n<script src="js/i18n.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
 
 
 # ---------------------------------------------------------------- walk-through
