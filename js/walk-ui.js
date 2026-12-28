@@ -1,9 +1,8 @@
 // Interface of the walk page: places, pupils' photos and prompts, and sending chosen photos to the AI.
 // Accounts, photos and looks live in the Lyceum Life database; its row level security decides who sees what
-// (supabase/migrations). The key below is the public one, made for browsers.
+// (supabase/migrations). The address and the public key are in js/walk-look.js.
 (() => {
-    const API = window.BIL_WALK_API || 'https://tsaqxuutacgbeaaqzivv.supabase.co';
-    const KEY = 'sb_publishable_X1YnKHhoBgRMr-hFxN7zWA_lgvKIgL5';
+    const { API, KEY } = window.BILLook;
     const $ = id => document.getElementById(id), W = window.BILCampus.walk;
     const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
     const placeText = p => (p.f ? p.f + '-қабат · ' : '') + p.name;
@@ -226,7 +225,7 @@
         say('photo-msg', 'Бастапқы көрініс қайтарылды');
     }));
 
-    call('/rest/v1/walk_looks?select=place,look&status=eq.published', { open: true })
+    window.BILLook.published()
         .then(rows => rows.forEach(r => { if (W.applyLook(r.place, r.look)) live[r.place] = r.look; }))
         .catch(e => console.warn('looks not loaded', e.message));      // the walk works without them
 })();

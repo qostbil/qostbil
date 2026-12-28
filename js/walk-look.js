@@ -37,5 +37,10 @@ window.BILLook = (() => {
             return list;
         });
     }
-    return { clean, parts };
+    // looks shown to every visitor, from the Lyceum Life database (its row level security decides); the key is the public one
+    const API = window.BIL_WALK_API || 'https://tsaqxuutacgbeaaqzivv.supabase.co';
+    const KEY = 'sb_publishable_X1YnKHhoBgRMr-hFxN7zWA_lgvKIgL5';
+    const published = () => fetch(API + '/rest/v1/walk_looks?select=place,look&status=eq.published', { headers: { apikey: KEY } })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    return { clean, parts, published, API, KEY };
 })();
