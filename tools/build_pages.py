@@ -288,7 +288,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 
   <div class="campus-intro">
     <h1>Қостанай Білім-Инновация лицейі</h1>
-    <p>Дарынды балаларға арналған тегін <span style="white-space:nowrap">лицей-интернат</span><span class="wide-only">: сапалы білім, төрт тілде оқыту, олимпиадалық дәстүр және жайлы жатақхана</span>.</p>
+    <p>Дарынды ер балаларға арналған <span style="white-space:nowrap">лицей-интернат</span><span class="wide-only">: сапалы білім, төрт тілде оқыту, олимпиадалық дәстүр және жайлы жатақхана</span>.</p>
     <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды — суретте лицейдің басты кіреберісі.</p>
     <div class="actions">
       <a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
