@@ -180,7 +180,7 @@ def write(name, body, title, desc, extra_head='', scripts='', app=False):     # 
         with open(os.path.join(OUT, FOLDER[lang], name), 'w', encoding='utf8') as f:
             text = translate(page, lang).replace('<!--lang-->', lang_menu(name, lang))
             # the name of the school in a headline is not cut at its hyphen
-            f.write(re.sub(r'(<h1>[^<]*?)(«?\w+-\w+»?)', r'\1<span style="white-space:nowrap">\2</span>', text))
+            f.write(re.sub(r'(<h1>[^<]*?)(«?\w+[-–]\w+»?)', r'\1<span style="white-space:nowrap">\2</span>', text))
 
 # ---------------------------------------------------------------- data
 LEADERS = [
