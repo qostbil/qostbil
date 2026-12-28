@@ -120,10 +120,12 @@ def bust(page):
 
 EMOJI = re.compile('[\u2190-\u21ff\u25a0-\u2763\u2765-\u2bff\U0001f000-\U0001faff]')  # all but the heart of the «I ❤ BIL» sign
 
-def write(name, body, title, desc, extra_head='', scripts=''):
+def write(name, body, title, desc, extra_head='', scripts='', app=False):     # app = full screen, without the site's header and footer
     assert not EMOJI.search(body), f'{name}: use icon() instead of ' + EMOJI.search(body).group()
     with open(os.path.join(OUT, name), 'w') as f:
-        f.write(bust(head(title, desc, extra_head) + '<main id="main">\n' + body + '</main>\n' + FOOT + scripts + '</body>\n</html>\n'))
+        top = head(title, desc, extra_head)
+        if app: top = top[:top.index('<a class="skip-link"')].replace('<body>', '<body class="app">')
+        f.write(bust(top + '<main id="main">\n' + body + '</main>\n' + ('' if app else FOOT) + scripts + '</body>\n</html>\n'))
 
 # ---------------------------------------------------------------- data
 LEADERS = [
@@ -273,25 +275,69 @@ write('index.html', index_body,
       scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
 
 # ---------------------------------------------------------------- walk-through
-walk_body = f'''<section class="campus walk" aria-label="Мектеп ішінде жүру">
+def dialog(id, title, body):
+    return f'''  <dialog class="walk-dialog glass" id="{id}" aria-labelledby="{id}-h">
+    <header><h2 id="{id}-h">{title}</h2><button type="button" data-close aria-label="Жабу">{icon("x")}</button></header>
+{body}
+  </dialog>
+'''
+
+walk_body = f'''<section class="campus walk" aria-label="Мектепте жүру">
   <div id="campus-canvas"></div>
   <div class="walk-bar">
-    <a class="glass" href="index.html">{icon("chevron-left")}Аумаққа оралу</a>
-    <span class="glass" id="walk-where" aria-live="polite">1-қабат</span>
+    <a class="glass" href="index.html" aria-label="Басты бетке оралу">{icon("chevron-left")}<span>Басты бет</span></a>
+    <h1 class="glass" id="walk-where" aria-live="polite">Басты кіреберіс</h1>
   </div>
-  <p class="walk-help glass">Жүру: W A S D немесе көрсеткілер, жүгіру: Shift. Айналып қарау: суретті басып, тінтуірді жылжытыңыз (Esc шығады). Баспалдақпен жоғары-төмен көтеріле аласыз.</p>
+  <p class="walk-help glass">Жүру: W A S D немесе көрсеткілер, жүгіру: Shift. Айналып қарау: көріністі тінтуірмен сүйреңіз. Мектепке басты есіктен кіресіз.</p>
   <div class="walk-pad" aria-label="Жүру батырмалары">
     <button type="button" class="glass" data-walk="f" aria-label="Алға">{icon("chevron-up")}</button>
     <button type="button" class="glass" data-walk="l" aria-label="Солға">{icon("chevron-left")}</button>
     <button type="button" class="glass" data-walk="b" aria-label="Артқа">{icon("chevron-down")}</button>
     <button type="button" class="glass" data-walk="r" aria-label="Оңға">{icon("chevron-right")}</button>
   </div>
-</section>
-'''
+  <div class="campus-dock walk-dock glass" role="group" aria-label="Жүру мәзірі">
+    <button type="button" id="btn-places">{icon("map")}Орындар</button>
+    <button type="button" id="btn-add">{icon("camera")}Фото қосу</button>
+    <button type="button" id="btn-photos">{icon("images")}Фотолар</button>
+  </div>
+  <div class="look-bar glass" id="look-bar" role="status" hidden>
+    <p id="look-note"></p>
+    <button type="button" class="btn btn-primary" id="look-yes">Сайтқа қою</button>
+    <button type="button" class="btn btn-light" id="look-no">Алып тастау</button>
+    <button type="button" class="btn btn-light" id="look-ok" hidden>Жақсы</button>
+  </div>
+''' + dialog('dlg-places', 'Қайда барамыз?', '''    <input type="search" id="place-search" placeholder="Кабинет нөмірі немесе атауы" aria-label="Орын іздеу">
+    <div id="place-list"></div>''') + dialog('dlg-login', 'Кіру', '''    <form id="login-form">
+      <p>Фото қосу үшін Lyceum Life аккаунтыңызбен кіріңіз.</p>
+      <label for="login-iin">ЖСН</label><input id="login-iin" inputmode="numeric" autocomplete="username" maxlength="14" required>
+      <label for="login-pass">Құпия сөз</label><input id="login-pass" type="password" autocomplete="current-password" required>
+      <p class="msg" id="login-msg" role="status"></p>
+      <button class="btn btn-primary" id="login-go">Кіру</button>
+    </form>''') + dialog('dlg-add', 'Осы көрініске фото қосу', '''    <form id="add-form">
+      <p>Орын: <b id="add-place"></b></p>
+      <img id="add-preview" alt="Таңдалған фото" hidden>
+      <label class="btn btn-light file" for="add-file"><span id="add-pick">Фото таңдау</span><input type="file" id="add-file" accept="image/*"></label>
+      <label for="add-prompt">Промпт: бұл жер 3D көріністе қандай болуы керек?</label>
+      <textarea id="add-prompt" maxlength="600" rows="4" placeholder="Мысалы: қабырғасы ашық жасыл, терезе жанында гүлдер тұр"></textarea>
+      <p class="small">Фотода адамдардың беті көрінбесін. Фотоны өзіңіз бен мұғалімдер көреді, мұғалім оны ЖИ-ға (Claude) жібере алады.</p>
+      <p class="msg" id="add-msg" role="status"></p>
+      <button class="btn btn-primary" id="add-go">Сақтау</button>
+    </form>''') + dialog('dlg-photos', 'Жиналған фотолар', f'''    <p id="photo-hint"></p>
+    <select id="photo-filter" aria-label="Орын бойынша сүзу"></select>
+    <p class="msg" id="photo-msg" role="status"></p>
+    <div id="photo-grid"></div>
+    <div id="photo-staff" hidden>
+      <label for="ai-wish">Мұғалімнің тілегі (міндетті емес)</label>
+      <textarea id="ai-wish" maxlength="600" rows="2"></textarea>
+      <button type="button" class="btn btn-primary" id="ai-go">{icon("sparkles")}<span>ЖИ-ға жіберу<span id="ai-count"></span></span></button>
+      <button type="button" class="btn btn-light" id="look-reset">Осы орынның бастапқы көрінісін қайтару</button>
+    </div>
+    <p class="small"><span id="photo-who"></span> <button type="button" class="link" id="btn-logout">Шығу</button></p>''') + '</section>\n'
 write('walk.html', walk_body,
-      'Мектеп ішінде жүру — Білім-Инновация лицейі',
-      'Лицей ғимаратының ішінде бірінші тұлғадан жүріп, кабинеттерді аралаңыз.',
-      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>\n')
+      'Мектепте жүру — Білім-Инновация лицейі',
+      'Лицейдің ауласы мен кабинеттерін 3D көріністе өзіңіз жүріп аралаңыз.', app=True,
+      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'neighbours', 'student', 'surfaces', 'vehicles', 'walk-look', 'campus'])])
+      + '<script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>\n<script src="js/walk-ui.js"></script>\n')
 
 # ---------------------------------------------------------------- about
 VALUES = [

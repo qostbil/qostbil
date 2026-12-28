@@ -1,0 +1,41 @@
+// A "look": colours and furniture of one place in the walk, made by the AI from pupils' photos.
+// Checked here before it is drawn, because it comes from outside the site.
+window.BILLook = (() => {
+    const HEX = /^#[0-9a-f]{6}$/i;
+    const num = (v, lo, hi) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+
+    // place = {x0, z0, x1, z1}; item x, z are metres from its north-west corner
+    function clean(look, place) {
+        const W = place.x1 - place.x0, D = place.z1 - place.z0, src = look && typeof look === 'object' ? look : {};
+        const color = c => (HEX.test(c) ? c : null);
+        const items = (Array.isArray(src.items) ? src.items : []).slice(0, 150).filter(it => it && ['box', 'table', 'chair'].includes(it.type)).map(it => ({
+            type: it.type, color: color(it.color) || '#c49a6c', turn: [90, 180, 270].includes(it.turn) ? it.turn : 0,
+            x: num(it.x, 0, W), z: num(it.z, 0, D), y: num(it.y, 0, 5),
+            w: num(it.w, 0.02, 20), d: num(it.d, 0.02, 20), h: num(it.h, 0.02, 5)
+        }));
+        return { wall: color(src.wall), floor: color(src.floor), ceiling: color(src.ceiling), keep_furniture: src.keep_furniture !== false, items };
+    }
+
+    // every item as plain boxes: x, z centre, y bottom
+    function parts(items) {
+        return items.flatMap(it => {
+            const { w, d, h } = it, list = [];
+            const add = (dx, dz, y, pw, ph, pd, color = it.color) => {
+                const [x, z] = { 0: [dx, dz], 90: [dz, -dx], 180: [-dx, -dz], 270: [-dz, dx] }[it.turn];
+                const side = it.turn % 180 === 90;
+                list.push({ x: it.x + x, z: it.z + z, y: it.y + y, w: side ? pd : pw, h: ph, d: side ? pw : pd, color, solid: it.type !== 'chair' });
+            };
+            if (it.type === 'box') add(0, 0, 0, w, h, d);
+            else if (it.type === 'table') {
+                add(0, 0, h - 0.04, w, 0.04, d);
+                [-1, 1].forEach(a => [-1, 1].forEach(b => add(a * (w / 2 - 0.04), b * (d / 2 - 0.04), 0, 0.05, h - 0.04, 0.05, '#8d949c')));
+            } else {
+                add(0, 0, h / 2, w, 0.05, d);                              // the person faces +z, the back is behind them
+                add(0, -d / 2 + 0.025, h / 2, w, h / 2, 0.05);
+                [-1, 1].forEach(a => [-1, 1].forEach(b => add(a * (w / 2 - 0.03), b * (d / 2 - 0.03), 0, 0.03, h / 2, 0.03, '#8d949c')));
+            }
+            return list;
+        });
+    }
+    return { clean, parts };
+})();

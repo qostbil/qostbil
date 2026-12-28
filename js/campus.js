@@ -1657,7 +1657,9 @@ function buildCampusTreesAndFlora() {
     createStreetLight(28, 0, -4);
 }
 
+const trunks = [];   // [x, z] of trees and lamp posts, for the walk
 function createRealisticTree(x, y, z, type) {
+    trunks.push([x, z]);
     const tree = new THREE.Group();
     const trunkMat = type === 'birch' ? mats.birchTrunk : mats.treeTrunk;
     const trunkH = type === 'pine' ? 4.5 : 3.6;
@@ -1713,6 +1715,7 @@ function createSquareBush(x, y, z) {
 }
 
 function createStreetLight(x, y, z) {
+    trunks.push([x, z]);
     const lightGroup = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 6.5), mats.metalFence);
     pole.position.y = 3.25;
@@ -2583,8 +2586,16 @@ function furnishRoom(r, name, k) {
     return out;
 }
 
+// what is left of a box [x, z, width, depth] along its longer side when a hole of the same form is cut out
+const overlap = ([x, z, w, d], [hx, hz, hw, hd]) => x + w > hx + 0.01 && hx + hw > x + 0.01 && z + d > hz + 0.01 && hz + hd > z + 0.01;
+function cutBox(box, hole) {
+    if (!overlap(box, hole)) return [box];
+    const [x, z, w, d] = box, [hx, hz, hw, hd] = hole;
+    return (w > d ? [[x, z, hx - x, d], [hx + hw, z, x + w - hx - hw, d]] : [[x, z, w, hz - z], [x, hz + hd, w, z + d - hz - hd]]).filter(r => r[2] > 0.05 && r[3] > 0.05);
+}
+
 // one floor of one building as a group in building coordinates; walk = full-height walls and ceilings
-function buildFloor(f, k, walk) {
+function buildFloor(f, k, walk, bare = []) {     // bare = ids of rooms without the automatic furniture
     const p = BIL_FLOORS[f][k], cfg = campusConfig[k], g = new THREE.Group();
     const H = FLOOR_H[k], base = (f - 1) * H + 0.2, top = f >= TOP_FLOOR[k];
     const WALL_H = walk ? H - 0.2 : 2.4, SILL = 0.9, WIN_TOP = walk ? Math.min(H - 0.6, 3.0) : WALL_H, DOOR_H = 2.1;
@@ -2612,7 +2623,11 @@ function buildFloor(f, k, walk) {
         const a = fr.toLocal(x + w / 2, z + d / 2);
         return a.u > -0.35 && a.u < fr.L - 0.25 && a.t > 0.15 && a.t < fr.T - 0.15;
     });
-    const walls = p.walls.filter(w => !openToStair(w));
+    // the plans draw some walls right across the doors to the next building: open them there
+    const joins = p.doors.filter(([x, z, w, d]) => (w < d ? [[-0.6, 0], [0.6, 0]] : [[0, -0.6], [0, 0.6]])
+        .every(([a, b]) => buildingAt(cfg.posX + x + w / 2 + a * (1 + w), cfg.posZ + z + d / 2 + b * (1 + d)))).filter(([x, z, w, d]) =>
+        Math.min(x + cfg.width / 2, z + cfg.depth / 2, cfg.width / 2 - x - w, cfg.depth / 2 - z - d) < 0.1);
+    const walls = joins.reduce((list, d) => list.flatMap(w => cutBox(w, d)), p.walls.filter(w => !openToStair(w)));
 
     // floor slab, with holes where the stairs come up from below
     const slabParts = [[-cfg.width / 2, -cfg.depth / 2, cfg.width / 2, cfg.depth / 2]];
@@ -2701,7 +2716,7 @@ function buildFloor(f, k, walk) {
     p.rooms.forEach(r => {
         const name = r.id in names ? names[r.id] : r.id;
         if (inStair(r.x, r.z)) return;
-        furn.push(...furnishRoom(r, name, k));
+        if (!bare.includes(r.id)) furn.push(...furnishRoom(r, name, k));
         if (!name) return;
         const label = makeRoomLabel(name);
         if (walk) {
@@ -2711,18 +2726,27 @@ function buildFloor(f, k, walk) {
         } else label.position.set(r.x, base + WALL_H + 0.8, r.z);
         g.add(label);
     });
+    // nothing stands in front of a door: long units are cut there, smaller things are left out
+    const clear = p.doors.map(([x, z, w, d]) => (w > d ? [x, z - 0.8, w, d + 1.6] : [x - 0.8, z, w + 1.6, d]));
+    const placed = furn.flatMap(it => {
+        const r = [it.x - it.w / 2, it.z - it.d / 2, it.w, it.d], hits = clear.filter(c => overlap(r, c));
+        if (!hits.length || it.m === 'mat' || it.m === 'matIn') return [it];
+        if (Math.max(it.w, it.d) < 2.4) return [];
+        return hits.reduce((list, c) => list.flatMap(b => cutBox(b, c)), [r]).map(([x, z, w, d]) => ({ ...it, x: x + w / 2, z: z + d / 2, w, d }));
+    });
     const fm = furnitureMats();
     const byMat = {};
-    furn.forEach(it => (byMat[it.m] = byMat[it.m] || []).push(it));
+    placed.forEach(it => (byMat[it.m] = byMat[it.m] || []).push(it));
     Object.entries(byMat).forEach(([key, list]) => {
         g.add(boxes(list, fm[key], it => box(it.x, base + it.y, it.z, it.w, it.h, it.d), key === 'tint'));
     });
-    furn.forEach(it => { if (it.solid) solids.push([it.x - it.w / 2, it.z - it.d / 2, it.w, it.d]); });
+    placed.forEach(it => { if (it.solid) solids.push([it.x - it.w / 2, it.z - it.d / 2, it.w, it.d]); });
 
     g.position.set(cfg.posX, 0, cfg.posZ);
     // what the walk-through bumps into, in building coordinates
     g.userData.blocks = walls.concat(p.windows.map(w => w.slice(0, 4)), solids);
     g.userData.stairs = stairs;
+    g.userData.faces = { walls, windows: p.windows, doors: p.doors, base, WALL_H, SILL, WIN_TOP, DOOR_H };
     return g;
 }
 
@@ -2756,23 +2780,50 @@ function showFloor(f) {
 }
 
 // =========================================================================
-// WALK-THROUGH: first person inside the school, every floor built full height (walk.html)
+// WALK-THROUGH: first person in the yard and inside the school, every floor built full height (walk.html)
 // =========================================================================
-const walk = { on: false, floors: [], yaw: Math.PI, pitch: 0, keys: {}, pos: new THREE.Vector3(), feet: 0.2, move: { f: 0, s: 0 } };
+const walk = { on: false, inside: null, floors: [], yaw: 0, pitch: 0, keys: {}, pos: new THREE.Vector3(), feet: 0.2, looks: {} };
 const EYE = 1.6, RADIUS = 0.25;
+const SHELLS = ['block1', 'addition', 'block2'];
+
+// the glazed main doors: the only way between the yard and the building; world x range and the outer wall line
+const DOORWAY = { x0: -49.2, x1: -47.9, z: 3 };
+const FENCE = [-105, -56, 99.5, 44.2];      // the walk stays inside the campus fence
+
+// yard places: [id, name, x0, z0, x1, z1, start x, start z, look-at x, look-at z]; the last one is everywhere else
+const YARD = [
+    ['Y-entrance', 'Басты кіреберіс', -58, 3, -36, 14, -48.5, 13.5, -48.5, 3],
+    ['Y-football', 'Футбол алаңы', 9, -28, 51, -4, 30, -6, 30, -16],
+    ['Y-workout', 'Тренажер аймағы', -2, -27, 9, -5, 3.5, -5.6, 4, -16],
+    ['Y-basketball', 'Баскетбол алаңы', 9, -49, 39, -32, 24, -33, 24, -41],
+    ['Y-volleyball', 'Волейбол алаңы', 42, -46, 62, -35, 52, -35.4, 52, -41],
+    ['Y-park', 'Саябақ', -105, 14, -58, 44.2, -66, 17, -73.5, 22],
+    ['Y-dorm', 'Жатақхана алды', 2, 20, 99.5, 44.2, 40, 36, 44, 20],
+    ['Y-gate', 'Басты қақпа', -58, 30, -40, 44.2, -48, 32, -51, 44],
+    ['Y-back', 'Артқы аула', -105, -56, 9, -26, -36, -28, -63, -39],
+    ['Y-yard', 'Мектеп ауласы', -105, -56, 99.5, 44.2, -25, 34, -30, 0]
+];
+const yardAt = (x, z) => YARD.find(([, , x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1) || YARD[YARD.length - 1];
 
 function buildingAt(x, z) {
-    for (const k of ['block1', 'addition', 'block2']) {
+    for (const k of SHELLS) {
         const c = campusConfig[k], lx = x - c.posX, lz = z - c.posZ;
         if (Math.abs(lx) < c.width / 2 && Math.abs(lz) < c.depth / 2) return { k, lx, lz };
     }
     return null;
 }
 
+// the porch steps in front of the main doors (createEntranceGroup)
+function yardHeight(x, z) {
+    const { posX, posZ } = campusConfig.entrance;
+    for (let k = 2; k >= 0; k--) if (Math.abs(x - posX) < 6.5 - k * 0.2 && z >= posZ && z < posZ + 4.6 - k * 0.9) return 0.17 * (k + 1);
+    return 0;
+}
+
 // floor heights one can stand on at x, z, nearest to the current feet height
 function groundAt(x, z, feet) {
     const b = buildingAt(x, z);
-    if (!b) return null;
+    if (!b) return feet < 1.5 ? { y: yardHeight(x, z) } : null;
     const H = FLOOR_H[b.k], cands = [];
     for (let f = 1; f <= TOP_FLOOR[b.k]; f++) {
         if (!BIL_FLOORS[f] || !BIL_FLOORS[f][b.k]) continue;
@@ -2791,29 +2842,201 @@ function floorOf(k, feet) {
     return Math.max(1, Math.min(TOP_FLOOR[k], Math.floor((feet - 0.2 + 0.6) / FLOOR_H[k]) + 1));
 }
 
+const touches = (x, z, rx, rz, rw, rd) => {
+    const nx = Math.max(rx, Math.min(x, rx + rw)), nz = Math.max(rz, Math.min(z, rz + rd));
+    return (x - nx) ** 2 + (z - nz) ** 2 < RADIUS * RADIUS;
+};
+
+// solid things in the yard as [x, z, width, depth]; the ball court fence has a gap in the middle of its south side
+let yardSolids = null;
+function yardBlocked(x, z) {
+    if (x < FENCE[0] || z < FENCE[1] || x > FENCE[2] || z > FENCE[3]) return true;
+    if (!yardSolids) {
+        const rect = (k, pad = 0) => { const c = campusConfig[k]; return [c.posX - c.width / 2 - pad, c.posZ - c.depth / 2 - pad, c.width + pad * 2, c.depth + pad * 2]; };
+        const s = campusConfig.sign, fb = campusConfig.football, hw = 20.5, hd = 11.5;
+        yardSolids = [
+            ...SHELLS.map(k => rect(k)), rect('dormitory', 0.4), rect('warehouse', 0.2), rect('kpp'),
+            [s.posX - s.depth / 2, s.posZ - s.width / 2, s.depth, s.width],          // the sign is turned by 90 degrees
+            [fb.posX - hw, fb.posZ - hd, hw * 2, 0.05], [fb.posX - hw, fb.posZ - hd, 0.05, hd * 2], [fb.posX + hw, fb.posZ - hd, 0.05, hd * 2],
+            [fb.posX - hw, fb.posZ + hd, hw - 1.2, 0.05], [fb.posX + 1.2, fb.posZ + hd, hw - 1.2, 0.05],
+            [5.5, 2.7, 77, 1]                                                        // hedge behind the dormitory
+        ];
+    }
+    const door = x > DOORWAY.x0 && x < DOORWAY.x1 && z < DOORWAY.z + 1;
+    return (!door && yardSolids.some(r => touches(x, z, ...r))) || trunks.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 0.35 + RADIUS);
+}
+
 function blocked(x, z, feet) {
     const b = buildingAt(x, z);
-    if (!b) return true;
+    if (!b) return yardBlocked(x, z);
+    if (!walk.inside && !(x > DOORWAY.x0 && x < DOORWAY.x1 && z > DOORWAY.z - 1)) return true;
     const f = floorOf(b.k, feet);
     for (const fl of [f, f - 1]) {
         const grp = walk.floors.find(g => g.userData.k === b.k && g.userData.f === fl);
         if (!grp) continue;
         if (fl === f - 1 && feet - ((fl - 1) * FLOOR_H[b.k] + 0.2) > FLOOR_H[b.k] - 0.3) continue;
-        for (const [rx, rz, rw, rd] of grp.userData.blocks) {
-            const nx = Math.max(rx, Math.min(b.lx, rx + rw)), nz = Math.max(rz, Math.min(b.lz, rz + rd));
-            if ((b.lx - nx) ** 2 + (b.lz - nz) ** 2 < RADIUS * RADIUS) return true;
-        }
+        if (grp.userData.blocks.some(r => touches(b.lx, b.lz, ...r))) return true;
     }
-    return false;
+    // items placed by a room's look
+    return Object.values(walk.looks).some(l => l.f === f && l.solids.some(r => touches(x, z, ...r)));
 }
 
-function roomAt(x, z, feet) {
-    const b = buildingAt(x, z);
-    if (!b) return '';
-    const f = floorOf(b.k, feet), names = window.BIL_ROOM_NAMES || {};
-    if ((STAIRS[b.k] || []).some(st => stairFrame(st).inside(b.lx, b.lz))) return 'Баспалдақ';
-    const r = ((BIL_FLOORS[f] || {})[b.k] || { rooms: [] }).rooms.find(r => r.g && roomGrid(r).has(b.lx, b.lz));
-    return { f, name: r ? (r.id in names ? names[r.id] : r.id) || '' : '' };
+// ---- places: the rooms of the floor plans and the yard zones; photos and looks belong to a place ----
+let placeList = null;
+function walkPlaces() {
+    if (placeList) return placeList;
+    const names = window.BIL_ROOM_NAMES || {};
+    placeList = YARD.map(([id, name, x0, z0, x1, z1]) => ({ id, name, f: 0, x0, z0, x1, z1 }));
+    Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).forEach(k => BIL_FLOORS[f][k].rooms.forEach(r => {
+        const name = r.id in names ? names[r.id] : r.id;
+        if (!name || !r.g) return;
+        const c = campusConfig[k], G = roomGrid(r);
+        placeList.push({ id: r.id, name, f: +f, k, room: r, G, x0: c.posX + G.bx0, z0: c.posZ + G.bz0, x1: c.posX + G.bx1, z1: c.posZ + G.bz1 });
+    })));
+    return placeList;
+}
+
+function walkHere() {
+    const { x, z } = walk.pos, b = buildingAt(x, z), at = { x: +x.toFixed(2), z: +z.toFixed(2), feet: +walk.feet.toFixed(2), yaw: +walk.yaw.toFixed(3), pitch: +walk.pitch.toFixed(3) };
+    if (!b) return { ...walkPlaces().find(p => p.id === yardAt(x, z)[0]), at };
+    const f = floorOf(b.k, walk.feet);
+    if ((STAIRS[b.k] || []).some(st => stairFrame(st).inside(b.lx, b.lz))) return { id: 'S-' + b.k + '-' + f, name: 'Баспалдақ', f, at };
+    return { ...(walkPlaces().find(p => p.f === f && p.k === b.k && p.G.has(b.lx, b.lz)) || { id: 'C-' + b.k + '-' + f, name: 'Дәліз', f }), at };
+}
+
+// stand at a saved point, or at a free spot of the place facing its middle
+function walkTo(id, at) {
+    const p = walkPlaces().find(q => q.id === id);
+    if (!at) {
+        if (!p) return false;
+        const y = YARD.find(q => q[0] === id);
+        if (y) at = { x: y[6], z: y[7], feet: 0, yaw: Math.atan2(y[6] - y[8], y[7] - y[9]), pitch: 0 };
+        else {
+            const feet = (p.f - 1) * FLOOR_H[p.k] + 0.2, c = campusConfig[p.k], mx = (p.x0 + p.x1) / 2, mz = (p.z0 + p.z1) / 2;
+            const was = walk.inside;
+            walk.inside = p.k;
+            let far = -1;
+            for (let x = p.x0 + 0.5; x < p.x1; x += 0.5) for (let z = p.z0 + 0.5; z < p.z1; z += 0.5) {
+                const d = Math.hypot(x - mx, z - mz);
+                if (d <= far || !p.G.has(x - c.posX, z - c.posZ) || blocked(x, z, feet)) continue;
+                far = d;
+                at = { x, z, feet, yaw: Math.atan2(x - mx, z - mz), pitch: -0.08 };
+            }
+            walk.inside = was;
+            if (!at) return false;
+        }
+    }
+    walk.pos.set(at.x, 0, at.z);
+    walk.feet = walk.target = at.feet; walk.yaw = at.yaw; walk.pitch = at.pitch;
+    walk.keys = {};
+    showSide();
+    return true;
+}
+
+// the yard shows the buildings' outer shells, the inside shows the full-height floors
+function showSide() {
+    const b = buildingAt(walk.pos.x, walk.pos.z);
+    walk.inside = b && b.k;
+    [...SHELLS, 'entrance'].forEach(k => { objectGroups[k].visible = !b; });
+    walk.floors.forEach(g => { g.visible = !!b; });
+    Object.values(walk.looks).forEach(l => { l.group.visible = !l.f || !!b; });
+    walk.lamp.visible = !!b;
+}
+
+function addWalkFloor(f, k) {
+    const bare = Object.entries(walk.looks).filter(([, l]) => l.bare).map(([id]) => id);
+    const g = buildFloor(f, k, true, bare);
+    g.userData.k = k; g.userData.f = f;
+    g.visible = !!walk.inside;
+    walk.floors.push(g);
+    scene.add(g);
+}
+
+// ---- looks: colours and furniture of one place, made from pupils' photos (js/walk-look.js checks the data) ----
+// null takes the look away
+function applyLook(id, look) {
+    const p = walkPlaces().find(q => q.id === id);
+    if (!p) return false;
+    const old = walk.looks[id];
+    if (old) { scene.remove(old.group); disposeGroup(old.group); delete walk.looks[id]; }
+    if (look) {
+        const L = BILLook.clean(look, p), group = new THREE.Group(), base = p.k ? (p.f - 1) * FLOOR_H[p.k] + 0.2 : 0;
+        const byColor = {};
+        const add = (hex, x, y, z, w, h, d) => (byColor[hex] = byColor[hex] || []).push([x, y, z, w, h, d]);
+        const parts = BILLook.parts(L.items).filter(it => !p.k || p.G.has(p.x0 + it.x - campusConfig[p.k].posX, p.z0 + it.z - campusConfig[p.k].posZ));
+        parts.forEach(it => add(it.color, p.x0 + it.x, base + it.y + it.h / 2, p.z0 + it.z, it.w, it.h, it.d));
+        if (p.k) paintRoom(p, L, base, add);
+        const unit = new THREE.BoxGeometry(1, 1, 1), m = new THREE.Matrix4(), q = new THREE.Quaternion();
+        Object.entries(byColor).forEach(([hex, list]) => {
+            const mesh = new THREE.InstancedMesh(unit, new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.8 }), list.length);
+            list.forEach(([x, y, z, w, h, d], i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, h, d))));
+            mesh.castShadow = mesh.receiveShadow = true;
+            mesh.frustumCulled = false;                         // r128 culls instances by the unit box
+            group.add(mesh);
+        });
+        const solids = parts.filter(it => it.solid && it.y < 1.2).map(it => [p.x0 + it.x - it.w / 2, p.z0 + it.z - it.d / 2, it.w, it.d]);
+        walk.looks[id] = { f: p.f, group, solids, bare: !!p.k && !L.keep_furniture };
+        scene.add(group);
+    }
+    if (p.k && !!(old && old.bare) !== !!(look && walk.looks[id].bare)) {
+        const i = walk.floors.findIndex(g => g.userData.k === p.k && g.userData.f === p.f);
+        scene.remove(walk.floors[i]); disposeGroup(walk.floors[i]); walk.floors.splice(i, 1);
+        addWalkFloor(p.f, p.k);
+    }
+    showSide();
+    return true;
+}
+
+// thin colour sheets on the floor, the ceiling and every wall face that looks into the room
+function paintRoom(p, L, base, add) {
+    const c = campusConfig[p.k], G = p.G, S = 0.5, T = 0.012;
+    const F = walk.floors.find(g => g.userData.k === p.k && g.userData.f === p.f).userData.faces;
+    for (let z = G.bz0; z < G.bz1 - 0.01; z += S) {             // one strip per run of cells
+        let from = null;
+        for (let x = G.bx0; x <= G.bx1 + S / 2; x += S) {
+            const on = G.has(x + S / 2, z + S / 2);
+            if (on && from === null) from = x;
+            if (!on && from !== null) {
+                const w = x - from, X = c.posX + from + w / 2, Z = c.posZ + z + S / 2;
+                if (L.floor) add(L.floor, X, base + T / 2, Z, w, T, S);
+                if (L.ceiling) add(L.ceiling, X, base + F.WALL_H - T / 2, Z, w, T, S);
+                from = null;
+            }
+        }
+    }
+    if (!L.wall) return;
+    const face = ([x, z, w, d], y0, y1) => {
+        if (y1 - y0 < 0.02) return;
+        [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([nx, nz]) => {
+            const len = nx ? d : w, n = Math.max(1, Math.round(len / 0.25)), step = len / n;
+            const px = x + w / 2 + nx * w / 2, pz = z + d / 2 + nz * d / 2;
+            for (let i = 0, from = -1; i <= n; i++) {
+                const s = -len / 2 + (i + 0.5) * step, sx = px + (nx ? 0 : s), sz = pz + (nx ? s : 0);
+                const on = i < n && [0.15, 0.4].some(o => G.has(sx + nx * o, sz + nz * o));
+                if (on && from < 0) from = i;
+                if (!on && from >= 0) {
+                    const l = (i - from) * step, mid = -len / 2 + from * step + l / 2;
+                    add(L.wall, c.posX + px + (nx ? nx * T / 2 : mid), base + (y0 + y1) / 2, c.posZ + pz + (nx ? mid : nz * T / 2), nx ? T : l, y1 - y0, nx ? l : T);
+                    from = -1;
+                }
+            }
+        });
+    };
+    F.walls.forEach(r => face(r, 0, F.WALL_H));
+    F.windows.forEach(r => { face(r, 0, F.SILL); face(r, F.WIN_TOP, F.WALL_H); });
+    F.doors.forEach(r => face(r, F.DOOR_H, F.WALL_H));
+}
+
+// size of a place and the openings in its walls, for the AI: metres from its north-west corner
+function walkGeometry(id) {
+    const p = walkPlaces().find(q => q.id === id), r1 = v => Math.round(v * 100) / 100;
+    if (!p) return null;
+    const out = { origin: [r1(p.x0), r1(p.z0)], width: r1(p.x1 - p.x0), depth: r1(p.z1 - p.z0) };
+    if (!p.k) return { ...out, yard: true };
+    const F = walk.floors.find(g => g.userData.k === p.k && g.userData.f === p.f).userData.faces;
+    const near = list => list.filter(([x, z, w, d]) => [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([a, b]) => p.G.has(x + w / 2 + a * (w / 2 + 0.3), z + d / 2 + b * (d / 2 + 0.3))))
+        .map(([x, z, w, d]) => [r1(x - p.G.bx0), r1(z - p.G.bz0), w, d]);
+    return { ...out, height: r1(F.WALL_H), area: p.room.area, windows: near(F.windows), window_bottom: F.SILL, window_top: F.WIN_TOP, doors: near(F.doors) };
 }
 
 function startWalk() {
@@ -2821,39 +3044,33 @@ function startWalk() {
     controls.enabled = false;
     controls.autoRotate = false;
     camera.near = 0.05; camera.fov = 70; camera.updateProjectionMatrix();
-    ['block1', 'addition', 'block2', 'entrance'].forEach(k => { objectGroups[k].visible = false; });
-    scene.add(new THREE.AmbientLight(0xfff4e2, 0.2));          // the lights are on inside
-    Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).forEach(k => {
-        const g = buildFloor(+f, k, true);
-        g.userData.k = k; g.userData.f = +f;
-        walk.floors.push(g);
-        scene.add(g);
-    }));
-    // start in the entrance hall of block 1, facing into the building
-    const c = campusConfig.block1;
-    walk.pos.set(c.posX + 15, 0, c.posZ + 6);
-    walk.feet = walk.target = 0.2; walk.yaw = 0; walk.pitch = 0;
+    walk.lamp = new THREE.AmbientLight(0xfff4e2, 0.2);          // the lights are on inside
+    scene.add(walk.lamp);
+    Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).forEach(k => addWalkFloor(+f, k)));
+    walkTo('Y-entrance');
     setupWalkControls();
 }
 
 function setupWalkControls() {
     const el = renderer.domElement;
-    const look = (dx, dy, k) => {
-        walk.yaw -= dx * k; walk.pitch = Math.max(-1.3, Math.min(1.3, walk.pitch - dy * k));
-    };
-    el.addEventListener('click', () => { if (matchMedia('(pointer: fine)').matches && el.requestPointerLock) el.requestPointerLock(); });
-    document.addEventListener('mousemove', e => { if (document.pointerLockElement === el) look(e.movementX, e.movementY, 0.0025); });
     let drag = null;
-    el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') drag = { x: e.clientX, y: e.clientY }; });
-    el.addEventListener('pointermove', e => {
-        if (!drag) return;
-        look(e.clientX - drag.x, e.clientY - drag.y, 0.005);
-        drag = { x: e.clientX, y: e.clientY };
+    el.addEventListener('pointerdown', e => {
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        el.setPointerCapture(e.pointerId);
+        if (document.activeElement) document.activeElement.blur();      // so the keys walk again after a panel
     });
-    ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, () => { drag = null; }));
+    el.addEventListener('pointermove', e => {
+        if (!drag || drag.id !== e.pointerId) return;
+        walk.yaw += (e.clientX - drag.x) * 0.005;                       // the view is pulled along with the finger
+        walk.pitch = Math.max(-1.3, Math.min(1.3, walk.pitch + (e.clientY - drag.y) * 0.005));
+        drag.x = e.clientX; drag.y = e.clientY;
+    });
+    ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, e => { if (drag && drag.id === e.pointerId) drag = null; }));
     const keyMap = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
-    addEventListener('keydown', e => { if (keyMap[e.code]) { walk.keys[keyMap[e.code]] = true; e.preventDefault(); } });
+    const typing = e => e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    addEventListener('keydown', e => { if (keyMap[e.code] && !typing(e)) { walk.keys[keyMap[e.code]] = true; e.preventDefault(); } });
     addEventListener('keyup', e => { if (keyMap[e.code]) walk.keys[keyMap[e.code]] = false; });
+    addEventListener('blur', () => { walk.keys = {}; });
     // on-screen pad for touch screens: [data-walk="f|b|l|r"] held down
     document.querySelectorAll('[data-walk]').forEach(b => {
         const k = b.dataset.walk, on = v => e => { walk.keys[k] = v; e.preventDefault(); };
@@ -2863,7 +3080,7 @@ function setupWalkControls() {
 }
 
 function updateWalk(dt) {
-    const K = walk.keys, speed = K.run ? 4 : 1.9;
+    const K = walk.keys, speed = (K.run ? 4 : 1.9) * (walk.inside ? 1 : 1.6);   // the yard is big
     const fwd = (K.f ? 1 : 0) - (K.b ? 1 : 0), side = (K.r ? 1 : 0) - (K.l ? 1 : 0);
     if (fwd || side) {
         const sx = -Math.sin(walk.yaw), sz = -Math.cos(walk.yaw);       // forward on the ground
@@ -2877,17 +3094,19 @@ function updateWalk(dt) {
             if (!gr || blocked(nx, nz, gr.y)) return;
             walk.pos.x = nx; walk.pos.z = nz; walk.target = gr.y;
         });
+        const b = buildingAt(walk.pos.x, walk.pos.z);
+        if (!b !== !walk.inside) showSide(); else walk.inside = b && b.k;
     }
     if (walk.target !== undefined) walk.feet += (walk.target - walk.feet) * Math.min(1, dt * 12);
     camera.position.set(walk.pos.x, walk.feet + EYE, walk.pos.z);
     camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
     const hud = $('walk-where');
     if (hud) {
-        const r = roomAt(walk.pos.x, walk.pos.z, walk.feet);
-        const text = typeof r === 'string' ? r : r.f + '-қабат' + (r.name ? ' · ' + r.name : '');
+        const p = walkHere(), text = p.f ? p.f + '-қабат · ' + p.name : p.name;
         if (hud.textContent !== text) hud.textContent = text;
     }
 }
+
 
 // =========================================================================
 // NEIGHBOURHOOD: the real buildings around the campus (js/neighbours.js)
@@ -3537,7 +3756,8 @@ function renderMirror() {
 
 window.BILCampus = {
     showFloor,
-    _walk: () => ({ walk, groundAt, blocked, roomAt }),
+    walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry },
+    _walk: () => ({ walk, groundAt, blocked }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _info: () => renderer.info.render,
     _renderer: () => renderer,
