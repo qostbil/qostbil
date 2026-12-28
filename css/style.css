@@ -279,11 +279,16 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 .lightbox:not([open]) { display: none; }
 
-/* walk-through page */
-.walk-bar { position: absolute; top: calc(var(--header-h) + 12px); left: 24px; right: 24px; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
+/* walk page: full screen, its own interface */
+body.app { --header-h: 0px; background: #1b1e25; overflow: hidden; }
+.app .campus.walk { height: 100svh; min-height: 0; }
+.walk-bar { position: absolute; top: 16px; left: 24px; right: 24px; z-index: 3; display: flex; gap: 8px; pointer-events: none; }
 .walk-bar > * { pointer-events: auto; display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 18px; border-radius: 23px; font-size: .95rem; font-weight: 600; text-decoration: none; }
-.walk-bar a { padding-left: 12px; }
-.walk .walk-help { position: absolute; left: 24px; bottom: 24px; z-index: 3; max-width: 400px; margin: 0; padding: 14px 18px; border-radius: 22px; font-size: .88rem; }
+.walk-bar a { padding-left: 12px; flex: none; }
+.walk-bar h1 { color: #fff; margin: 0; letter-spacing: 0; line-height: 1.2; min-width: 0; }
+.walk .walk-help { position: absolute; left: 24px; bottom: 24px; z-index: 3; max-width: 340px; margin: 0; padding: 14px 18px; border-radius: 22px; font-size: .88rem; }
+.walk-dock { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); }
+.campus .walk-dock > * { flex: none; width: 104px; }
 .walk-pad { position: absolute; right: 24px; bottom: 24px; z-index: 3; display: grid; grid-template: repeat(2, 56px) / repeat(3, 56px); gap: 6px; }
 .walk-pad button { padding: 0; border-radius: 20px; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
 .walk-pad button:active { background: var(--amber); color: var(--on-amber); }
@@ -293,4 +298,54 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .walk-pad [data-walk="b"] { grid-area: 2 / 2; }
 .walk-pad [data-walk="r"] { grid-area: 2 / 3; }
 @media (pointer: fine) { .walk-pad { display: none; } }
-@media (max-width: 700px) { .walk .walk-help { display: none; } .walk-bar { left: 12px; right: 12px; } .campus.walk { height: 86svh; min-height: 480px; } }  /* a strip of page below stays free to scroll by */
+@media (pointer: coarse), (max-width: 1000px) { .walk .walk-help { display: none; } }
+@media (max-width: 760px) {
+  .walk-bar { left: 12px; right: 12px; }
+  .walk-bar a span { display: none; } .walk-bar a { padding: 0 11px; }
+  .walk-bar h1 { font-size: .88rem; }
+  .walk-dock { bottom: 16px; width: calc(100% - 24px); max-width: 340px; }
+  .campus .walk-dock > * { flex: 1; width: auto; }
+  .walk-pad { right: 12px; bottom: 102px; }
+}
+
+.walk-dialog { width: min(720px, calc(100% - 24px)); max-height: calc(100dvh - 32px); border-radius: 28px; padding: 0 20px 20px; overflow-y: auto; background: rgba(15,20,32,.94); }
+.walk-dialog::backdrop { background: rgba(8,12,22,.5); }
+#dlg-login, #dlg-add { width: min(440px, calc(100% - 24px)); }
+.walk-dialog header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -20px 12px; padding: 12px 12px 12px 20px; background: #0f1420; }
+.walk-dialog h2 { color: #fff; font-size: 1.25rem; margin: 0; }
+.walk-dialog h3 { color: #fff; font-size: .95rem; margin: 18px 0 8px; }
+.walk-dialog header button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; }
+.walk-dialog form, #photo-staff { display: grid; gap: 10px; }
+.walk-dialog p { margin: 0; }
+.walk-dialog label { font-size: .9rem; font-weight: 600; }
+.walk-dialog :is(input:not([type="checkbox"]), textarea, select) { width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 1rem; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.3); border-radius: 14px; }
+.walk-dialog select option { color: #12161f; }
+.walk-dialog ::placeholder { color: rgba(255,255,255,.65); }
+.walk-dialog .file { justify-self: start; position: relative; overflow: hidden; }
+.walk-dialog .file input { position: absolute; inset: 0; opacity: 0; min-height: 0; cursor: pointer; }
+.walk-dialog .file:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
+.walk-dialog .small { font-size: .85rem; color: rgba(255,255,255,.8); }
+.walk-dialog .msg:empty { display: none; }
+.walk-dialog .msg { margin: 10px 0; color: var(--amber); font-weight: 600; }
+.walk .is-bad, .walk-dialog .msg.is-bad { color: #ffb4a8; }
+.walk .btn:disabled { opacity: .5; cursor: default; }
+.walk .btn { font-weight: 700; } .walk .btn-primary { color: var(--on-amber); }
+#add-preview { max-height: 240px; border-radius: 16px; justify-self: start; }
+.place-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.place-group button, .photo button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 16px; background: rgba(255,255,255,.12); text-align: left; font-size: .92rem; }
+#photo-filter { margin-top: 12px; }
+#photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 12px 0; }
+.photo { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 20px; background: rgba(255,255,255,.08); font-size: .9rem; overflow-wrap: anywhere; }
+.photo.is-picked { box-shadow: 0 0 0 3px var(--amber); }
+.photo label { position: relative; cursor: pointer; }
+.photo img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 14px; background: rgba(255,255,255,.08); }
+.photo input { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; margin: 0; accent-color: var(--amber); }
+.photo input:disabled { opacity: .35; }
+.photo small { color: rgba(255,255,255,.8); }
+.photo div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+.photo button { font-size: .82rem; padding: 8px 12px; }
+#photo-staff { margin-bottom: 14px; }
+#photo-staff .btn { justify-content: center; gap: 8px; }
+.walk-dialog .link { border: 0; background: none; min-height: 44px; padding: 0 6px; text-decoration: underline; }
+.look-bar { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 4; width: max-content; max-width: min(640px, calc(100% - 24px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 24px; }
+.look-bar p { margin: 0; flex: 1 1 260px; }
