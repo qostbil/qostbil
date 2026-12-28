@@ -47,5 +47,42 @@ window.BIL_ROOM_LOOKS = (() => {
         return { wall: '#e8e6e3', floor: '#d3ccbf', ceiling: '#dedbd6', keep_furniture: false, items };
     }
 
-    return { T413: computers() };
+    // hall of the 4th floor (photo of Dec 28): white walls, yellow piers and a yellow portal to the stairs, grey boards
+    function hall4() {
+        const H = 2.95, YELLOW = '#efb83c', WHITE = '#eceae7', DARK = '#3b3d42', GREY = '#85888b', WOOD = '#b5701f', METAL = '#23252a';
+        const Z = 19.2, X = 5.82;                                    // from the building's middle to the corner of the hall
+        const END = Z + 8.72, WEST = 0.1;
+        const windows = [-5.3, -1.8, 1.4, 4.3, 7.4].map(z => z + Z);
+        const wall = (x0, x1, y, h, color) => box((x0 + x1) / 2 + X, y, END, x1 - x0, h, 0.16, color);
+        const zebra = z => [box(0.2, 2.74, z, 0.09, 0.1, 2.05, DARK), ...row(6, i => box(0.19, 1.86 + i * 0.15, z, 0.012, 0.085, 2.0, DARK))];
+        const radiator = z => row(9, i => box(0.17, 0.15, z - 0.48 + i * 0.12, 0.09, 0.58, 0.09, '#f6f6f4'));
+        const items = [
+            // piers between the windows
+            ...[[-9.0, -6.3], [-4.3, -2.8], [-0.8, 0.4], [2.4, 3.3], [5.3, 6.4]].map(([a, b]) => box(WEST + 0.01, 0, (a + b) / 2 + Z, 0.03, H, b - a, YELLOW)),
+            ...windows.flatMap(z => [...zebra(z), ...radiator(z)]),
+            // end wall: portal to the stairs, white wall up to the door
+            wall(-5.73, -5.3, 0, H, YELLOW), wall(-3.0, -2.35, 0, H, YELLOW), wall(-5.3, -3.0, 2.58, H - 2.58, YELLOW), wall(-2.35, -1.93, 0, H, WHITE),
+            box(X - 4.2, 2.66, END - 0.1, 0.34, 0.13, 0.03, '#1f9d6b'),
+            // half of an arched wooden door, standing open against the portal
+            ...row(15, i => box(X - 3.03 - i * 0.04, 0.02, END - 0.02, 0.04, 2.02 - 0.4 * (i / 14) ** 2.6, 0.05, WOOD)),
+            ...row(3, i => box(X - 3.3, 0.2 + i * 0.56, END - 0.055, 0.36, 0.42, 0.02, '#c98434')),
+            box(X - 3.56, 0.98, END - 0.08, 0.04, 0.14, 0.05, METAL),
+            // bin, black metal bench, grey desk with a screen
+            box(X - 2.1, 0, END - 0.3, 0.26, 0.32, 0.26, '#1f5b45'),
+            box(0.75, 0.42, Z + 5.85, 0.5, 0.05, 1.3, METAL), box(0.5, 0.86, Z + 5.85, 0.04, 0.04, 1.3, METAL),
+            ...row(9, i => box(0.5, 0.45, Z + 5.29 + i * 0.14, 0.025, 0.42, 0.025, METAL)),
+            ...row(2, i => [box(0.55, 0, Z + 5.25 + i * 1.2, 0.04, 0.42, 0.04, METAL), box(0.96, 0, Z + 5.25 + i * 1.2, 0.04, 0.64, 0.04, METAL), box(0.75, 0.62, Z + 5.25 + i * 1.2, 0.46, 0.04, 0.05, METAL)]),
+            box(1.0, 0.73, Z + 3.0, 1.4, 0.03, 0.7, GREY), box(0.32, 0, Z + 3.0, 0.03, 0.73, 0.68, GREY), box(1.68, 0, Z + 3.0, 0.03, 0.73, 0.68, GREY),
+            box(1.0, 0.3, Z + 3.3, 1.34, 0.85, 0.02, GREY),
+            // boards of the floor, ceiling tiles of 0.6 m with a few lamps
+            box(2.85, 0, Z - 0.2, 5.7, 0.012, 17.9, '#bfbab4'),
+            ...row(14, i => box(0.3 + i * 0.4, 0, Z - 0.2, 0.2, 0.016, 17.8, i % 3 ? '#b9b3ac' : '#c6c1bb')),
+            ...row(9, i => box(0.45 + i * 0.6, H - 0.02, Z - 0.2, 0.025, 0.01, 17.8, '#b4b2ae')),
+            ...row(30, i => box(2.85, H - 0.02, Z - 8.9 + i * 0.6, 5.5, 0.01, 0.025, '#b4b2ae')),
+            ...row(2, a => row(5, b => box(1.35 + a * 2.4, H - 0.03, Z - 7.4 + b * 3.6, 0.57, 0.015, 0.57, '#ffffff')))
+        ];
+        return { wall: WHITE, floor: '#bfbab4', ceiling: '#e6e4e0', keep_furniture: false, items };
+    }
+
+    return { T406: hall4(), T413: computers() };
 })();

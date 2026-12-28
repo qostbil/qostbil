@@ -16,8 +16,9 @@ assert(back(0).z < 0 && back(90).x < 0 && back(180).z > 0 && back(270).x > 0);  
 
 // the looks the site comes with pass the same check unchanged
 require('../js/room-looks.js');
-for (const look of Object.values(window.BIL_ROOM_LOOKS)) {
-    const got = clean(look, { x0: 0, z0: 0, x1: 6, z1: 9 });
+const depth = { T406: 28, T413: 9 };
+for (const [id, look] of Object.entries(window.BIL_ROOM_LOOKS)) {
+    const got = clean(look, { x0: 0, z0: 0, x1: 6, z1: depth[id] });
     assert.strictEqual(got.items.length, look.items.length);
     got.items.forEach((it, i) => assert.deepStrictEqual([it.x, it.y, it.z, it.color], ['x', 'y', 'z', 'color'].map(k => look.items[i][k])));
 }
