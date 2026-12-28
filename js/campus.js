@@ -269,6 +269,7 @@ function createMaterials() {
     mats.carBeige = new THREE.MeshStandardMaterial({ color: 0xcdbb94, metalness: 0.4, roughness: 0.35 });
     mats.carRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.6, roughness: 0.25 });
     mats.carWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3, roughness: 0.3 });
+    mats.carGlass = carParts.window = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.6, roughness: 0.15 });
     mats.carDark = new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.7, roughness: 0.25 });
 
     // Facades get their own copies, so the panel pattern stays off cars and gym machines
@@ -1731,58 +1732,13 @@ function createStreetLight(x, y, z) {
     scene.add(lightGroup);
 }
 
+const carParts = {};  // the sky reflection looks up the car glass here
+// Only the lorry behind the school stands still; the user wants no parked cars in front of the buildings
 function buildVehicles() {
-    for (const [x, z, m, r] of [[-41.5, 14, mats.carSilver, 0], [-27.5, 14, mats.carBlue, 0], [-38, 8.2, mats.carBeige, Math.PI], [-31, 8.2, mats.carDark, Math.PI],
-                                [-88, 6.8, mats.carWhite, Math.PI / 2], [-80, 6.8, mats.carSilver, Math.PI / 2], [62, 22.3, mats.carRed, -Math.PI / 2], [70, 22.3, mats.carWhite, -Math.PI / 2]]) createCar(x, z, m, r);
-    createLorry(-74, -53, Math.PI / 2);
-    createCar(-38, 14, mats.carWhite, 0);
-    createCar(-34.5, 14, mats.carRed, 0);
-    createCar(-31, 14, mats.carDark, 0);
-}
-
-function createLorry(x, z, rotY) {
-    const g = new THREE.Group();
-    const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.castShadow = true; g.add(m); };
-    add(new THREE.BoxGeometry(2.4, 2.5, 2.2), mats.carBlue, 0, 1.75, 3.1);              // cab
-    add(new THREE.BoxGeometry(2.2, 0.9, 0.06), mats.glass, 0, 2.4, 4.22);              // windscreen
-    add(new THREE.BoxGeometry(2.5, 2.9, 6.2), mats.whiteTrim, 0, 2.05, -1.2);          // box body
-    add(new THREE.BoxGeometry(2.3, 0.3, 8.6), mats.graphiteBlack, 0, 0.55, 0);         // chassis
-    const wGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.35, 14).rotateZ(Math.PI / 2);
-    for (const wx of [-1.1, 1.1]) for (const wz of [3.1, -1.6, -3.0]) add(wGeo, mats.graphiteBlack, wx, 0.5, wz);
-    g.position.set(x, 0, z);
-    g.rotation.y = rotY;
-    scene.add(g);
-}
-
-const carParts = {};
-function createCar(x, z, carMat, rotY) {
-    if (!carParts.wheel) {
-        carParts.wheel = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 14).rotateZ(Math.PI / 2);
-        carParts.hub = new THREE.CylinderGeometry(0.18, 0.18, 0.26, 8).rotateZ(Math.PI / 2);
-        carParts.tyre = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.9 });
-        carParts.window = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.6, roughness: 0.15 });
-        carParts.trim = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.7 });
-    }
-    const suv = Math.random() < 0.35, len = suv ? 4.6 : 4.4, wid = suv ? 1.95 : 1.8;
-    const car = new THREE.Group();
-    const add = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.castShadow = true; car.add(m); return m; };
-    add(new THREE.BoxGeometry(wid, suv ? 0.8 : 0.62, len), carMat, 0, suv ? 0.78 : 0.68, 0);                 // body
-    const cabinH = suv ? 0.72 : 0.6, cabinL = suv ? 2.7 : 2.2, cabinY = (suv ? 1.18 : 0.99) + cabinH / 2;
-    add(new THREE.BoxGeometry(wid - 0.12, cabinH, cabinL), carParts.window, 0, cabinY, suv ? -0.35 : -0.25);  // glass
-    add(new THREE.BoxGeometry(wid - 0.1, 0.07, cabinL - 0.2), carMat, 0, cabinY + cabinH / 2 + 0.02, suv ? -0.35 : -0.25); // roof
-    for (const bz of [len / 2, -len / 2]) add(new THREE.BoxGeometry(wid + 0.04, 0.22, 0.12), carParts.trim, 0, 0.42, bz); // bumpers
-    for (const wx of [-wid / 2, wid / 2]) for (const wz of [-len * 0.31, len * 0.31]) {
-        add(carParts.wheel, carParts.tyre, wx, 0.36, wz);
-        add(carParts.hub, mats.whiteTrim, wx, 0.36, wz);
-    }
-    for (const hx of [-wid * 0.33, wid * 0.33]) {
-        add(new THREE.BoxGeometry(0.42, 0.16, 0.06), mats.headlight, hx, suv ? 0.95 : 0.82, len / 2 + 0.01);
-        add(new THREE.BoxGeometry(0.42, 0.14, 0.06), mats.taillight, hx, suv ? 0.95 : 0.82, -len / 2 - 0.01);
-    }
-    car.position.set(x, 0, z);
-    car.rotation.y = rotY;
-    scene.add(car);
-    return car;
+    const lorry = BILVehicles.lorry(mats.carBlue, mats);
+    lorry.position.set(-74, 0, -53);
+    lorry.rotation.y = Math.PI / 2;
+    scene.add(lorry);
 }
 
 // =========================================================================
@@ -3081,10 +3037,13 @@ let ball = null, bus = null;
 
 function buildLife() {
     // Traffic: westbound lanes next to the campus (z 62.6, 66.3), eastbound across the median (z 78.5, 82.5)
-    const carMats = [mats.carWhite, mats.carSilver, mats.carDark, mats.carWhite, mats.carRed, mats.carBlue, mats.slateGrey, mats.carBeige];
+    const carMats = [mats.carWhite, mats.carSilver, mats.carDark, mats.carWhite, mats.carRed, mats.carBlue, mats.carSilver, mats.carBeige];
     for (let i = 0; i < 18; i++) {
         const east = i % 2 === 0;
-        const car = createCar(-370 + i * 41 + Math.random() * 12, east ? (i % 4 < 2 ? 78.5 : 82.5) : (i % 4 < 2 ? 62.6 : 66.3), carMats[i % carMats.length], east ? Math.PI / 2 : -Math.PI / 2);
+        const car = BILVehicles.car(BILVehicles.kinds[(i * 7 >> 2) % 3], carMats[i % carMats.length], mats);
+        car.position.set(-370 + i * 41 + Math.random() * 12, 0, east ? (i % 4 < 2 ? 78.5 : 82.5) : (i % 4 < 2 ? 62.6 : 66.3));
+        car.rotation.y = east ? Math.PI / 2 : -Math.PI / 2;
+        scene.add(car);
         movers.push({ obj: car, dir: east ? 1 : -1, speed: 10 + Math.random() * 5 });
     }
 
@@ -3129,9 +3088,9 @@ function buildLife() {
     }
 
     // City bus: westbound, pulls into the bay, waits at the stop, rejoins the avenue
-    bus = createBus();
+    bus = BILVehicles.bus(mats);
     const bp = [[AVENUE_E, 58.7], [30, 58.7], [19, 51.4], [-6, 51.4], [-20, 51.4], [-42, 58.7], [-380, 58.7]].map(([x, z]) => new THREE.Vector3(x, 0, z));
-    bus.userData = { pts: bp, len: pathLength(bp), s: 0, stopAt: AVENUE_E - 30 + Math.hypot(11, 7.3) + 25, wait: 0 };
+    Object.assign(bus.userData, { pts: bp, len: pathLength(bp), s: 0, stopAt: AVENUE_E - 30 + Math.hypot(11, 7.3) + 25, wait: 0 });
     scene.add(bus);
 
     // Clouds
@@ -3146,33 +3105,6 @@ function buildLife() {
         clouds.push(c);
         scene.add(c);
     }
-}
-
-function createBus() {
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.9, 11), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
-    body.position.y = 1.85;
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.5, 11.02), mats.kppBlueRoof);
-    stripe.position.y = 1.0;
-    const win = new THREE.Mesh(new THREE.BoxGeometry(2.56, 1.0, 9.6), mats.glass);
-    win.position.set(0, 2.45, -0.4);
-    const front = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.3, 0.06), mats.glass);
-    front.position.set(0, 2.3, 5.51);
-    g.add(body, stripe, win, front);
-    const wGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.3, 12);
-    wGeo.rotateZ(Math.PI / 2);
-    for (const wx of [-1.15, 1.15]) for (const wz of [-3.5, 3.5]) {
-        const w = new THREE.Mesh(wGeo, mats.metalFence);
-        w.position.set(wx, 0.5, wz);
-        g.add(w);
-    }
-    for (const hx of [-0.8, 0.8]) {
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 0.06), mats.headlight);
-        head.position.set(hx, 0.9, 5.52);
-        g.add(head);
-    }
-    g.traverse(o => { o.castShadow = true; });
-    return g;
 }
 
 const HAIR = [0x1c1917, 0x3f2a1d, 0x111827, 0x57351f].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 }));
@@ -3224,6 +3156,8 @@ function pointAt(pts, s, out) {
     return { pos: out.copy(pts[n - 1]), from: pts[n - 2], to: pts[n - 1] };
 }
 
+const rollWheels = (car, dist) => car.userData.wheels.forEach(w => { w.rotation.x = (w.rotation.x + dist / car.userData.wheelRadius) % (Math.PI * 2); });
+
 const tmpV = new THREE.Vector3();
 function updateLife(dt, t) {
     if (flag) {
@@ -3236,6 +3170,7 @@ function updateLife(dt, t) {
     }
     movers.forEach(m => {
         m.obj.position.x += m.dir * m.speed * dt;
+        rollWheels(m.obj, m.speed * dt);
         const east = m.dir < 0 ? AVENUE_E : 380;
         if (m.obj.position.x > east) m.obj.position.x = m.dir < 0 ? east : -380;
         if (m.obj.position.x < -380) m.obj.position.x = east;
@@ -3301,6 +3236,7 @@ function updateLife(dt, t) {
     else {
         const before = bu.s;
         bu.s += 11 * dt;
+        rollWheels(bus, 11 * dt);
         if (before < bu.stopAt && bu.s >= bu.stopAt) { bu.s = bu.stopAt; bu.wait = 8; }
         if (bu.s > bu.len) bu.s = 0;
     }
