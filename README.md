@@ -12,7 +12,7 @@
 
 Беттердің бедері (асфальт жарығы, қабырға тақталары, дақтар) `js/surfaces.js` ішінде. Салыстыру үшін мекенжайға `?off=textures` қосса, өшеді.
 
-Түс өңдеуі (ACES, салқын көлеңке, жылы жарық) `js/campus.js` ішіндегі `setupGrade`, vignette мен grain `css/style.css` ішінде. Өшіру: `?off=grade`. Асфальт бедері: `?off=relief`. Шам нұры: `?off=bloom`. Жаңбыр тамшылары: `?off=rain`, шалшықтар: `?off=puddles`, шалшықтағы шағылу: `?off=reflections` (тек компьютерде, баяуласа өзі өшеді). Бірнешеуін бірге: `?off=textures,grade`.
+Түс өңдеуі (ACES, салқын көлеңке, жылы жарық) `js/campus.js` ішіндегі `setupGrade`, vignette мен grain `css/style.css` ішінде. Өшіру: `?off=grade`. Асфальт бедері: `?off=relief`. Шам нұры: `?off=bloom`. Аспан: `?off=sky`. Жаңбыр тамшылары: `?off=rain`, шалшықтар: `?off=puddles`, шалшықтағы шағылу: `?off=reflections` (тек компьютерде, баяуласа өзі өшеді). Бірнешеуін бірге: `?off=textures,grade`.
 
 Ғимараттар `js/campus.js` ішінде: әр нысанның орны мен өлшемі `campusConfig` объектісінде (метрмен).
 

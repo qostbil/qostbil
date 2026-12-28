@@ -105,6 +105,7 @@ const KINDS = {
 };
 
 let detail = null;
+const texture = () => (detail = detail || { value: detailTexture() });
 // Shared by every material: rain turns wet from 0 to 1, sky is what puddles mirror
 // when there is no mirror picture (surfMirror, the scene seen from below the ground), time moves the drop rings
 const rain = { surfWet: { value: 0 }, surfSky: { value: new THREE.Color() }, surfTime: { value: 0 },
@@ -112,7 +113,7 @@ const rain = { surfWet: { value: 0 }, surfSky: { value: new THREE.Color() }, sur
 
 function apply(mat, kind, relief) {
     const k = KINDS[kind], n = v => v.toFixed(4);
-    detail = detail || { value: detailTexture() };
+    texture();
     mat.onBeforeCompile = sh => {
         sh.uniforms.surfTex = detail;
         if (k.wet) Object.assign(sh.uniforms, rain);
@@ -173,5 +174,5 @@ function apply(mat, kind, relief) {
     mat.needsUpdate = true;
 }
 
-window.BILSurfaces = { apply, rain };
+window.BILSurfaces = { apply, rain, texture };
 })();
