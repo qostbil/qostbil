@@ -19,7 +19,7 @@ const SIZES = { wide: [1760, 800, 2200], tall: [450, 1070, 1000] };     // windo
         const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 });
         await page.addInitScript(t => { const D = Date; window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(t); } static now() { return t; } }; }, Date.parse(at + '+05:00'));
         await page.route(/open-meteo/, r => r.abort());
-        await page.goto('http://localhost:8123/index.html');
+        await page.goto('http://localhost:8123/index.html?off=drone');
         await page.addStyleTag({ content: `.campus { height: ${height}px !important; min-height: 0 !important; margin: 0 !important; } .campus > *:not(#campus-canvas), .campus::before, #campus-canvas::after, .site-header, .section-dark { display: none !important; }` });
         await page.evaluate(() => { Object.assign(BILCampus.VIEWS[0], BILCampus.START_VIEW); BILCampus._jump('overview'); });
         await page.waitForTimeout(9000);
