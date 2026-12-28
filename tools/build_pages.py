@@ -292,9 +292,24 @@ def model_date():
     return datetime.fromtimestamp(stamp, timezone(timedelta(hours=5)))
 MODEL_DATE = model_date()
 
+# The picture while the 3D loads: the season and day or night in Qostanay now (UTC+5), drawn by tools/start_shots.js.
+# In the page itself, so that it does not wait for the scripts; tools/test_start.js compares it with js/campus.js.
+START = '''  <div class="campus-start"><img alt="" onload="this.classList.add('is-shown')"><i></i><b></b><script>
+    (function (box) {
+      var t = new Date(Date.now() + 5 * 36e5), m = t.getUTCMonth() + 1, d = t.getUTCDate(), h = t.getUTCHours() + t.getUTCMinutes() / 60;
+      var season = m === 12 || m < 3 || (m === 3 && d < 25) || (m === 11 && d > 10) ? 'winter' : m < 6 ? 'spring' : m < 9 ? 'summer' : 'autumn';
+      var tilt = -0.409 * Math.cos(2 * Math.PI / 365 * ((m - 1) * 30.4 + d + 10));      // of the sun
+      var half = Math.acos(-1.3376 * Math.tan(tilt)) * 12 / Math.PI;                    // half the day, hours; tan of latitude 53.22
+      var name = season + (Math.abs(h - 12.76) < half ? '-day' : '-night') + (innerWidth / innerHeight < 0.75 ? '-tall' : '-wide');
+      if (season === 'winter') box.classList.add('is-winter');
+      box.firstChild.src = (document.documentElement.lang === 'kk' ? '' : '../') + 'images/start/' + name + '.webp';
+    })(document.currentScript.parentNode);
+  </script></div>
+'''
+
 index_body = f'''<section class="campus" aria-label="Лицейдің 3D моделі">
   <div id="campus-canvas"></div>
-  <div class="campus-tip" id="campus-tip" hidden></div>
+{START}  <div class="campus-tip" id="campus-tip" hidden></div>
 
   <div class="sheet glass" id="view-list">
     <div class="sheet-row"><h2>Көріністер</h2><button type="button" class="sheet-close" data-sheet-close aria-label="Жабу">{icon("x")}</button></div>
@@ -421,7 +436,7 @@ def dialog(id, title, body):
 
 walk_body = f'''<section class="campus walk" aria-label="Мектепте жүру">
   <div id="campus-canvas"></div>
-  <div class="walk-bar">
+{START}  <div class="walk-bar">
     <a class="glass" href="index.html" aria-label="Басты бетке оралу">{icon("chevron-left")}<span>Басты бет</span></a>
     <h1 class="glass" id="walk-where" aria-live="polite">Басты кіреберіс</h1>
     <!--lang-->

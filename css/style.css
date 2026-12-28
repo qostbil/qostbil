@@ -266,13 +266,24 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 @media (max-width: 520px) { .footer-grid { grid-template-columns: 1fr; } }
 
 /* ---------- Home: 3D campus ---------- */
-.campus { position: relative; height: 100svh; min-height: 620px; background: #0b1220 url("../images/gallery/school.jpg") center/cover; overflow: hidden; color: #fff; }
-.campus.is-ready { background: #0b1220; }
+.campus { position: relative; height: 100svh; min-height: 620px; background: #0b1220; overflow: hidden; color: #fff; }
 #campus-canvas { position: absolute; inset: 0; }
 /* Film look over the 3D view: vignette and a faint still grain (off with ?off=grade) */
-#campus-canvas.is-graded::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+#campus-canvas.is-graded::after, .campus-start::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at center, transparent 55%, rgba(4,8,20,.38) 115%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.55'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
+/* Picture while the 3D loads: the camera draws back slowly, snow falls in winter, then it dissolves into the same view in live 3D.
+   Only transform and opacity move, so it stays smooth while the scene is being built. */
+.campus-start { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 1.4s ease, visibility 0s 1.4s; }
+.campus-start img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.2); }
+.campus-start img.is-shown { opacity: 1; transform: scale(1.03); transition: opacity .7s ease, transform 9s cubic-bezier(.16,.6,.3,1); }
+.is-ready ~ .campus-start { opacity: 0; visibility: hidden; }
+.is-ready ~ .campus-start img { transform: none; transition: opacity .7s ease, transform 1.4s ease-out; }
+.campus-start.is-winter :is(i, b) { position: absolute; inset: -300px 0 0; animation: start-snow 9s linear infinite;
+  background: radial-gradient(circle at 40px 60px, #fff 1.6px, transparent 2.6px), radial-gradient(circle at 210px 130px, #fff 1.2px, transparent 2.2px), radial-gradient(circle at 120px 240px, #fff 2px, transparent 3px); background-size: 300px 300px; opacity: .75; }
+.campus-start.is-winter b { background-size: 170px 150px, 230px 300px, 190px 300px; animation-duration: 17s; opacity: .45; }
+@keyframes start-snow { to { transform: translate(40px, 300px); } }
+@media (prefers-reduced-motion: reduce) { .campus-start img, .campus-start img.is-shown { transform: none; } .campus-start :is(i, b) { display: none; } }
 #campus-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 /* One grid lays the controls over the canvas; gaps let touches through to the 3D view */
 .campus:not(.walk) { box-sizing: border-box; padding: calc(var(--header-h) + 12px) 12px 16px; display: grid; gap: 12px; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
