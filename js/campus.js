@@ -1841,6 +1841,8 @@ const state = {
 const COLORS = {
     nightSky: new THREE.Color(0x070d1c),
     twilight: new THREE.Color(0xf0905a),
+    cityGlow: new THREE.Color(0x422a36),
+    nightTop: new THREE.Color(0x050b20),
     clearDay: new THREE.Color(0x87c8ef),
     winterDay: new THREE.Color(0xb4d2ea),
     overcast: new THREE.Color(0xaab4bf),
@@ -1925,11 +1927,30 @@ function applyEnvironment() {
     const foggy = w && (w.code === 45 || w.code === 48);
     fogDensity = foggy ? 0.009 : state.snowing || state.raining ? 0.005 : 0.0026;
 
+    // Sky dome: the horizon has the fog's colour, so far buildings melt into it; at night the town lights tint it
+    if (skyDome) {
+        const u = skyDome.material.uniforms, night = 1 - day;
+        const horizon = sky.clone().lerp(WHITE, 0.18 * day * (1 - cloud)).lerp(COLORS.cityGlow, night * 0.8);
+        scene.background.copy(horizon);
+        scene.fog.color.copy(horizon);
+        u.horizon.value.copy(horizon);
+        u.zenith.value.copy(sky).multiply(COLORS.tmp.setRGB(0.42, 0.64, 0.86).lerp(WHITE, cloud * 0.8)).lerp(COLORS.nightTop, night);
+        u.cloud.value = cloud;
+        u.day.value = day;
+    }
+
     // Sun direction from real azimuth/elevation
     const a = (env.sun.az - MODEL_UP_BEARING) * Math.PI / 180, e = Math.max(elev, 2) * Math.PI / 180;
     sunLight.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).multiplyScalar(160);
     sunLight.intensity = 1.55 * smooth(-1, 12, elev) * (1 - cloud * 0.55);
     sunLight.color.copy(COLORS.sunLow).lerp(COLORS.sunHigh, smooth(2, 25, elev));
+    if (skyDome) {
+        const u = skyDome.material.uniforms;
+        u.sunDir.value.set(Math.sin(a) * Math.cos(elev * Math.PI / 180), Math.sin(elev * Math.PI / 180), -Math.cos(a) * Math.cos(elev * Math.PI / 180));
+        u.sunColor.value.copy(sunLight.color).multiplyScalar(smooth(-6, 2, elev) * (1 - cloud));
+        hemiLight.color.copy(u.zenith.value).lerp(WHITE, 0.6);      // the sky lights the scene too
+        updateSkyReflection([Math.round(elev / 2), Math.round(env.sun.az / 5), Math.round(cloud * 5), env.look].join());
+    }
     hemiLight.intensity = 0.1 + 0.5 * day;
     ambientLight.intensity = 0.06 + 0.2 * day;
     moonLight.intensity = 0.32 * (1 - day);
@@ -1971,7 +1992,61 @@ function applyEnvironment() {
 // =========================================================================
 // SKY EXTRAS: stars and falling snow
 // =========================================================================
-let stars, snowfall, rainfall;
+let stars, snowfall, rainfall, skyDome = null, skyLight = null, skyKey = '';
+function setupSky() {
+    if (FX_OFF.includes('sky')) return;
+    const c = () => ({ value: new THREE.Color() });
+    skyDome = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 24), new THREE.ShaderMaterial({
+        uniforms: { horizon: c(), zenith: c(), sunColor: c(), sunDir: { value: new THREE.Vector3(0, 1, 0) }, cloud: { value: 0 }, day: { value: 1 },
+            time: { value: 0 }, mirrored: { value: 0 }, noise: BILSurfaces.texture() },
+        vertexShader: `
+            varying vec3 vDir;
+            void main() {
+                vDir = position;
+                gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);  // always centred on the camera
+                gl_Position.z = 0.999 * gl_Position.w;
+            }`,
+        fragmentShader: `
+            uniform vec3 horizon, zenith, sunColor, sunDir;
+            uniform float cloud, day, time, mirrored;
+            uniform sampler2D noise;
+            varying vec3 vDir;
+            void main() {
+                vec3 d = normalize(vDir);
+                float h = max(d.y, 0.0), s = max(dot(d, sunDir), 0.0);
+                vec3 col = mix(horizon, zenith, 1.0 - exp(-4.5 * h));
+                col += sunColor * (0.3 * pow(s, 12.0) + 0.35 * pow(s, 180.0) + smoothstep(0.9993, 0.9997, s));
+                vec2 p = d.xz / (h + 0.15) * 0.07 + time * vec2(0.0006, 0.0002);        // clouds on a flat ceiling
+                float n = 0.62 * texture2D(noise, p).g + 0.38 * texture2D(noise, p * 3.1 + 0.4).g;
+                float c = smoothstep(0.52 - 0.18 * cloud, 0.72, n) * smoothstep(0.02, 0.2, h);
+                vec3 lit = mix(horizon * 1.5 + 0.02, mix(vec3(1.0), horizon, 0.25 + 0.4 * cloud) + 0.4 * sunColor * pow(s, 4.0), day);
+                col = mix(col, lit, c * mix(0.55, 0.75, day));
+                if (mirrored > 0.0) col = mix(col, horizon * 0.35, step(d.y, 0.0));   // reflections see dark ground below
+                gl_FragColor = sRGBToLinear(vec4(col, 1.0));
+                #include <encodings_fragment>
+            }`,
+        side: THREE.BackSide, depthTest: false, depthWrite: false
+    }));
+    skyDome.frustumCulled = false;
+    skyDome.renderOrder = -10;
+    scene.add(skyDome);
+}
+
+// The sky mirrored in windows and car paint. Only those materials get it, which keeps the rest of the scene cheap.
+function updateSkyReflection(key) {
+    if (key === skyKey) return;
+    skyKey = key;
+    const u = skyDome.material.uniforms, old = skyLight, pmrem = new THREE.PMREMGenerator(renderer), s = new THREE.Scene();
+    u.mirrored.value = 1;
+    s.add(skyDome);
+    skyLight = pmrem.fromScene(s);
+    u.mirrored.value = 0;
+    scene.add(skyDome);
+    pmrem.dispose();
+    if (old) old.dispose();
+    [...windowMaterials, carParts.window, ...['Silver', 'Blue', 'Beige', 'Red', 'White', 'Dark'].map(n => mats['car' + n])].filter(Boolean).forEach(m => { m.envMap = skyLight.texture; });
+}
+
 function buildSkyExtras() {
     const sp = [];
     for (let i = 0; i < 1400; i++) {
@@ -3285,6 +3360,7 @@ function init(el, opts = {}) {
     buildFenceAndPerimeter();
     buildCampusTreesAndFlora();
     buildVehicles();
+    setupSky();
     buildSkyExtras();
     buildNeighborhood();
     buildLife();
@@ -3333,6 +3409,7 @@ function animate(t) {
     updateRain(dt, t / 1000);
     updateLife(dt, t / 1000);
     scene.fog.density = fogDensity * Math.min(1, 85 / camera.position.y); // thinner from above, so the district stays visible
+    if (skyDome) skyDome.material.uniforms.time.value = t / 1000;
     updateHalos();
     renderMirror();
     renderer.render(scene, camera);
