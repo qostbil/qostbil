@@ -258,9 +258,12 @@ function buildBus() {
     wall('paint', 0, 5, Y0, Y1, null, 0, 40, 6);
     body.roof(s, 'paint', 0.14, 0.04, null, from);
     s.box('paint', 1.7, 0.22, 2.6, 0, 3.2, -1.2);                                     // air conditioner
-    wall('detail', 0, 5, 0.86, 1.12, 0x1d4ed8, 0.006, 40, 1);                         // blue stripe
+    // Qostanay city livery: black sides with green stripes in a white frame
+    wall('detail', 1.9, 3.1, 0.56, 2.76, BLACK, 0.006);
+    wall('detail', 1.9, 3.1, 1.27, 1.45, 0x0b8a3a, 0.02);
+    panel(0, 'detail', 5.0, 0.4, 2.62, 2.8, 0x0b8a3a, 0.02);
     wall('detail', 0, 5, Y0 - 0.02, 0.5, PLASTIC, 0.008, 40, 1);
-    wall('glass', 1.9, 3.1, 1.35, 2.6, null, 0.01, 8);                               // window band
+    wall('glass', 1.9, 3.1, 1.45, 2.6, null, 0.01, 8);                               // window band
     wall('glass', 0, 1.9, 1.2, 2.55, null, 0.012, 12);                               // windscreen
     wall('detail', 0, 1.1, 2.55, 2.88, BLACK, 0.012, 8, 1);                          // destination display
     wall('detail', 0, 0.62, 2.63, 2.8, 0xf59e0b, 0.018, 4, 1);
@@ -270,7 +273,7 @@ function buildBus() {
         panel(-1, 'detail', z + 0.66, z - 0.66, 0.38, 2.68, BLACK, 0.02);
         for (const k of [0.32, -0.32]) panel(-1, 'glass', z + k + 0.27, z + k - 0.27, 0.55, 2.55, null, 0.028);
     }
-    for (const a of axles) s.both('detail', 14, 1, (u, v) => { const t = u * Math.PI, k = h(Math.max(Y0, r + v * 0.6 * Math.sin(t))); return body.at(body.side(a + v * 0.6 * Math.cos(t), k), k, 0.012); }, BLACK, from);
+    for (const a of axles) s.both('detail', 14, 1, (u, v) => { const t = u * Math.PI, k = h(Math.max(Y0, r + v * 0.6 * Math.sin(t))); return body.at(body.side(a + v * 0.6 * Math.cos(t), k), k, 0.012); }, 0xf4f5f6, from);
     s.both('detail', 1, 1, (u, v) => [lerp(0, 0.27, u), lerp(0.55, 0.67, v), half + 0.03], PLATE, from);
     for (const x of [-1, 1]) {
         s.box('detail', 0.16, 0.42, 0.1, x * 1.42, 2.25, half - 0.05, BLACK);
