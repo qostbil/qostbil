@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Builds the static HTML pages (shared header/footer). Edit content here, then run: python3 tools/build_pages.py"""
+"""Builds the static HTML pages (shared header/footer). Edit content here, then run: python3 tools/build_pages.py
+The Russian and English pages (ru/, en/) are the same pages with the texts from tools/translations.py."""
 import os, html, re, hashlib
+from translations import TEXTS
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 NAV = [('index.html', 'Басты бет'), ('about.html', 'Лицей туралы'), ('life.html', 'Мектеп өмірі'),
@@ -39,8 +41,9 @@ def head(title, desc, extra=''):
   <div class="container">
     <a class="brand" href="index.html">
       <img src="images/logo.png" alt="" width="38" height="35">
-      <span class="brand-name">Білім-Инновация</span>
+      <span class="brand-name">Қостанай<br>Білім-Инновация лицейі</span>
     </a>
+    <!--lang-->
     <button class="nav-toggle" aria-label="Мәзір" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <ul class="nav" id="nav">
 ''' + ''.join(f'      <li><a href="{h}">{t}</a></li>\n' for h, t in NAV) + '''      <li><a class="nav-cta" href="admission.html">Түсу</a></li>
@@ -56,7 +59,7 @@ FOOT = f'''
       <div>
         <a class="brand" href="index.html">
           <span class="brand-badge"><img src="images/logo.png" alt=""></span>
-          <span><span class="brand-name">Білім-Инновация</span><br><span class="brand-city">Лицей-интернаты · Қостанай</span></span>
+          <span class="brand-name">Қостанай<br>Білім-Инновация лицейі</span>
         </a>
         <p>Ортақ жарқын болашақ үшін сапалы білім және саналы тәрбие.</p>
       </div>
@@ -85,7 +88,7 @@ FOOT = f'''
         </ul>
       </div>
     </div>
-    <div class="footer-bottom"><span>© <span data-year>2026</span> Білім-Инновация лицей-интернаты, Қостанай</span><span>«Білім-Инновация» ХҚҚ</span><span>Аудан картасы: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> Қостанай Білім-Инновация лицейі</span><span>«Білім-Инновация» ХҚҚ</span><span>Аудан картасы: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div>
   </div>
 </footer>
 <script src="js/main.js"></script>
@@ -120,12 +123,51 @@ def bust(page):
 
 EMOJI = re.compile('[\u2190-\u21ff\u25a0-\u2763\u2765-\u2bff\U0001f000-\U0001faff]')  # all but the heart of the «I ❤ BIL» sign
 
+# ---------------------------------------------------------------- languages
+LANGS = {'kk': ('Қаз', 'Қазақша'), 'ru': ('Рус', 'Русский'), 'en': ('Eng', 'English')}
+FOLDER = {'kk': '', 'ru': 'ru', 'en': 'en'}
+CYRILLIC = re.compile('[\u0400-\u04ff]')
+SCHOOL = 'Қостанай Білім-Инновация лицейі'
+missing = {}
+
+def lang_menu(name, lang):
+    up = '../' if FOLDER[lang] else ''
+    label = {'kk': 'Тіл', 'ru': 'Язык', 'en': 'Language'}[lang]
+    return f'<details class="lang"><summary aria-label="{label}: {LANGS[lang][1]}">{icon("globe")}<span>{LANGS[lang][0]}</span></summary><ul class="glass">' + ''.join(
+        f'<li><a href="{up}{FOLDER[k] + "/" if FOLDER[k] else ""}{name}" lang="{k}" hreflang="{k}"{" aria-current=true" if k == lang else ""}>{t}</a></li>' for k, (_, t) in LANGS.items()) + '</ul></details>'
+
+def translate(page, lang):
+    if lang == 'kk': return page
+    def tr(s):
+        if not CYRILLIC.search(s): return s
+        if s in TEXTS: return TEXTS[s][lang == 'en']
+        if s.startswith('› '): return '› ' + tr(s[2:])
+        if s.endswith(' — ' + SCHOOL): return tr(s[:-len(' — ' + SCHOOL)]) + ' — ' + tr(SCHOOL)
+        if s.startswith('Үлкейту: '): return tr('Үлкейту') + ': ' + tr(s[9:])
+        missing[s] = 1
+        return s
+    def text(s):                       # keeps the spaces around, but none before a comma or a full stop
+        core = s.strip()
+        if not core: return s
+        new = tr(core)
+        return ('' if new[:1] in tuple('.,') else s[:len(s) - len(s.lstrip())]) + new + s[len(s.rstrip()):]
+    def tag(s):
+        s = re.sub(r'\b(alt|title|aria-label|placeholder|content)="([^"]*)"', lambda m: f'{m[1]}="{tr(m[2])}"', s)
+        return re.sub(r'\b(src|href|content)="((?:css|js|images|vendor)/)', r'\1="../\2', s)
+    parts = re.split(r'(<script\b.*?</script>|<[^>]+>)', page, flags=re.S)
+    return ''.join(tag(p) if i % 2 else text(p) for i, p in enumerate(parts)).replace('<html lang="kk">', f'<html lang="{lang}">')
+
 def write(name, body, title, desc, extra_head='', scripts='', app=False):     # app = full screen, without the site's header and footer
     assert not EMOJI.search(body), f'{name}: use icon() instead of ' + EMOJI.search(body).group()
-    with open(os.path.join(OUT, name), 'w') as f:
-        top = head(title, desc, extra_head)
-        if app: top = top[:top.index('<a class="skip-link"')].replace('<body>', '<body class="app">')
-        f.write(bust(top + '<main id="main">\n' + body + '</main>\n' + ('' if app else FOOT) + scripts + '</body>\n</html>\n'))
+    top = head(title, desc, extra_head)
+    if app: top = top[:top.index('<a class="skip-link"')].replace('<body>', '<body class="app">')
+    page = bust(top + '<main id="main">\n' + body + '</main>\n' + ('' if app else FOOT) + scripts + '</body>\n</html>\n')
+    for lang in LANGS:
+        os.makedirs(os.path.join(OUT, FOLDER[lang]), exist_ok=True)
+        with open(os.path.join(OUT, FOLDER[lang], name), 'w', encoding='utf8') as f:
+            text = translate(page, lang).replace('<!--lang-->', lang_menu(name, lang))
+            # the name of the school in a headline is not cut at its hyphen
+            f.write(re.sub(r'(<h1>[^<]*?)(«?\w+-\w+»?)', r'\1<span style="white-space:nowrap">\2</span>', text))
 
 # ---------------------------------------------------------------- data
 LEADERS = [
@@ -230,7 +272,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
   </div>
 
   <div class="campus-intro">
-    <h1>Білім-Инновация лицейі</h1>
+    <h1>Қостанай Білім-Инновация лицейі</h1>
     <p>Дарынды балаларға арналған тегін <span style="white-space:nowrap">лицей-интернат</span><span class="wide-only">: сапалы білім, үш тілде оқыту, олимпиадалық дәстүр және жайлы жатақхана</span>.</p>
     <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды — суретте лицейдің басты кіреберісі.</p>
     <div class="actions">
@@ -256,7 +298,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
     <div>
       <span class="eyebrow">Лицей туралы</span>
       <h2>Біз кімбіз</h2>
-      <p>Қостанайдағы «Білім-Инновация» лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>
+      <p>Қостанай Білім-Инновация лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>
       <p>Миссиямыз — сапалы білім, көптілділік, олимпиадалық қозғалыс және құндылыққа негізделген тәрбие арқылы жан-жақты дамыған тұлға қалыптастыру.</p>
       <a class="btn btn-ghost" href="about.html">Толығырақ</a>
     </div>
@@ -285,9 +327,9 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 ''' + CTA
 
 write('index.html', index_body,
-      'Білім-Инновация лицейі — Қостанай',
-      'Қостанайдағы Білім-Инновация лицей-интернаты: лицейдің 3D моделі, мектеп өмірі, ұстаздар және түсу туралы ақпарат.',
-      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/walk-look.js"></script>\n<script src="js/room-looks.js"></script>\n<script src="js/letters.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
+      'Қостанай Білім-Инновация лицейі',
+      'Қостанай Білім-Инновация лицейі: лицейдің 3D моделі, мектеп өмірі, ұстаздар және түсу туралы ақпарат.',
+      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/walk-look.js"></script>\n<script src="js/room-looks.js"></script>\n<script src="js/letters.js"></script>\n<script src="js/i18n.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
 
 
 # ---------------------------------------------------------------- walk-through
@@ -303,6 +345,7 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
   <div class="walk-bar">
     <a class="glass" href="index.html" aria-label="Басты бетке оралу">{icon("chevron-left")}<span>Басты бет</span></a>
     <h1 class="glass" id="walk-where" aria-live="polite">Басты кіреберіс</h1>
+    <!--lang-->
   </div>
   <p class="walk-help glass">Жүру: W A S D немесе көрсеткілер, жүгіру: Shift. Айналып қарау: көріністі тінтуірмен сүйреңіз. Мектепке басты есіктен кіресіз, қалаға басты қақпаның ашық есігінен шығасыз.</p>
   <div class="walk-pad" aria-label="Жүру батырмалары">
@@ -355,10 +398,10 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
     <div id="compare-pair"></div>
     <p id="compare-prompt"></p>''') + '</section>\n'
 write('walk.html', walk_body,
-      'Мектепте жүру — Білім-Инновация лицейі',
+      'Мектепте жүру — Қостанай Білім-Инновация лицейі',
       'Лицейдің ауласы мен кабинеттерін 3D көріністе өзіңіз жүріп аралаңыз.', app=True,
-      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'neighbours', 'student', 'surfaces', 'vehicles', 'walk-look', 'room-looks', 'letters', 'campus'])])
-      + '<script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>\n<script src="js/walk-ui.js"></script>\n')
+      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'neighbours', 'student', 'surfaces', 'vehicles', 'walk-look', 'room-looks', 'letters', 'i18n', 'campus'])])
+      + '<script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>\n<script src="js/main.js"></script>\n<script src="js/walk-ui.js"></script>\n')
 
 # ---------------------------------------------------------------- about
 VALUES = [
@@ -369,13 +412,13 @@ VALUES = [
     ('globe', 'Көптілділік', 'Оқу негізінен ағылшын тілінде, пәнге қарай қазақ және орыс тілдерінде жүреді.'),
     ('bird', 'Еркін орта', 'Сенімге негізделген қарым-қатынас: әркім ойын еркін айтып, мектеп өміріне қатысады.'),
 ]
-about_body = page_hero('Лицей туралы', '«Білім-Инновация» лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы') + '''
+about_body = page_hero('Лицей туралы', 'Қостанай Білім-Инновация лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы') + '''
 <section class="section">
   <div class="container split">
     <div>
       <span class="eyebrow">Миссия</span>
       <h2>Ортақ жарқын болашақ үшін</h2>
-      <p>Қостанайдағы «Білім-Инновация» лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>
+      <p>Қостанай Білім-Инновация лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>
       <p>Миссиямыз — сапалы білім, көптілділік, олимпиадалық қозғалыс және құндылыққа негізделген тәрбие арқылы жан-жақты дамыған тұлға қалыптастыру.</p>
       <p>Лицейде оқу <b>толығымен тегін</b>, ал жатақхана әр оқушыға беріледі.</p>
     </div>
@@ -411,8 +454,8 @@ about_body = page_hero('Лицей туралы', '«Білім-Инноваци
   </div>
 </section>
 ''' + CTA
-write('about.html', about_body, 'Лицей туралы — Білім-Инновация, Қостанай',
-      '«Білім-Инновация» лицейінің миссиясы, құндылықтары және тарихы.')
+write('about.html', about_body, 'Лицей туралы — Қостанай Білім-Инновация лицейі',
+      'Қостанай Білім-Инновация лицейінің миссиясы, құндылықтары және тарихы.')
 
 # ---------------------------------------------------------------- teachers
 teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздарымыз білімнің маңызы мен мұғалім миссиясына шын сенеді, оқушылардың өміріне қызығушылық танытып, тәжірибесімен бөліседі.', 'Ұстаздар') + '''
@@ -452,8 +495,8 @@ teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздары
   </div>
 </section>
 '''
-write('teachers.html', teachers_body, 'Ұстаздар — Білім-Инновация лицейі, Қостанай',
-      'Қостанайдағы Білім-Инновация лицейінің басшылығы мен педагогтары.')
+write('teachers.html', teachers_body, 'Ұстаздар — Қостанай Білім-Инновация лицейі',
+      'Қостанай Білім-Инновация лицейінің басшылығы мен педагогтары.')
 
 # ---------------------------------------------------------------- admission
 admission_body = page_hero('Лицейге түсу', 'Конкурстық іріктеу бірнеше кезеңнен тұрады. Лицейге 6-сыныпты бітірген соң, 7-сыныпқа қабылданады.', 'Түсу') + '''
@@ -490,8 +533,8 @@ admission_body = page_hero('Лицейге түсу', 'Конкурстық ір
   </div>
 </section>
 '''
-write('admission.html', admission_body, 'Түсу — Білім-Инновация лицейі, Қостанай',
-      'Білім-Инновация лицейіне түсу: тіркелу, қабылдау емтиханы, нәтижелер және жиі қойылатын сұрақтар.')
+write('admission.html', admission_body, 'Түсу — Қостанай Білім-Инновация лицейі',
+      'Қостанай Білім-Инновация лицейіне түсу: тіркелу, қабылдау емтиханы, нәтижелер және жиі қойылатын сұрақтар.')
 
 # ---------------------------------------------------------------- life
 CLUBS = [
@@ -525,7 +568,7 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
     <div>
       <span class="eyebrow">Жетістіктер</span>
       <h2>Олимпиадалық қозғалыс</h2>
-      <p>«Білім-Инновация» лицейінің республикалық және халықаралық олимпиадаларға қатысудың бай дәстүрі бар. Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p>
+      <p>Қостанай Білім-Инновация лицейінің республикалық және халықаралық олимпиадаларға қатысудың бай дәстүрі бар. Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p>
       <p>Ұстаздарымыздың 100-ден астам шәкірті олимпиадалардың жүлдегері атанды.</p>
       <a class="btn btn-ghost" href="gallery.html">Галереяны қарау</a>
     </div>
@@ -556,12 +599,12 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
 <section class="section">
   <div class="container">
     <div class="section-head"><span class="eyebrow">Ата-аналарға</span><h2>Ата-аналар — біздің команданың бөлігі</h2>
-    <p class="lead">«Білім-Инновация» лицейінде ата-аналар білім беру үдерісінің толыққанды серіктесі және мектеп өмірінде маңызды рөл атқарады. Олар ата-аналар кеңесі мен қоғам өміріне белсенді қатысады.</p></div>
+    <p class="lead">Қостанай Білім-Инновация лицейінде ата-аналар білім беру үдерісінің толыққанды серіктесі және мектеп өмірінде маңызды рөл атқарады. Олар ата-аналар кеңесі мен қоғам өміріне белсенді қатысады.</p></div>
   </div>
 </section>
 ''' + CTA
-write('life.html', life_body, 'Мектеп өмірі — Білім-Инновация лицейі, Қостанай',
-      'Білім-Инновация лицейіндегі үйірмелер, олимпиадалар, спорт, жатақхана және оқушыларды қолдау.')
+write('life.html', life_body, 'Мектеп өмірі — Қостанай Білім-Инновация лицейі',
+      'Қостанай Білім-Инновация лицейіндегі үйірмелер, олимпиадалар, спорт, жатақхана және оқушыларды қолдау.')
 
 # ---------------------------------------------------------------- gallery
 gallery_body = page_hero('Галерея', 'Лицей өмірінен суреттер: жеңістер, мерекелер және күнделікті сәттер.', 'Галерея') + '''
@@ -574,8 +617,8 @@ gallery_body = page_hero('Галерея', 'Лицей өмірінен суре
 </section>
 <dialog class="lightbox" id="lightbox"><button class="close" aria-label="Жабу">''' + icon('x') + '''</button><figure style="margin:0"><img alt=""><p></p></figure></dialog>
 '''
-write('gallery.html', gallery_body, 'Галерея — Білім-Инновация лицейі, Қостанай',
-      'Білім-Инновация лицейінің өмірінен суреттер.')
+write('gallery.html', gallery_body, 'Галерея — Қостанай Білім-Инновация лицейі',
+      'Қостанай Білім-Инновация лицейінің өмірінен суреттер.')
 
 # ---------------------------------------------------------------- contacts
 contacts_body = page_hero('Байланыс', 'Сұрағыңыз болса — хабарласыңыз, біз әрқашан жауап беруге дайынбыз.', 'Байланыс') + f'''
@@ -596,6 +639,7 @@ contacts_body = page_hero('Байланыс', 'Сұрағыңыз болса —
   </div>
 </section>
 '''
-write('contacts.html', contacts_body, 'Байланыс — Білім-Инновация лицейі, Қостанай',
-      'Білім-Инновация лицейінің мекенжайы, телефоны және жұмыс уақыты.')
+write('contacts.html', contacts_body, 'Байланыс — Қостанай Білім-Инновация лицейі',
+      'Қостанай Білім-Инновация лицейінің мекенжайы, телефоны және жұмыс уақыты.')
+assert not missing, 'add to tools/translations.py:\n' + '\n'.join(missing)
 print('ok')

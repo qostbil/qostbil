@@ -6,6 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (a.getAttribute('href') === page) a.setAttribute('aria-current', 'page');
   });
 
+  // Language list: closes on a touch outside it and on Escape
+  const lang = document.querySelector('.lang');
+  document.addEventListener('pointerdown', e => { if (!lang.contains(e.target)) lang.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lang.open = false; });
+
   // Menu
   const header = document.querySelector('.site-header');
   const toggle = document.querySelector('.nav-toggle');
@@ -15,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   if (toggle) {   // the walk page has no header
     toggle.addEventListener('click', () => setNav(!header.classList.contains('nav-open')));
+    lang.addEventListener('toggle', () => { if (lang.open) setNav(false); });
     document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => setNav(false)));
     for (const type of ['pointerdown', 'click']) document.addEventListener(type, e => { if (!header.contains(e.target)) setNav(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });

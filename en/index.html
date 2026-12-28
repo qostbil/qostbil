@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kostanay Bilim-Innovation Lyceum</title>
+  <meta name="description" content="Kostanay Bilim-Innovation Lyceum: a 3D model of the campus, school life, teachers and admission.">
+  <meta property="og:title" content="Kostanay Bilim-Innovation Lyceum">
+  <meta property="og:description" content="Kostanay Bilim-Innovation Lyceum: a 3D model of the campus, school life, teachers and admission.">
+  <meta property="og:image" content="../images/gallery/school.jpg">
+  <meta name="theme-color" content="#1b1e25">
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="stylesheet" href="../css/style.css?v=0527a12c">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <img src="../images/logo.png" alt="" width="38" height="35">
+      <span class="brand-name">Kostanay<br>Bilim-Innovation Lyceum</span>
+    </a>
+    <details class="lang"><summary aria-label="Language: English"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span>Eng</span></summary><ul class="glass"><li><a href="../index.html" lang="kk" hreflang="kk">Қазақша</a></li><li><a href="../ru/index.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../en/index.html" lang="en" hreflang="en" aria-current=true>English</a></li></ul></details>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+    <ul class="nav" id="nav">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="life.html">School life</a></li>
+      <li><a href="teachers.html">Teachers</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+      <li><a href="contacts.html">Contacts</a></li>
+      <li><a class="nav-cta" href="admission.html">Admission</a></li>
+    </ul>
+  </div>
+</header>
+<main id="main">
+<section class="campus" aria-label="3D model of the lyceum">
+  <div id="campus-canvas"></div>
+  <div class="campus-tip" id="campus-tip" hidden></div>
+
+  <div class="sheet glass" id="view-list">
+    <div class="sheet-row"><h2>Views</h2><button type="button" class="sheet-close" data-sheet-close aria-label="Close"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div>
+    <div class="view-grid"></div>
+  </div>
+
+  <div class="sheet glass" id="tools-list">
+    <button type="button" id="btn-rooms" aria-pressed="false"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 21H2" /><path d="M10 3H7a2 2 0 0 0-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z" /><path d="M22 21h-3" /></svg>Rooms</button>
+    <a href="walk.html"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" /><path d="M16 17h4" /><path d="M4 13h4" /></svg>Walk inside</a>
+    <button type="button" data-sheet="campus-panel" aria-expanded="false" aria-controls="campus-panel"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 2v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="M20 12h2" /><path d="m19.07 4.93-1.41 1.41" /><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6" /></svg>Season and time</button>
+  </div>
+
+  <div class="sheet glass" id="campus-panel">
+    <div class="sheet-row">
+      <output id="time-label" for="time-slider">12:00</output>
+      <button type="button" class="pill" id="btn-daynight"><span data-when="day"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg>Night</span><span data-when="night" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg>Day</span></button>
+      <button type="button" class="sheet-close" data-sheet-close aria-label="Close"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+    </div>
+    <div class="sheet-row"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 3v6" /><path d="M16 17a4 4 0 0 0-8 0" /><path d="m19.07 9.93-1.41 1.41" /><path d="M2 17h2" /><path d="M20 17h2" /><path d="M22 21H2" /><path d="m4.93 9.93 1.41 1.41" /><path d="m9 6 3-3 3 3" /></svg><input type="range" id="time-slider" aria-label="Time of day" min="0" max="23.99" step="0.25" value="12"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg></div>
+    <h2>Season</h2>
+    <div class="tiles">
+      <button type="button" class="tile" data-season=""><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><line x1="2" x2="5" y1="12" y2="12" /><line x1="19" x2="22" y1="12" y2="12" /><line x1="12" x2="12" y1="2" y2="5" /><line x1="12" x2="12" y1="19" y2="22" /><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="3" /></svg>Now</button>
+      <button type="button" class="tile" data-season="winter"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m10 20-1.25-2.5L6 18" /><path d="M10 4 8.75 6.5 6 6" /><path d="m14 20 1.25-2.5L18 18" /><path d="m14 4 1.25 2.5L18 6" /><path d="m17 21-3-6h-4" /><path d="m17 3-3 6 1.5 3" /><path d="M2 12h6.5L10 9" /><path d="m20 10-1.5 2 1.5 2" /><path d="M22 12h-6.5L14 15" /><path d="m4 10 1.5 2L4 14" /><path d="m7 21 3-6-1.5-3" /><path d="m7 3 3 6h4" /></svg>Winter</button>
+      <button type="button" class="tile" data-season="spring"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></svg>Spring</button>
+      <button type="button" class="tile" data-season="summer"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg>Summer</button>
+      <button type="button" class="tile" data-season="autumn"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20" /><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13" /></svg>Autumn</button>
+      <button type="button" class="tile" id="btn-rain" aria-pressed="false"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" /><path d="M16 14v6" /><path d="M8 14v6" /><path d="M12 16v6" /></svg>Rain</button>
+    </div>
+    <button type="button" class="panel-live" id="env-live" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>Back to the current time</button>
+  </div>
+
+  <div class="floor-switch glass" id="floor-switch" role="group" aria-label="Floor" hidden>
+    <span>Floor</span>
+    <button type="button" data-floor="1">1</button>
+    <button type="button" data-floor="2">2</button>
+    <button type="button" data-floor="3">3</button>
+    <button type="button" data-floor="4">4</button>
+    <button type="button" data-floor="0" aria-label="Close rooms"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+  </div>
+
+  <div class="view-switch glass" role="group" aria-label="View">
+    <button type="button" data-view-step="-1" aria-label="Previous view"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button>
+    <button type="button" class="view-open" data-sheet="view-list" aria-expanded="false" aria-controls="view-list" title="Overview"><span data-view-icon="overview"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" /></svg></span><span data-view-icon="entrance" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg></span><span data-view-icon="sign" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg></span><span data-view-icon="school" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></svg></span><span data-view-icon="block2" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 10h.01" /><path d="M12 14h.01" /><path d="M12 6h.01" /><path d="M16 10h.01" /><path d="M16 14h.01" /><path d="M16 6h.01" /><path d="M8 10h.01" /><path d="M8 14h.01" /><path d="M8 6h.01" /><path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" /><rect x="4" y="2" width="16" height="20" rx="2" /></svg></span><span data-view-icon="dormitory" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg></span><span data-view-icon="park" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0" /><path d="M7 16v6" /><path d="M13 19v3" /><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" /></svg></span><span data-view-icon="football" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 13V2l8 4-8 4" /><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29" /><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02" /></svg></span><span data-view-icon="courts" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 7a16 16 20 0 1 10.98 4.362" /><path d="M12 12a13 13 0 0 1-8.66 5" /><path d="M16.83 13.634a16 16 0 0 1-9.267 7.328" /><path d="M20.66 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10" /><path d="M8.17 15.366a16 16 0 0 1-1.713-11.69" /><circle cx="12" cy="12" r="10" /></svg></span><span data-view-icon="workout" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></svg></span><span data-view-icon="gate" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg></span><span data-view-icon="avenue" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 17v4" /><path d="M12 5V3" /><path d="M12 9v3" /><path d="M2.077 18.449A2 2 0 0 0 4 21h16a2 2 0 0 0 1.924-2.55l-4-14A2 2 0 0 0 16 3H8a2 2 0 0 0-1.924 1.45z" /></svg></span><span data-view-icon="back" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11" /><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z" /><path d="M6 13h12" /><path d="M6 17h12" /></svg></span><span data-view-icon="top" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 10 7 7" /><path d="m10 14-3 3" /><path d="m14 10 3-3" /><path d="m14 14 3 3" /><path d="M14.205 4.139a4 4 0 1 1 5.439 5.863" /><path d="M19.637 14a4 4 0 1 1-5.432 5.868" /><path d="M4.367 10a4 4 0 1 1 5.438-5.862" /><path d="M9.795 19.862a4 4 0 1 1-5.429-5.873" /><rect x="10" y="8" width="4" height="8" rx="1" /></svg></span><span data-view-icon="district" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg></span><span id="view-name" class="sr-only" aria-live="polite">Overview</span></button>
+    <button type="button" data-view-step="1" aria-label="Next view"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button>
+  </div>
+  <button type="button" class="tools-open glass" data-sheet="tools-list" aria-expanded="false" aria-controls="tools-list" aria-label="Rooms, walk inside, season and time"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
+
+  <div class="campus-info glass" id="campus-info" hidden>
+    <button class="close" data-info-close aria-label="Close"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+    <img data-info-img alt="" hidden>
+    <div class="body">
+      <h3 data-info-title></h3>
+      <p data-info-text></p>
+      <a data-info-link href="#">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+    </div>
+  </div>
+
+  <div class="campus-intro">
+    <h1>Kostanay <span style="white-space:nowrap">Bilim-Innovation</span> Lyceum</h1>
+    <p>For gifted children: a free <span style="white-space:nowrap">boarding lyceum</span><span class="wide-only"> with quality teaching in three languages, an olympiad tradition and a comfortable dormitory</span>.</p>
+    <p class="no-webgl-msg">Your browser does not support 3D, so here is a photo of the main entrance.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="admission.html">How to apply <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+      <a class="btn btn-light" href="life.html">School life</a>
+    </div>
+  </div>
+  <div class="campus-hint">Drag to turn · click a building to learn about it</div>
+</section>
+
+<section class="section-dark" style="padding:40px 0">
+  <div class="container stats">
+    <div class="stat"><b>30+</b><span>years of the Bilim-Innovation network</span></div>
+    <div class="stat"><b>1000+</b><span>graduates</span></div>
+    <div class="stat"><b>99%</b><span>of graduates enter university</span></div>
+    <div class="stat"><b>30+</b><span>teachers</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <img src="../images/gallery/i-love-bil.jpg" alt="The “I love BIL” sign on the campus" loading="lazy">
+    <div>
+      <span class="eyebrow">About</span>
+      <h2>Who we are</h2>
+      <p>Kostanay Bilim-Innovation Lyceum is part of the network of specialised schools of the Bilim-Innovation International Public Foundation. We create an environment where every student can reach their potential.</p>
+      <p>Our mission is to raise well-rounded people through quality education, multilingualism, academic olympiads and an upbringing based on values.</p>
+      <a class="btn btn-ghost" href="about.html">Learn more</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">School life</span><h2>Plenty to do after class</h2><p class="lead">Olympiads, sport, clubs and a dormitory that feels like one big family.</p></div>
+    <div class="grid grid-3">
+      <a class="card card-img" href="life.html#olympiad"><img src="../images/gallery/medals.jpg" alt="Olympiad medals" loading="lazy"><div class="card-body"><h3>Olympiads</h3><p>Every year our students win prizes at regional, national and international olympiads.</p></div></a>
+      <a class="card card-img" href="life.html#sport"><img src="../images/gallery/football.jpg" alt="The lyceum football team" loading="lazy"><div class="card-body"><h3>Sport</h3><p>Football, basketball and volleyball grounds, and the lyceum team.</p></div></a>
+      <a class="card card-img" href="life.html#dorm"><img src="../images/gallery/teachers-day.jpg" alt="Students and teachers of the lyceum" loading="lazy"><div class="card-body"><h3>Dormitory and support</h3><p>A dormitory place, six meals a day, a psychologist and a mentor for every student.</p></div></a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><span class="eyebrow">Our team</span><h2>Lyceum leadership</h2></div>
+    <div class="people">
+      <article class="person"><img src="../images/teachers/Sadyrbayev_Darkhan.jpg" alt="Sadyrbayev Darkhan" loading="lazy" width="480" height="600"><div><b>Sadyrbayev Darkhan</b><span>Principal</span></div></article>
+      <article class="person"><img src="../images/teachers/Beksultanova_Raushan.jpg" alt="Beksultanova Raushan" loading="lazy" width="480" height="600"><div><b>Beksultanova Raushan</b><span>Deputy Principal for Academic Affairs</span></div></article>
+      <article class="person"><img src="../images/teachers/Ergashbayev_Zhasur.jpg" alt="Ergashbayev Zhasur" loading="lazy" width="480" height="600"><div><b>Ergashbayev Zhasur</b><span>Deputy Principal for Education</span></div></article>
+      <article class="person"><img src="../images/teachers/Eserkepov_Erlan.jpg" alt="Eserkepov Erlan" loading="lazy" width="480" height="600"><div><b>Eserkepov Erlan</b><span>Deputy Principal for Specialised Education</span></div></article>
+    </div>
+    <p style="margin-top:24px"><a class="btn btn-ghost" href="teachers.html">All teachers</a></p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="cta">
+      <div><h2>Would you like to join our family?</h2><p>Everything about the entrance exam, documents and dates.</p></div>
+      <a class="btn" href="admission.html">How to apply <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html">
+          <span class="brand-badge"><img src="../images/logo.png" alt=""></span>
+          <span class="brand-name">Kostanay<br>Bilim-Innovation Lyceum</span>
+        </a>
+        <p>Quality education and thoughtful upbringing for a bright shared future.</p>
+      </div>
+      <div>
+        <h4>Site</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="life.html">School life</a></li>
+          <li><a href="teachers.html">Teachers</a></li>
+          <li><a href="admission.html">Admission</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contacts</h4>
+        <ul>
+          <li><a href="https://2gis.kz/kostanaj/firm/70000001035018317" target="_blank" rel="noopener">31 Kobylandy Batyr Avenue, Kostanay</a></li>
+          <li><a href="tel:+77066004546">+7 706 600 45 46</a></li>
+          <li>Mon–Fri: 09:00–18:00</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Social media</h4>
+        <ul>
+          <li><a href="https://www.instagram.com/bil.qostanay/" target="_blank" rel="noopener">Instagram · @bil.qostanay</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> Kostanay Bilim-Innovation Lyceum</span><span>Bilim-Innovation International Public Foundation</span><span>District map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div>
+  </div>
+</footer>
+<script src="../js/main.js?v=42fd4b5a"></script>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/OrbitControls.js"></script>
+<script src="../js/floors.js?v=c9b5f01b"></script>
+<script src="../js/room-names.js?v=25d14c3e"></script>
+<script src="../js/neighbours.js?v=4af902bf"></script>
+<script src="../js/student.js?v=8cc95bf9"></script>
+<script src="../js/surfaces.js?v=520ffb27"></script>
+<script src="../js/vehicles.js?v=aea8c6d5"></script>
+<script src="../js/walk-look.js?v=3feabce2"></script>
+<script src="../js/room-looks.js?v=71d9ff1d"></script>
+<script src="../js/letters.js?v=5f5c0987"></script>
+<script src="../js/i18n.js?v=cfeed1d2"></script>
+<script src="../js/campus.js?v=abf6f4a3"></script>
+<script>BILCampus.init(document.getElementById("campus-canvas"));</script>
+</body>
+</html>
