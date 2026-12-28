@@ -545,17 +545,15 @@ function createGymPanoramicWindow(group, x, y, z, width, height) {
     const glass = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.1), Math.random() < 0.5 ? mats.gymGlass : mats.gymGlassLit);
     win.add(glass);
 
-    // Multi-pane Panoramic Grid Mullions (3 vertical x 3 horizontal dividers)
-    for (let gx of [-1.2, 0, 1.2]) {
-        const mullV = new THREE.Mesh(new THREE.BoxGeometry(0.09, height, 0.16), mats.whiteTrim);
-        mullV.position.x = gx;
-        win.add(mullV);
-    }
-    for (let gy of [-1.2, 0, 1.2]) {
-        const mullH = new THREE.Mesh(new THREE.BoxGeometry(width, 0.09, 0.16), mats.whiteTrim);
-        mullH.position.y = gy;
-        win.add(mullH);
-    }
+    // Four columns; a low row on top and in the middle, and two narrow sashes that open at the bottom
+    const bar = (w, h, bx, by) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), mats.whiteTrim);
+        m.position.set(bx, by, 0);
+        win.add(m);
+    };
+    for (const k of [-1, 0, 1]) bar(0.09, height, k * width / 4, 0);
+    for (const k of [0.36, 0.01, -0.16]) bar(width, 0.09, 0, k * height);
+    for (const k of [-1, 1]) bar(0.07, height * 0.34, k * width * 0.17, -height * 0.33);
 
     win.position.set(x, y, z);
     group.add(win);
@@ -574,24 +572,18 @@ function createBlock1Group() {
     base.receiveShadow = true;
     grp.add(base);
 
-    const band1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.8, d + 0.1), mats.panelOrange);
-    band1.position.y = 2.2;
-    grp.add(band1);
+    // as on the photos of the front: graphite plinth and cornice, orange between them
+    const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 8.8, d + 0.1), mats.panelOrange);
+    band.position.y = 5.3;
+    grp.add(band);
 
-    const band2 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.9, d + 0.1), mats.panelGrey);
-    band2.position.y = 4.3;
-    grp.add(band2);
-
-    const band3 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.3, d + 0.1), mats.panelOrange);
-    band3.position.y = 10.1;
-    grp.add(band3);
-
-    for (let x = -w/2 + 3; x <= w/2 - 3; x += 3.8) {
+    // the entrance (createEntranceGroup) starts at 12.75: no ground floor windows behind its glazing, and the last hall window ends at its tower
+    for (let x = -w / 2 + 3; x < 11.7; x += 3.8) {
         createClassWindow(grp, x, 2.3, d/2 + 0.08, 2.0, 1.9, 'front');
     }
 
-    for (let x = -w/2 + 3.5; x <= w/2 - 3.5; x += 4.6) {
-        createGymPanoramicWindow(grp, x, 7.3, d/2 + 0.08, 4.2, 4.4);
+    for (let x = 16.6; x > -w / 2 + 2.3; x -= 4.6) {
+        createGymPanoramicWindow(grp, x, 7.3, d/2 + 0.08, 4.0, 4.4);
     }
 
     const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.4, d + 0.4), mats.flatRoof);
@@ -627,22 +619,36 @@ function createEntranceGroup() {
     canopy.position.set(0, 3.9, d / 2);
     canopy.castShadow = true;
     grp.add(canopy);
-    createCanopyTextSign(grp, 0, 3.9, d + 0.02, w - 0.2, 0.86);
+    createCanopySign(grp, 3.9, d + 0.02, w, 0.9);
 
-    for (const cx of [-w / 2 + 0.3, 0.4, w / 2 - 0.3]) {
+    for (const cx of [-w / 2 + 0.3, -0.6, w / 2 - 0.3]) {
         const col = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.45, 0.45), mats.whiteTrim);
         col.position.set(cx, 1.72, d - 0.35);
         col.castShadow = true;
         grp.add(col);
     }
 
-    // Glazed doors on the left, white roller shutter on the right
-    const doors = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.9, 0.15), mats.glass);
-    doors.position.set(-2.6, 1.95, 0.1);
-    grp.add(doors);
-    const shutter = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.9, 0.15), mats.whiteTrim);
-    shutter.position.set(2.9, 1.95, 0.1);
-    grp.add(shutter);
+    // White plastic glazing on the left: solid panels below, glass above. The door stands where the floor plan has it (DOORWAY).
+    const box = (bw, bh, bd, mat, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat);
+        m.position.set(x, y, z);
+        grp.add(m);
+    };
+    const x0 = -5.5, x1 = -0.83, y0 = 0.51, top = 3.45, panel = 0.8, transom = 2.85;
+    box(x1 - x0, panel, 0.12, mats.whiteTrim, (x0 + x1) / 2, y0 + panel / 2, 0.1);
+    box(x1 - x0, top - y0 - panel, 0.06, mats.glassLit, (x0 + x1) / 2, (top + y0 + panel) / 2, 0.1);
+    for (const y of [y0 + panel, transom, top - 0.04]) box(x1 - x0, 0.08, 0.16, mats.whiteTrim, (x0 + x1) / 2, y, 0.1);
+    for (const x of [x0, -4.22, -2.88, -1.85, x1]) box(0.09, top - y0, 0.16, mats.whiteTrim, x, (top + y0) / 2, 0.1);
+    // a narrow and a wide leaf: frame, solid lower part, glass above, handles
+    for (const [a, b, handle] of [[-4.16, -3.76, -3.84], [-3.74, -2.94, -3.66]]) {
+        const m = (a + b) / 2, lw = b - a;
+        for (const x of [a + 0.045, b - 0.045]) box(0.09, transom - y0, 0.1, mats.whiteTrim, x, (transom + y0) / 2, 0.2);
+        for (const y of [y0 + panel, transom - 0.09]) box(lw, 0.11, 0.1, mats.whiteTrim, m, y, 0.2);
+        box(lw, panel, 0.08, mats.whiteTrim, m, y0 + panel / 2, 0.2);
+        box(0.035, 0.32, 0.06, mats.slateGrey, handle, y0 + 1.1, 0.28);
+    }
+    // the white blind wall on the right
+    box(4.95, top - y0, 0.15, mats.whiteTrim, 2.13, (top + y0) / 2, 0.1);
 
     // Orange frame with a graphite panel, rising just above the roof line
     const pOut = new THREE.Mesh(new THREE.BoxGeometry(5.8, 7.2, 0.5), mats.panelOrange);
@@ -1564,44 +1570,43 @@ function createWalkwaySegment(x1, z1, x2, z2, width, mat = mats.concrete) {
     scene.add(path);
 }
 
-function createCanopyTextSign(group, x, y, z, width, height) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 128;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#d6c9a8';
-    ctx.fillRect(0, 0, 1024, 128);
-    ctx.font = 'bold 36px sans-serif';
-    ctx.fillStyle = '#1d3fb8';
-    ctx.strokeStyle = '#c9a227';
-    ctx.lineWidth = 1.5;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    [['БІЛІМ-ИННОВАЦИЯ', 'ЛИЦЕЙІ', 240], ['BILIM-INNOVATION', 'HIGH SCHOOL', 790]].forEach(([l1, l2, cx]) => {
-        ctx.fillText(l1, cx, 40); ctx.strokeText(l1, cx, 40);
-        ctx.fillText(l2, cx, 90); ctx.strokeText(l2, cx, 90);
+// Ribbed front of the canopy with solid letters on it (js/letters.js); at night the letters shine and light the canopy behind them
+function createCanopySign(group, y, z, width, height) {
+    const lines = [['БІЛІМ-ИННОВАЦИЯ', -3.1, 0.2], ['ЛИЦЕЙІ', -3.1, -0.21], ['BILIM-INNOVATION', 2.55, 0.2], ['HIGH SCHOOL', 2.55, -0.21]];
+    const canvases = ['#d6c9a8', '#000000'].map(fill => {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 77;
+        const g = c.getContext('2d');
+        g.fillStyle = fill; g.fillRect(0, 0, 1024, 77);
+        return [c, g];
     });
+    const [[ribs, rg], [glow, gg]] = canvases, k = 1024 / width;
+    rg.fillStyle = '#bfb18d';
+    for (let i = 0; i < 1024; i += 9) rg.fillRect(i, 0, 1.5, 77);
+    gg.shadowColor = '#5b86ff'; gg.shadowBlur = 16; gg.fillStyle = '#3560e0';
 
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.encoding = THREE.sRGBEncoding;
-    texture.anisotropy = 4;
-    // Letters only, on black: the lit part of the sign at night
-    const glow = document.createElement('canvas');
-    glow.width = 1024; glow.height = 128;
-    const g = glow.getContext('2d');
-    g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 128);
-    g.font = ctx.font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1f4dff'; // deep neon blue: pale letters were lost on the cream canopy
-    [['БІЛІМ-ИННОВАЦИЯ', 'ЛИЦЕЙІ', 240], ['BILIM-INNOVATION', 'HIGH SCHOOL', 790]].forEach(([l1, l2, cx]) => {
-        g.fillText(l1, cx, 40); g.fillText(l2, cx, 90);
+    mats.signFace = new THREE.MeshStandardMaterial({ color: 0x0f3a9c, roughness: 0.6 });
+    mats.signSide = new THREE.MeshStandardMaterial({ color: 0xd9c795, roughness: 0.5 });
+    const font = new THREE.FontLoader().parse(window.BIL_LETTERS);
+    let narrow = 0;
+    lines.forEach(([text, cx, dy]) => {
+        const geo = new THREE.TextGeometry(text, { font, size: 0.4, height: 0.1, curveSegments: 3 });
+        geo.computeBoundingBox();
+        const b = geo.boundingBox, len = b.max.x - b.min.x;
+        narrow = narrow || 3.4 / len;                  // the first line is 3.4 m long, the others keep its letter width
+        geo.translate(-(b.min.x + b.max.x) / 2, -0.146, 0);
+        geo.scale(narrow, 1, 1);
+        const m = new THREE.Mesh(geo, [mats.signFace, mats.signSide]);
+        m.position.set(cx, y + dy, z + 0.02);
+        m.castShadow = true;
+        group.add(m);
+        gg.fillRect((cx + width / 2 - len * narrow / 2) * k, 38.5 - dy * k - 9, len * narrow * k, 18);
     });
-    const glowTex = new THREE.CanvasTexture(glow);
-    glowTex.encoding = THREE.sRGBEncoding;
-    const textMat = new THREE.MeshStandardMaterial({ map: texture, emissiveMap: glowTex, emissive: 0x000000, roughness: 0.6 });
-    mats.canopyText = textMat;
-    const signPlate = new THREE.Mesh(new THREE.PlaneGeometry(width, height), textMat);
-    signPlate.position.set(x, y, z);
-    group.add(signPlate);
+    const [map, emissiveMap] = [ribs, glow].map(c => { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; });
+    mats.canopyText = new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: 0x000000, roughness: 0.6 });
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mats.canopyText);
+    plate.position.set(0, y, z);
+    group.add(plate);
 }
 
 // =========================================================================
@@ -2022,7 +2027,9 @@ function applyEnvironment() {
     streetLights.forEach(l => { l.intensity = 2.6 * night; });
     mats.signLetter.emissive.setHex(0xffffff).multiplyScalar(0.85 * night);
     mats.signHeart.emissive.setHex(0xff1a1a).multiplyScalar(0.6 * night);
-    mats.canopyText.emissive.setHex(0xffffff).multiplyScalar(1.1 * night);
+    mats.canopyText.emissive.setHex(0xffffff).multiplyScalar(0.9 * night);
+    mats.signFace.emissive.setHex(0x0a2cff).multiplyScalar(0.9 * night);
+    mats.signSide.emissive.setHex(0xffffff).multiplyScalar(1.5 * night);
     mats.lampHead.emissive.setHex(0xffe9b0).multiplyScalar(2 * night);
     mats.headlight.emissive.setHex(0xfff6d5).multiplyScalar(night);
     mats.taillight.emissive.setHex(0xff2020).multiplyScalar(0.2 + 0.8 * night);
