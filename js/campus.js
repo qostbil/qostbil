@@ -1737,6 +1737,7 @@ function createStreetLight(x, y, z) {
 }
 
 const carParts = {};  // the sky reflection looks up the car glass here
+const parkedCars = [];
 // Parked, lamps off: the lorry behind the school and a white Kia by the kerb in front of the guard post.
 // The user wants no other cars standing in front of the buildings.
 function buildVehicles() {
@@ -1745,6 +1746,7 @@ function buildVehicles() {
         car.position.set(x, 0, z);
         car.rotation.y = Math.PI / 2;
         scene.add(car);
+        parkedCars.push(car);
     }
 }
 
@@ -2112,6 +2114,7 @@ function updateRain(dt, t) {
 
 function updateSnowfall(dt, t) {
     if (!snowfall.visible) return;
+    if (walk.on) snowfall.position.set(camera.position.x, 0, camera.position.z);       // it snows in the streets too
     const p = snowfall.geometry.attributes.position.array;
     for (let i = 0; i < p.length; i += 3) {
         p[i + 1] -= dt * (3 + (i % 7) * 0.35);
@@ -2854,9 +2857,9 @@ const SHELLS = ['block1', 'addition', 'block2'];
 
 // the glazed main doors: the only way between the yard and the building; world x range and the outer wall line
 const DOORWAY = { x0: -49.2, x1: -47.9, z: 3 };
-const FENCE = [-105, -56, 99.5, 44.2];      // the walk stays inside the campus fence
+const TOWN = [-370, -330, 370, 355];        // how far the walk goes: the streets and houses of js/neighbours.js
 
-// yard places: [id, name, x0, z0, x1, z1, start x, start z, look-at x, look-at z]; the last one is everywhere else
+// yard places: [id, name, x0, z0, x1, z1, start x, start z, look-at x, look-at z]; the streets after the campus, the last one is everywhere else
 const YARD = [
     ['Y-entrance', 'Басты кіреберіс', -58, 3, -36, 14, -48.5, 13.5, -48.5, 3],
     ['Y-football', 'Футбол алаңы', 9, -28, 51, -4, 30, -6, 30, -16],
@@ -2867,8 +2870,15 @@ const YARD = [
     ['Y-dorm', 'Жатақхана алды', 2, 20, 99.5, 44.2, 40, 36, 44, 20],
     ['Y-gate', 'Басты қақпа', -58, 30, -40, 44.2, -48, 32, -51, 44],
     ['Y-back', 'Артқы аула', -105, -56, 9, -26, -36, -28, -63, -39],
-    ['Y-yard', 'Мектеп ауласы', -105, -56, 99.5, 44.2, -25, 34, -30, 0]
+    ['Y-yard', 'Мектеп ауласы', -105.5, -56.5, 100, 44.6, -25, 34, -30, 0],
+    ['Y-stop', 'Аялдама', -20, 44.6, 5, 58, -2, 47.8, -40, 52],
+    ['Y-avenue', 'Қобыланды батыр даңғылы', -370, 44.6, 205, 92, 51.5, 48, 51.5, 90],
+    ['Y-kurgan', 'Курган көшесі', 205, -330, 230, 355, 229, 30, 224, -60],
+    ['Y-pines', 'Қарағайлы саябақ', 230, -50, 282, 68, 250, 66, 255, 0],
+    ['Y-houses', 'Көпқабатты үйлер', -160, 92, 205, 355, -72, 152, -10, 152],
+    ['Y-town', 'Қала көшелері', ...TOWN, -116, 20, -116, -60]
 ];
+const TOWN_FROM = YARD.findIndex(y => y[0] === 'Y-stop');
 const yardAt = (x, z) => YARD.find(([, , x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1) || YARD[YARD.length - 1];
 
 function buildingAt(x, z) {
@@ -2914,9 +2924,9 @@ const touches = (x, z, rx, rz, rw, rd) => {
 };
 
 // solid things in the yard as [x, z, width, depth]; the ball court fence has a gap in the middle of its south side
-let yardSolids = null;
+let yardSolids = null, cars = [];
 function yardBlocked(x, z) {
-    if (x < FENCE[0] || z < FENCE[1] || x > FENCE[2] || z > FENCE[3]) return true;
+    if (x < TOWN[0] || z < TOWN[1] || x > TOWN[2] || z > TOWN[3]) return true;
     if (!yardSolids) {
         const rect = (k, pad = 0) => { const c = campusConfig[k]; return [c.posX - c.width / 2 - pad, c.posZ - c.depth / 2 - pad, c.width + pad * 2, c.depth + pad * 2]; };
         const s = campusConfig.sign, fb = campusConfig.football, hw = 20.5, hd = 11.5;
@@ -2925,11 +2935,41 @@ function yardBlocked(x, z) {
             [s.posX - s.depth / 2, s.posZ - s.width / 2, s.depth, s.width],          // the sign is turned by 90 degrees
             [fb.posX - hw, fb.posZ - hd, hw * 2, 0.05], [fb.posX - hw, fb.posZ - hd, 0.05, hd * 2], [fb.posX + hw, fb.posZ - hd, 0.05, hd * 2],
             [fb.posX - hw, fb.posZ + hd, hw - 1.2, 0.05], [fb.posX + 1.2, fb.posZ + hd, hw - 1.2, 0.05],
-            [5.5, 2.7, 77, 1]                                                        // hedge behind the dormitory
+            [5.5, 2.7, 77, 1],                                                       // hedge behind the dormitory
+            // campus fence: the west gate and the wicket of the main gate stand open (buildFenceAndPerimeter)
+            [-105.5, -56.5, 205.5, 0.05], [-105.5, -56.5, 0.05, 101.1], [100, -56.5, 0.05, 101.1],
+            [-99.9, 44.6, 47.5, 0.05], [-50.9, 44.6, 150.9, 0.05], ...[-105.5, -99.9, -52.4, -50.9].map(px => [px - 0.22, 44.38, 0.45, 0.45]),
+            [-11.6, 48.7, 6, 0.2]                                                    // back of the bus stop
         ];
+        cars = [...movers.map(m => m.obj), bus, ...parkedCars].map(obj => {
+            const size = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+            return { obj, w: size.x, d: size.z };
+        });
     }
     const door = x > DOORWAY.x0 && x < DOORWAY.x1 && z < DOORWAY.z + 1;
+    const hit = ({ obj: { position: p }, w, d }, a, b) => touches(a, b, p.x - w / 2, p.z - d / 2, w, d);
+    if (cars.some(c => hit(c, x, z) && !hit(c, walk.pos.x, walk.pos.z)) || townBlocked(x, z)) return true;   // one can always step out of a car's way
     return (!door && yardSolids.some(r => touches(x, z, ...r))) || trunks.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 0.35 + RADIUS);
+}
+
+// houses, tanks, chimneys and the heat pipe of the district
+let townSolids = null;
+function townBlocked(x, z) {
+    const D = BIL_NEIGHBOURS;
+    if (!townSolids) townSolids = [...D.buildings.map(b => ({ pts: ring(b[6], 0), closed: true, r: 0 })), { pts: ring(D.pipe, 0), r: 0.45 }]
+        .map(s => ({ ...s, box: new THREE.Box3().setFromPoints(s.pts).expandByScalar(s.r + RADIUS) }));
+    if ([...D.tanks, ...D.chimneys].some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r + RADIUS)) return true;
+    return townSolids.some(({ pts, closed, r, box }) => {
+        if (x < box.min.x || x > box.max.x || z < box.min.z || z > box.max.z) return false;
+        let inside = false;
+        for (let i = closed ? 0 : 1; i < pts.length; i++) {
+            const a = pts[(i || pts.length) - 1], b = pts[i], dx = b.x - a.x, dz = b.z - a.z;
+            const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+            if (Math.hypot(x - a.x - t * dx, z - a.z - t * dz) < r + RADIUS) return true;
+            if (closed && (a.z > z) !== (b.z > z) && x < a.x + (z - a.z) / dz * dx) inside = !inside;
+        }
+        return inside;
+    });
 }
 
 function blocked(x, z, feet) {
@@ -2952,7 +2992,7 @@ let placeList = null;
 function walkPlaces() {
     if (placeList) return placeList;
     const names = window.BIL_ROOM_NAMES || {};
-    placeList = YARD.map(([id, name, x0, z0, x1, z1]) => ({ id, name, f: 0, x0, z0, x1, z1 }));
+    placeList = YARD.map(([id, name, x0, z0, x1, z1], i) => ({ id, name, f: 0, town: i >= TOWN_FROM, x0, z0, x1, z1 }));
     Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).forEach(k => BIL_FLOORS[f][k].rooms.forEach(r => {
         const name = r.id in names ? names[r.id] : r.id;
         if (!name || !r.g) return;
@@ -3170,7 +3210,8 @@ function updateWalk(dt) {
     camera.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
     const hud = $('walk-where');
     if (hud) {
-        const p = walkHere(), text = p.f ? p.f + '-қабат · ' + p.name : p.name;
+        const p = walkHere(), { x, z } = walk.pos, edge = Math.min(x - TOWN[0], z - TOWN[1], TOWN[2] - x, TOWN[3] - z) < 1;
+        const text = edge ? 'Карта осы жерде бітеді' : p.f ? p.f + '-қабат · ' + p.name : p.name;
         if (hud.textContent !== text) hud.textContent = text;
     }
 }
@@ -3186,15 +3227,18 @@ let lifeNight = 0, lifeHour = 12;
 // One facade texture (window grid) and a matching glow map for lit windows at night.
 // Workshops get a low strip of glass in every other bay instead.
 function facadeTextures(workshop) {
-    const N = 8, S = 64, c1 = document.createElement('canvas'), c2 = document.createElement('canvas');
+    const N = 8, S = 128, c1 = document.createElement('canvas'), c2 = document.createElement('canvas');
     c1.width = c1.height = c2.width = c2.height = N * S;
     const a = c1.getContext('2d'), b = c2.getContext('2d');
     a.fillStyle = '#d6d3cc'; a.fillRect(0, 0, N * S, N * S);
     b.fillStyle = '#000'; b.fillRect(0, 0, N * S, N * S);
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
         if (workshop && i % 2) continue;
-        const x = i * S + (workshop ? 8 : 16), y = j * S + 14, w = workshop ? 48 : 32, h = workshop ? 16 : 34;
+        const x = i * S + (workshop ? 16 : 32), y = j * S + 28, w = workshop ? 96 : 64, h = workshop ? 32 : 68;
         a.fillStyle = '#4b5d73'; a.fillRect(x, y, w, h);
+        a.strokeStyle = '#eef0f1'; a.lineWidth = 4; a.strokeRect(x, y, w, h);                 // frame, bars and sill, seen from the pavement
+        a.fillStyle = '#eef0f1'; a.fillRect(x + w * 0.36, y, 4, h);
+        if (!workshop) { a.fillRect(x + w * 0.36, y + 18, w * 0.64, 4); a.fillStyle = '#a9aaa8'; a.fillRect(x - 4, y + h + 2, w + 8, 5); }
         if (Math.random() < (workshop ? 0.12 : 0.45)) { b.fillStyle = Math.random() < 0.7 ? '#ffcf87' : '#dbe8ff'; b.fillRect(x, y, w, h); }
     }
     const t1 = new THREE.CanvasTexture(c1), t2 = new THREE.CanvasTexture(c2);
@@ -3315,6 +3359,7 @@ function buildNeighborhood() {
         scene.add(im);
         return im;
     };
+    trunks.push(...at);
     plant(new THREE.CylinderGeometry(0.2, 0.35, 4), mats.treeTrunk, 2);
     plant(new THREE.ConeGeometry(2.4, 6.5, 8), mats.pineLeaves, 6.2);
     snowOnly.push(plant(new THREE.ConeGeometry(1.2, 3.1, 8), mats.snow, 8.05));
@@ -3451,6 +3496,13 @@ function pointAt(pts, s, out) {
 
 const rollWheels = (car, dist) => car.userData.wheels.forEach(w => { w.rotation.x = (w.rotation.x + dist / car.userData.wheelRadius) % (Math.PI * 2); });
 
+// how fast one may drive with this much room ahead: cars keep their distance and brake for the walker
+const roomSpeed = (speed, room) => Math.min(speed, Math.max(0, room * 1.5));
+function walkerRoom(p, dx, dz, front, side) {               // metres from the bumper to the walker in the lane, or Infinity
+    const x = walk.pos.x - p.x, z = walk.pos.z - p.z, ahead = x * dx + z * dz;
+    return walk.on && ahead > 0 && Math.abs(x * dz - z * dx) < side ? ahead - front : Infinity;
+}
+
 const tmpV = new THREE.Vector3();
 function updateLife(dt, t) {
     if (flag) {
@@ -3462,8 +3514,14 @@ function updateLife(dt, t) {
         p.needsUpdate = true;
     }
     movers.forEach(m => {
-        m.obj.position.x += m.dir * m.speed * dt;
-        rollWheels(m.obj, m.speed * dt);
+        const p = m.obj.position;
+        const room = movers.reduce((r, o) => {
+            const gap = (o.obj.position.x - p.x) * m.dir;
+            return gap > 0 && Math.abs(o.obj.position.z - p.z) < 1 ? Math.min(r, gap - 7) : r;
+        }, walkerRoom(p, m.dir, 0, 4, 1.7));
+        const v = roomSpeed(m.speed, room);
+        p.x += m.dir * v * dt;
+        rollWheels(m.obj, v * dt);
         const east = m.dir < 0 ? AVENUE_E : 380;
         if (m.obj.position.x > east) m.obj.position.x = m.dir < 0 ? east : -380;
         if (m.obj.position.x < -380) m.obj.position.x = east;
@@ -3527,9 +3585,9 @@ function updateLife(dt, t) {
     const bu = bus.userData;
     if (bu.wait > 0) bu.wait -= dt;
     else {
-        const before = bu.s;
-        bu.s += 11 * dt;
-        rollWheels(bus, 11 * dt);
+        const before = bu.s, v = roomSpeed(11, walkerRoom(bus.position, Math.sin(bus.rotation.y), Math.cos(bus.rotation.y), 8, 2));
+        bu.s += v * dt;
+        rollWheels(bus, v * dt);
         if (before < bu.stopAt && bu.s >= bu.stopAt) { bu.s = bu.stopAt; bu.wait = 8; }
         if (bu.s > bu.len) bu.s = 0;
     }
