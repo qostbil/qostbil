@@ -192,6 +192,7 @@ index_body = '''<section class="campus" aria-label="Лицейдің 3D моде
       <button class="chip" data-season="spring">🌱 Көктем</button>
       <button class="chip" data-season="summer">☀️ Жаз</button>
       <button class="chip" data-season="autumn">🍂 Күз</button>
+      <button class="chip" id="btn-rain" aria-pressed="false">🌧 Жаңбыр</button>
     </div>
   </div>
 
