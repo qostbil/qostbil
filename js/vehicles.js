@@ -25,6 +25,9 @@ const CARS = {
     suv: { L: 4.6, W: 1.9, H: 1.7, wb: 2.7, r: 0.37, sill: 0.27, screen: [1.05, 0.4], rear: [-2.12, -1.72], pillars: [-0.32, -1.28], quarter: 0.93, clad: true,
            deck: [[2.3, 0.9], [1.95, 1.0], [1.0, 1.1], [-2.1, 1.15], [-2.3, 1.1]] }
 };
+CARS.sportage = Object.assign({ badge: true }, CARS.suv);                            // the white Kia at the guard post; not in traffic
+// Strokes of the KIA letters: [x0, y0, x1, y1] in letter heights, centred
+const KIA = [[-1.5, 0, -1.5, 1], [-1.4, 0.35, -0.75, 1], [-1.2, 0.55, -0.65, 0], [-0.25, 0, -0.25, 1], [0.15, 0, 0.75, 1], [0.75, 1, 1.35, 0]];
 
 // Parts of one vehicle by material: paint and glass take the campus materials, detail is coloured per vertex
 class Shape {
@@ -174,7 +177,7 @@ function buildCar(M) {
     const nose = deck(half), tail = deck(-half), b = M.sill, suv = M.clad;
     // Nose: grille, lower intake, lamps in dark housings, plate
     pair('detail', 1, 0, 0.4, nose - 0.26, nose - 0.13, BLACK);
-    pair('detail', 1, 0, 0.38, nose - 0.2, nose - 0.19, CHROME, 0.014);
+    if (!M.badge) pair('detail', 1, 0, 0.38, nose - 0.2, nose - 0.19, CHROME, 0.014);
     pair('detail', 1, 0, 0.62, b + 0.06, b + 0.19, BLACK);
     pair('detail', 1, 0, 0.98, b - 0.01, b + 0.05, PLASTIC, 0.014);
     pair('detail', 1, 0.42, 1.08, [nose - 0.27, nose - 0.17], [nose - 0.14, nose - 0.08], 0x15171b);
@@ -191,6 +194,14 @@ function buildCar(M) {
         s.patch('head' + side, 8, 1, flip(face('', 1, 0.47, 1.0, [nose - 0.225, nose - 0.15], [nose - 0.16, nose - 0.1], 0, 0.016)), null, from);
         s.patch('tail' + side, 8, 1, flip(face('', -1, suv ? 0.5 : 0.42, 1.12, tail - 0.25, tail - 0.11, 0, 0.012)), null, from);
     });
+
+    if (M.badge) for (const [end, y0, h, hex] of [[1, nose - 0.24, 0.09, 0xffffff], [-1, tail - 0.2, 0.09, BLACK]]) for (const [x0, a0, x1, a1] of KIA) {
+        const d = 0.1 / Math.hypot(x1 - x0, a1 - a0), ox = (a1 - a0) * d, oy = (x0 - x1) * d;      // half the stroke width, sideways
+        s.patch('detail', 1, 1, (u, v) => {
+            const x = end * h * (lerp(x0, x1, u) + lerp(-ox, ox, v)), p = skin(end, Math.abs(x), y0 + h * (lerp(a0, a1, u) + lerp(-oy, oy, v)), 0.02);
+            return [x, p[1], p[2]];
+        }, hex, from);
+    }
 
     // Sides: door gaps, handles, sill, cladding around the arches of an SUV
     const onSide = (z, y, off) => [width(y, z) + off, y, bow(width(y, z), z)];

@@ -1733,12 +1733,15 @@ function createStreetLight(x, y, z) {
 }
 
 const carParts = {};  // the sky reflection looks up the car glass here
-// Only the lorry behind the school stands still; the user wants no parked cars in front of the buildings
+// Parked, lamps off: the lorry behind the school and a white Kia by the kerb in front of the guard post.
+// The user wants no other cars standing in front of the buildings.
 function buildVehicles() {
-    const lorry = BILVehicles.lorry(mats.carBlue, mats);
-    lorry.position.set(-74, 0, -53);
-    lorry.rotation.y = Math.PI / 2;
-    scene.add(lorry);
+    const parked = Object.assign({}, mats, { headlight: mats.whiteTrim, taillight: mats.carRed });
+    for (const [car, x, z] of [[BILVehicles.lorry(mats.carBlue, parked), -74, -53], [BILVehicles.car('sportage', mats.carWhite, parked), -57, 48.95]]) {
+        car.position.set(x, 0, z);
+        car.rotation.y = Math.PI / 2;
+        scene.add(car);
+    }
 }
 
 // =========================================================================
