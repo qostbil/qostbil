@@ -288,7 +288,7 @@ const SURFACES = {
     panel: ['panelBlack', 'panelOrange', 'panelGrey'],
     plaster: ['dormWall', 'dormPlinth', 'kppWall', 'gatePillar', 'warehouseWall']
 };
-const surface = (mat, kind) => { if (!FX_OFF.includes('textures')) BILSurfaces.apply(mat, kind); };
+const surface = (mat, kind) => { if (!FX_OFF.includes('textures')) BILSurfaces.apply(mat, kind, !FX_OFF.includes('relief')); };
 
 // =========================================================================
 // 1. TERRITORY BASE & CORRECT SATELLITE ROADWAYS
