@@ -3,9 +3,10 @@
 // (supabase/migrations). The address and the public key are in js/walk-look.js.
 (() => {
     const { API, KEY } = window.BILLook;
+    const T = window.BIL_T, LANG = document.documentElement.lang;      // js/i18n.js
     const $ = id => document.getElementById(id), W = window.BILCampus.walk;
     const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-    const placeText = p => (p.f ? p.f + '-қабат · ' : '') + p.name;
+    const placeText = p => (p.f ? p.f + '-қабат · ' : '') + p.name;      // Kazakh, as it is stored; T() when shown
 
     // ---- server ----
     let session = null, me = null;
@@ -39,7 +40,7 @@
     // ---- dialogs ----
     const show = id => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); $(id).showModal(); };
     document.querySelectorAll('.walk-dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
-    const say = (id, text, bad) => { const o = $(id); o.textContent = text || ''; o.classList.toggle('is-bad', !!bad); };
+    const say = (id, text, bad) => { const o = $(id); o.textContent = T(text || ''); o.classList.toggle('is-bad', !!bad); };
     // one press at a time; the error goes under the form
     async function busy(btn, out, work) {
         if (btn.disabled) return;
@@ -51,17 +52,18 @@
     // ---- places ----
     const list = $('place-list');
     const drawPlaces = () => {
-        const q = $('place-search').value.trim().toLowerCase(), found = W.places().filter(p => !p.quiet && !/^T\d+$/.test(p.name)).filter(p => !q || placeText(p).toLowerCase().includes(q));
+        const has = (p, q) => (T(placeText(p)) + ' ' + placeText(p)).toLowerCase().includes(q);
+        const q = $('place-search').value.trim().toLowerCase(), found = W.places().filter(p => !p.quiet && !/^T\d+$/.test(p.name)).filter(p => !q || has(p, q));
         list.replaceChildren(...[0, 'town', 1, 2, 3, 4].flatMap(f => {
-            const here = found.filter(p => (p.town ? 'town' : p.f) === f).sort((a, b) => a.name.localeCompare(b.name, 'kk', { numeric: true }));
+            const here = found.filter(p => (p.town ? 'town' : p.f) === f).sort((a, b) => T(a.name).localeCompare(T(b.name), LANG, { numeric: true }));
             if (!here[0]?.f) here.sort((a, b) => W.places().indexOf(a) - W.places().indexOf(b));
-            return here.length ? [el('h3', { textContent: f === 'town' ? 'Қала' : f ? f + '-қабат' : 'Аула' }), el('div', { className: 'place-group' }, ...here.map(p => {
-                const b = el('button', { type: 'button', textContent: p.name });
+            return here.length ? [el('h3', { textContent: T(f === 'town' ? 'Қала' : f ? f + '-қабат' : 'Аула') }), el('div', { className: 'place-group' }, ...here.map(p => {
+                const b = el('button', { type: 'button', textContent: T(p.name) });
                 b.addEventListener('click', () => { if (W.goTo(p.id)) $('dlg-places').close(); });
                 return b;
             }))] : [];
         }));
-        if (!found.length) list.append(el('p', { textContent: 'Ондай орын табылмады.' }));
+        if (!found.length) list.append(el('p', { textContent: T('Ондай орын табылмады.') }));
     };
     $('btn-places').addEventListener('click', () => { $('place-search').value = ''; drawPlaces(); show('dlg-places'); });
     $('place-search').addEventListener('input', drawPlaces);
@@ -113,14 +115,14 @@
         picture = b;
         $('add-preview').hidden = !b;
         if (b) $('add-preview').src = URL.createObjectURL(b); else $('add-preview').removeAttribute('src');
-        $('add-pick').textContent = b ? 'Басқа фото таңдау' : 'Фото таңдау';
+        $('add-pick').textContent = T(b ? 'Басқа фото таңдау' : 'Фото таңдау');
     };
     $('btn-add').addEventListener('click', async () => {
         spot = W.here();
         view = await W.snapshot();
         URL.revokeObjectURL($('add-view').src);
         $('add-view').src = URL.createObjectURL(view);
-        signedIn(() => { $('add-place').textContent = placeText(spot); $('add-form').reset(); setPicture(null); say('add-msg'); show('dlg-add'); });
+        signedIn(() => { $('add-place').textContent = T(placeText(spot)); $('add-form').reset(); setPicture(null); say('add-msg'); show('dlg-add'); });
     });
     $('add-file').addEventListener('change', e => {
         const f = e.target.files[0];
@@ -148,7 +150,7 @@
         chosen.clear();
         $('photo-staff').hidden = !isStaff();
         $('photo-who').textContent = me.full_name;
-        $('photo-hint').textContent = isStaff() ? 'Бір орынның 1–6 фотосын таңдап, ЖИ-ға жіберіңіз.' : 'Мұнда өзіңіз салған фотолар тұр. Оларды сізден басқа тек мұғалімдер көреді.';
+        $('photo-hint').textContent = T(isStaff() ? 'Бір орынның 1–6 фотосын таңдап, ЖИ-ға жіберіңіз.' : 'Мұнда өзіңіз салған фотолар тұр. Оларды сізден басқа тек мұғалімдер көреді.');
         photos = [];
         drawPhotos();
         say('photo-msg', 'Жүктеліп жатыр');
@@ -161,8 +163,8 @@
             }
             say('photo-msg', note);
         } catch (e) { say('photo-msg', e.message, true); }
-        const at = W.here().id, ids = [...new Map(photos.map(p => [p.place, p.place_name]))];
-        $('photo-filter').replaceChildren(el('option', { value: '', textContent: 'Барлық орын' }), ...ids.map(([value, textContent]) => el('option', { value, textContent })));
+        const at = W.here().id, ids = [...new Map(photos.map(p => [p.place, T(p.place_name)]))];
+        $('photo-filter').replaceChildren(el('option', { value: '', textContent: T('Барлық орын') }), ...ids.map(([value, textContent]) => el('option', { value, textContent })));
         $('photo-filter').value = ids.some(([id]) => id === at) ? at : '';
         drawPhotos();
     }
@@ -170,24 +172,24 @@
         const f = $('photo-filter').value, shown = photos.filter(p => !f || p.place === f);
         const place = (photos.find(p => chosen.has(p.id)) || {}).place;
         $('photo-grid').replaceChildren(...shown.map(p => {
-            const go = el('button', { type: 'button', textContent: 'Орнына бару' }), del = el('button', { type: 'button', textContent: 'Өшіру' });
+            const go = el('button', { type: 'button', textContent: T('Орнына бару') }), del = el('button', { type: 'button', textContent: T('Өшіру') });
             go.addEventListener('click', () => { W.goTo(p.place, p.at); $('dlg-photos').close(); });
             del.addEventListener('click', () => {
                 if (del.dataset.sure) return busy(del, 'photo-msg', () => remove(p));
-                del.dataset.sure = '1'; del.textContent = 'Шынымен өшіру';
+                del.dataset.sure = '1'; del.textContent = T('Шынымен өшіру');
             });
-            const pair = big => el('span', { className: 'pair' }, ...[[p.view, '3D көрініс'], [p.url, 'Фото']].filter(([src]) => src).map(([src, t]) =>
-                el('span', {}, el('img', { src, alt: `${p.place_name}: ${t}`, loading: big ? 'eager' : 'lazy' }), el('small', { textContent: t }))));
-            const img = pair(), cmp = el('button', { type: 'button', textContent: 'Үлкейту' });
-            cmp.addEventListener('click', () => { $('compare-place').textContent = p.place_name; $('compare-prompt').textContent = p.prompt; $('compare-pair').replaceChildren(pair(true)); $('dlg-compare').showModal(); });
+            const pair = big => el('span', { className: 'pair' }, ...[[p.view, T('3D көрініс')], [p.url, T('Фото')]].filter(([src]) => src).map(([src, t]) =>
+                el('span', {}, el('img', { src, alt: `${T(p.place_name)}: ${t}`, loading: big ? 'eager' : 'lazy' }), el('small', { textContent: t }))));
+            const img = pair(), cmp = el('button', { type: 'button', textContent: T('Үлкейту') });
+            cmp.addEventListener('click', () => { $('compare-place').textContent = T(p.place_name); $('compare-prompt').textContent = p.prompt; $('compare-pair').replaceChildren(pair(true)); $('dlg-compare').showModal(); });
             const pick = el('input', { type: 'checkbox', checked: chosen.has(p.id), disabled: !chosen.has(p.id) && ((place && place !== p.place) || chosen.size >= 6) });
-            pick.setAttribute('aria-label', 'Таңдау: ' + p.place_name);
+            pick.setAttribute('aria-label', T('Таңдау') + ': ' + T(p.place_name));
             pick.addEventListener('change', () => { if (pick.checked) chosen.add(p.id); else chosen.delete(p.id); drawPhotos(); });
             return el('article', { className: 'photo' + (chosen.has(p.id) ? ' is-picked' : '') }, isStaff() ? el('label', {}, img, pick) : img,
-                el('b', { textContent: p.place_name }), ...(p.prompt ? [el('p', { textContent: p.prompt })] : []),
-                el('small', { textContent: (p.profiles ? p.profiles.full_name + ' · ' : '') + new Date(p.created_at).toLocaleDateString('kk-KZ') }), el('div', {}, cmp, go, del));
+                el('b', { textContent: T(p.place_name) }), ...(p.prompt ? [el('p', { textContent: p.prompt })] : []),
+                el('small', { textContent: (p.profiles ? p.profiles.full_name + ' · ' : '') + new Date(p.created_at).toLocaleDateString({ kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB' }[LANG]) }), el('div', {}, cmp, go, del));
         }));
-        if (!shown.length) $('photo-grid').append(el('p', { textContent: 'Әзірге фото жоқ. Керек орынға барып, «Фото қосу» батырмасын басыңыз.' }));
+        if (!shown.length) $('photo-grid').append(el('p', { textContent: T('Әзірге фото жоқ. Керек орынға барып, «Фото қосу» батырмасын басыңыз.') }));
         $('ai-go').disabled = !chosen.size;
         $('ai-count').textContent = chosen.size ? ` (${chosen.size})` : '';
     }
@@ -215,7 +217,7 @@
         bar(String(draft.look.note || 'ЖИ жаңа көрініс ұсынды.'), true);
     }));
     const bar = (text, asking) => {
-        $('look-note').textContent = text; $('look-note').classList.remove('is-bad');
+        $('look-note').textContent = T(text); $('look-note').classList.remove('is-bad');
         $('look-yes').hidden = $('look-no').hidden = !asking; $('look-ok').hidden = asking;
         $('look-bar').hidden = false;
     };

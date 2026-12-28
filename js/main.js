@@ -6,6 +6,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (a.getAttribute('href') === page) a.setAttribute('aria-current', 'page');
   });
 
+  // Language list: closes on a touch outside it and on Escape
+  const lang = document.querySelector('.lang');
+  document.addEventListener('pointerdown', e => { if (!lang.contains(e.target)) lang.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') lang.open = false; });
+
   // Menu
   const header = document.querySelector('.site-header');
   const toggle = document.querySelector('.nav-toggle');
@@ -15,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   if (toggle) {   // the walk page has no header
     toggle.addEventListener('click', () => setNav(!header.classList.contains('nav-open')));
+    lang.addEventListener('toggle', () => { if (lang.open) setNav(false); });
     document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => setNav(false)));
     for (const type of ['pointerdown', 'click']) document.addEventListener(type, e => { if (!header.contains(e.target)) setNav(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });
@@ -42,6 +48,19 @@ document.addEventListener('DOMContentLoaded', () => {
       box.showModal();
     }));
     box.addEventListener('click', e => { if (e.target === box || e.target.closest('.close')) box.close(); });
+  }
+
+  // Exam score calculator: +4 right, -1 wrong, 60 questions in all
+  const calc = document.getElementById('score-calc');
+  if (calc) {
+    const right = calc.querySelector('#calc-right'), wrong = calc.querySelector('#calc-wrong');
+    const show = (k, v) => { calc.querySelector(`[data-${k}]`).textContent = v; };
+    calc.addEventListener('input', e => {
+      const other = e.target === right ? wrong : right;
+      other.value = Math.min(other.value, 60 - e.target.value);
+      show('right', right.value); show('wrong', wrong.value); show('blank', 60 - right.value - wrong.value);
+      show('score', right.value * 4 - wrong.value);
+    });
   }
 
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
