@@ -296,6 +296,7 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .floor-switch { grid-area: 2 / 1; justify-self: center; display: flex; align-items: center; gap: 4px; border-radius: 27px; padding: 4px 5px 4px 18px; font-size: .95rem; font-weight: 600; }
 .floor-switch span { margin-right: 6px; }
 .floor-switch button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.1); display: grid; place-items: center; }
+.campus .floor-switch .site { display: flex; gap: 6px; width: auto; padding: 0 14px; border-radius: 22px; margin-left: 8px; }
 .floor-switch [data-floor="0"] { margin-left: 8px; background: transparent; }
 @media (hover: hover) {
   .view-switch button:hover, .sheet-close:hover, .pill:hover, .tile:hover, #tools-list > :hover, .floor-switch button:hover { background: rgba(255,255,255,.18); }
@@ -320,6 +321,7 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
   .campus.is-touring .campus-intro, .campus.is-touring::before, .campus:has(.sheet.is-open) :is(.campus-intro, .floor-switch) { display: none; }
 }
 @media (max-width: 1199px) { .campus-hint { display: none; } }
+@media (max-width: 480px) { .floor-switch { gap: 3px; padding-left: 5px; } .floor-switch span { display: none; } .campus .floor-switch .site { padding: 0 9px; margin-left: 2px; font-size: .85rem; gap: 4px; } .floor-switch [data-floor="0"] { margin-left: 0; } .floor-switch button { width: 40px; } }
 @media (min-width: 901px) {
   .campus:not(.walk) { padding: calc(var(--header-h) + 12px) 24px 32px; grid-template-columns: 440px minmax(0, 1fr) 400px; }
   .campus:not(.walk)::before { background: linear-gradient(to top right, rgba(8,12,22,.94) 0%, rgba(8,12,22,.82) 24%, rgba(8,12,22,0) 50%); }

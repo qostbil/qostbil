@@ -792,7 +792,8 @@ function createBlock2Group() {
 // 6. DORMITORY (78x16m, 5 floors, Hipped Roof & Maroon/Beige Cladding)
 // =========================================================================
 const DORM_PORCH = { x: 45.4, w: 11.1, d: 5.7 };   // from the photo of the entrance: under the 11th wide window
-const DORM_BACK_DOORS = [24.1, 60.8];     // world x, from the photo and the satellite picture
+const DORM_BACK_DOORS = BILDorm.stairs.map(x => +(44 + x).toFixed(2));     // world x: at the two stairwells of the plan (js/dormitory.js)
+const DORM_STEPS = { x0: -0.2, x1: 3, h: 0.87, n: 5, tread: 0.3, landing: 1.3 };   // inside the porch, up to the ground floor; x from the middle of the building
 function createDormitoryGroup() {
     const grp = new THREE.Group();
     // sizes, rows and columns measured on the photo from the avenue (length 78 m given)
@@ -837,21 +838,20 @@ function createDormitoryGroup() {
         const bar = (mat, bx, by, bz, bw, bh, bd) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(bx, by, bz); win.add(m); };
         addFrame(win, ww, H, 0.15, 0.2);
         bar(pickGlass(), 0, 0, 0.04, ww, H, 0.04);
-        const m0 = ww > 1.2 ? -0.13 * ww : -0.5 * ww, m1 = ww > 1.2 ? 0.16 * ww : 0.5 * ww;
-        if (ww > 1.2) [m0, m1].forEach(mx => bar(mats.whiteTrim, mx, 0, 0.07, 0.07, H, 0.06));
+        const m0 = ww > 1.5 ? -0.13 * ww : -0.5 * ww, m1 = ww > 1.5 ? 0.16 * ww : 0.5 * ww;
+        if (ww > 1.5) [m0, m1].forEach(mx => bar(mats.whiteTrim, mx, 0, 0.07, 0.07, H, 0.06));
         bar(mats.whiteTrim, (m0 + m1) / 2, H * 0.17, 0.07, m1 - m0, 0.07, 0.06);
         win.position.set(x, y, z);
         win.rotation.y = turn;
         grp.add(win);
     };
-    const cols = [[-33.77, 0.95], ...Array.from({ length: 20 }, (_, i) => [-30.23 + i * 3.16, 1.8]), [33.58, 0.95]];
-    for (let fl = 0; fl < 5; fl++) {
-        const wy = 2.32 + fl * 2.76;
-        cols.forEach(([x, ww]) => {
-            if (fl || Math.abs(x + campusConfig.dormitory.posX - DORM_PORCH.x) > 6) dormWindow(x, wy, d / 2, ww, 0);
-            if (fl || !DORM_BACK_DOORS.some(b => Math.abs(b - campusConfig.dormitory.posX - x) < 2)) dormWindow(x, wy, -d / 2, ww, Math.PI);
-        });
-        if (fl) [0.2, 2.6].forEach(z => dormWindow(-w / 2, wy, z, 1.1, -Math.PI / 2));
+    // the windows of the floor plans (js/dormitory.js)
+    for (let f = 1; f <= BILDorm.floors; f++) {
+        const wy = 2.32 + (f - 1) * 2.76, { N, S, W, E } = BILDorm.windows(f);
+        S.forEach(([x, ww]) => dormWindow(x, wy, d / 2, ww, 0));
+        N.forEach(([x, ww]) => dormWindow(x, wy, -d / 2, ww, Math.PI));
+        W.forEach(([z, ww]) => dormWindow(-w / 2, wy, z, ww, -Math.PI / 2));
+        E.forEach(([z, ww]) => dormWindow(w / 2, wy, z, ww, Math.PI / 2));
     }
 
     // rear entrances: door, step and a flat canopy on two posts
@@ -877,19 +877,34 @@ function createDormitoryGroup() {
     part(mats.porchBand, px, TOP + 0.52, z0 + (pd + 0.35) / 2, pw + 0.6, 1.04, pd + 0.35);
     part(mats.whiteTrim, px, TOP + 1.05, z0 + (pd + 0.35) / 2, pw + 0.66, 0.06, pd + 0.41);
     part(mats.dormRoof, px, TOP + 1.07, z0 + pd / 2, pw + 0.3, 0.06, pd - 0.1);
-    const glazing = part(mats.porchGlass, px, TOP / 2, z1 - 0.02, 9.7, TOP - 0.1, 0.02);
-    glazing.castShadow = false;
+    // the middle door is a leaf of its own: the walk page opens it (startWalk)
+    const leaf = new THREE.Group(), LEAF = [-1.07, -0.17];
+    leaf.name = 'dorm-door';
+    leaf.position.set(px + LEAF[0], 0, z1);
+    grp.add(leaf);
+    const leafPart = (...a) => { const m = part(...a); m.position.x -= leaf.position.x; m.position.z -= z1; leaf.add(m); return m; };
+    const glass = (add, a, b, y0, y1) => { add(mats.porchGlass, px + (a + b) / 2, (y0 + y1) / 2, z1 - 0.02, b - a, y1 - y0, 0.02).castShadow = false; };
+    glass(part, -4.85, LEAF[0], 0.05, TOP - 0.05); glass(part, LEAF[1], 4.85, 0.05, TOP - 0.05);
+    glass(part, ...LEAF, 2.2, TOP - 0.05); glass(leafPart, ...LEAF, 0.05, 2.2);
     // [x from the middle, width] of the posts, then the bars at the bottom, the middle, above the doors and on top
     [[-3.5, 0.08], [-2.5, 0.08], [-1.79, 0.15], [-1.13, 0.08], [-0.12, 0.08], [1.46, 0.46], [2.74, 0.08], [3.85, 0.08]].forEach(([x, bw]) => part(mats.whiteTrim, px + x, TOP / 2, z1 + 0.01, bw, TOP, 0.1));
-    [0.06, 0.76, 2.25, TOP - 0.05].forEach(y => part(mats.whiteTrim, px, y, z1, 9.7, 0.08, 0.08));
-    [-3.0, -0.62].forEach(x => {                                     // two doors: a frame of their own and a handle
-        [-0.45, 0.45].forEach(k => part(mats.whiteTrim, px + x + k, 1.12, z1 + 0.04, 0.1, 2.16, 0.07));
-        [0.1, 2.17].forEach(y => part(mats.whiteTrim, px + x, y, z1 + 0.04, 0.9, 0.1, 0.07));
-        part(mats.whiteTrim, px + x - 0.36, 1.05, z1 + 0.13, 0.04, 0.36, 0.05);
+    [2.25, TOP - 0.05].forEach(y => part(mats.whiteTrim, px, y, z1, 9.7, 0.08, 0.08));
+    [0.06, 0.76].forEach(y => {
+        [[-4.85, LEAF[0]], [LEAF[1], 4.85]].forEach(([a, b]) => part(mats.whiteTrim, px + (a + b) / 2, y, z1, b - a, 0.08, 0.08));
+        leafPart(mats.whiteTrim, px + (LEAF[0] + LEAF[1]) / 2, y, z1, LEAF[1] - LEAF[0], 0.08, 0.08);
     });
-    // the way from the porch into the building
-    part(mats.whiteTrim, px, 1.2, z0 + 0.08, 1.9, 2.4, 0.08);
-    part(mats.slateGrey, px, 1.15, z0 + 0.13, 1.6, 2.2, 0.06);
+    [[-3.0, part], [-0.62, leafPart]].forEach(([x, add]) => {       // two doors: a frame of their own and a handle
+        [-0.45, 0.45].forEach(k => add(mats.whiteTrim, px + x + k, 1.12, z1 + 0.04, 0.1, 2.16, 0.07));
+        [0.1, 2.17].forEach(y => add(mats.whiteTrim, px + x, y, z1 + 0.04, 0.9, 0.1, 0.07));
+        add(mats.whiteTrim, px + x - 0.36, 1.05, z1 + 0.13, 0.04, 0.36, 0.05);
+    });
+    // the way from the porch into the building: steps between two rails up to the door of the ground floor
+    const st = DORM_STEPS, sw = st.x1 - st.x0, sm = (st.x0 + st.x1) / 2;
+    for (let i = 0; i < st.n; i++) part(mats.concrete, sm, st.h * (i + 0.5) / st.n, z0 + (st.landing + st.tread * (st.n - 1 - i)) / 2, sw, st.h / st.n, st.landing + st.tread * (st.n - 1 - i));
+    [st.x0, st.x1].forEach(x => { part(mats.whiteTrim, x, st.h + 0.9, z0 + st.landing / 2, 0.05, 0.05, st.landing); [0.05, st.landing].forEach(z => part(mats.whiteTrim, x, st.h + 0.45, z0 + z, 0.05, 0.9, 0.05)); });
+    const [dx, dw] = BILDorm.door;
+    part(mats.whiteTrim, dx + dw / 2, st.h + 1.05, z0 + 0.08, dw + 0.1, 2.1, 0.08);
+    part(mats.slateGrey, dx + dw / 2, st.h + 1.02, z0 + 0.13, dw - 0.15, 1.95, 0.06);
 
     return grp;
 }
@@ -2463,7 +2478,8 @@ function setupInteraction() {
     const rainBtn = $('btn-rain');
     if (rainBtn) rainBtn.addEventListener('click', () => setRain(!state.raining));
     const rooms = $('btn-rooms');
-    if (rooms) rooms.addEventListener('click', () => showFloor(roomsFloor ? 0 : 1));
+    if (rooms) rooms.addEventListener('click', () => showFloor(roomsFloor ? 0 : 1, VIEWS[viewIndex].id === 'dormitory' ? 'dormitory' : 'school'));     // the building one is looking at
+    document.querySelectorAll('[data-site]').forEach(b => b.addEventListener('click', () => showFloor(roomsFloor, b.dataset.site)));
     document.querySelectorAll('[data-floor]').forEach(b => b.addEventListener('click', () => showFloor(+b.dataset.floor)));
     const close = document.querySelector('[data-info-close]');
     if (close) close.addEventListener('click', () => { $('campus-info').hidden = true; });
@@ -2472,15 +2488,17 @@ function setupInteraction() {
 // =========================================================================
 // ROOMS VIEW: one floor at a time, walls traced from the cadastral floor plans (js/floors.js)
 // =========================================================================
-const FLOOR_H = { block1: 5.4, addition: 4.1, block2: 3.875 };
+const FLOOR_H = { block1: 5.4, addition: 4.1, block2: 3.875, dormitory: 2.76 };
+const floorBase = (k, f) => (f - 1) * FLOOR_H[k] + (k === 'dormitory' ? DORM_STEPS.h : 0.2);     // height of a floor above the yard
 
-function makeRoomLabel(text) {
+function makeRoomLabel(text, narrow) {
     // long names go on two lines, split at the space nearest the middle
     let lines = [text];
     if (text.length > 14 && text.includes(' ')) {
         const mid = text.length / 2, cut = [...text].reduce((best, ch, i) => ch === ' ' && Math.abs(i - mid) < Math.abs(best - mid) ? i : best, -1);
         lines = [text.slice(0, cut), text.slice(cut + 1)];
     }
+    if (narrow) lines = text.split(/ · | /);                              // a word a line
     const c = document.createElement('canvas'), ctx = c.getContext('2d'), font = 'bold 40px system-ui, sans-serif';
     ctx.font = font;
     c.width = Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width))) + 28; c.height = 14 + 46 * lines.length;
@@ -2493,7 +2511,7 @@ function makeRoomLabel(text) {
 }
 
 // toilets and stairs carry a sign instead of a name, storerooms nothing; none of them is in the list of places
-const QUIET = /дәретхана|баспалдақ|склад/i;
+const QUIET = /дәретхана|баспалдақ|склад|қойма/i;
 const SIGNS = {
     man: 'M12 2a2.6 2.6 0 1 1 0 5.2a2.6 2.6 0 1 1 0-5.2zM7.5 8.2h9v7h-1.7V22h-5.6v-6.8H7.5z',
     woman: 'M12 2a2.6 2.6 0 1 1 0 5.2a2.6 2.6 0 1 1 0-5.2zM9.6 8.2h4.8L18 17h-3v5H9v-5H6z',
@@ -2524,11 +2542,12 @@ function labelSprite(c, k) {
 // Block 2: R (T135) and L, named as seen from the yard; block 1: T101.
 const STAIRS = {
     block1: [[18.48, -8.85, 22.82, -6.17, 'x', 0], [-23.82, -7.65, -21.15, -3.5, 'z', 1]],
-    block2: [[-5.72, 9.4, -2.92, 14.93, 'z', 0], [-5.72, -14.9, -2.92, -9.37, 'z', 1]]
+    block2: [[-5.72, 9.4, -2.92, 14.93, 'z', 0], [-5.72, -14.9, -2.92, -9.37, 'z', 1]],
+    dormitory: BILDorm.wells
 };
-const TOP_FLOOR = { block1: 2, addition: 2, block2: 4 };
+const TOP_FLOOR = { block1: 2, addition: 2, block2: 4, dormitory: BILDorm.floors };
 const STRIP = 0.9, LANDING = 1.3;   // floor strip at the entry end, landing at the far end, metres
-let roomsFloor = 0;
+let roomsFloor = 0, roomsSite = 'school';     // the open floor, and whose: 'school' or 'dormitory'
 
 // local frame of a stairwell: u = metres from the entry end along the run, t = across from the left (0..T); half A (t < T/2) goes up
 function stairFrame(st) {
@@ -2612,6 +2631,7 @@ function roomKind(name) {
 
 // items for one room: {m: material key, x, y, z, w, h, d, solid, tint} in building coordinates
 function furnishRoom(r, name, k) {
+    if (k === 'dormitory') return BILDorm.furnish(r.id);
     const kind = roomKind(name);
     if (!kind || !r.g) return [];
     const G = roomGrid(r), cfg = campusConfig[k];
@@ -2820,10 +2840,11 @@ function facade(k, f, sill, winTop, top, doorTop) {
     const sides = [[-W / 2, -D / 2 - T, W, T], [-W / 2, D / 2, W, T], [-W / 2 - T, -D / 2, T, D], [W / 2, -D / 2, T, D]];
     const cut = (r, list) => list.reduce((rs, h) => rs.flatMap(q => cutBox(q, h)), [r]);
     const grow = ([x, z, w, d]) => (w > d ? [x, z - 0.4, w, d + 0.8] : [x - 0.4, z, w + 0.8, d]);
+    const low = k === 'dormitory' && f === 1 ? -DORM_STEPS.h : -0.2;
     const put = (list, y0, y1) => ([x, z, w, d]) => list.push([x + w / 2, (y0 + y1) / 2, z + d / 2, w, y1 - y0, d]);
     sides.forEach(r => {
         const outer = cut(r, joined.map(grow)), doors = p.doors.map(grow), free = outer.flatMap(q => cut(q, doors));
-        free.forEach(put(dark, -0.2, sill));
+        free.forEach(put(dark, low, sill));
         if (top > winTop) outer.forEach(put(dark, winTop, top));
         free.flatMap(q => cut(q, p.windows.map(grow))).forEach(put(orange, sill, winTop));
         // over the doors
@@ -2854,10 +2875,10 @@ function muralTexture() {
 const CUT = 3.05;
 function buildFloor(f, k, open, bare = []) {
     const p = BIL_FLOORS[f][k], cfg = campusConfig[k], g = new THREE.Group();
-    const H = FLOOR_H[k], base = (f - 1) * H + 0.2, top = f >= TOP_FLOOR[k];
+    const H = FLOOR_H[k], base = floorBase(k, f), top = f >= TOP_FLOOR[k], dorm = k === 'dormitory';
     // block2: ceilings as written on the plans (h = 2.95), windows 1.85 m high as on the facade photo
-    const WALL_H = k === 'block2' ? 2.95 : H - 0.2, SILL = 0.9, DOOR_H = 2.1;
-    const WIN_TOP = k === 'block2' ? SILL + 1.85 : Math.min(H - 0.6, 3.0);
+    const WALL_H = k === 'block2' ? 2.95 : dorm ? 2.5 : H - 0.2, SILL = dorm ? 0.85 : 0.9, DOOR_H = dorm ? 2 : 2.1;
+    const WIN_TOP = k === 'block2' ? SILL + 1.85 : dorm ? SILL + 1.2 : Math.min(H - 0.6, 3.0);
     const names = window.BIL_ROOM_NAMES || {};
     if (!mats.stair) mats.stair = new THREE.MeshStandardMaterial({ color: 0x8c939c, roughness: 0.9 });
     if (!mats.doorLeaf) mats.doorLeaf = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.7 });
@@ -2923,8 +2944,9 @@ function buildFloor(f, k, open, bare = []) {
     panes.castShadow = panes.receiveShadow = false;                 // daylight comes in
     g.add(boxes(p.windows.flatMap(r => windowBars(r, SILL, WIN_TOP)), mats.whiteTrim, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
     const skin = facade(k, f, SILL, WIN_TOP, H - 0.2, DOOR_H);
-    g.add(boxes(skin.dark, mats.panelBlack, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
-    g.add(boxes(skin.orange, mats.panelOrange, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
+    const siding = dorm && (f === 1 ? mats.dormPlinth : mats.dormWall);
+    g.add(boxes(skin.dark, siding || mats.panelBlack, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
+    g.add(boxes(skin.orange, siding || mats.panelOrange, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
     if (k === 'block2' && top && !open) {
         const roof = new THREE.Mesh(createHippedRoofGeometry(cfg.width + 0.8, 4.2, cfg.depth + 0.8, 4.5), mats.redHippedRoof);
         roof.position.y = base + H + 0.01;
@@ -2934,13 +2956,14 @@ function buildFloor(f, k, open, bare = []) {
     // doors: lintel over the opening, leaf standing open about 70 degrees from its hinge
     g.add(boxes(p.doors, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + (DOOR_H + WALL_H) / 2, z + d / 2, w, WALL_H - DOOR_H, d)));
     g.add(boxes(p.doors, k === 'block2' && f === 4 ? mats.whiteTrim : mats.doorLeaf, ([x, z, w, d]) => {
-        const along = w > d, L = Math.max(w, d) - 0.1, a = along ? 1.2 : Math.PI / 2 + 1.2;
+        const along = w > d, L = Math.max(w, d) - 0.1, a = along ? (dorm && z < 0 ? -1.2 : 1.2) : Math.PI / 2 + 1.2;     // the dormitory's doors open into the rooms
         const hx = along ? x + 0.05 : x + w / 2, hz = along ? z + d / 2 : z + 0.05;
         q.setFromAxisAngle(up, -a);
         m.compose(new THREE.Vector3(hx + Math.cos(a) * L / 2, base + DOOR_H / 2, hz + Math.sin(a) * L / 2), q, new THREE.Vector3(L, DOOR_H, 0.05));
     }));
 
     const addLabel = (label, x, z) => {
+        if (dorm) label.scale.multiplyScalar(0.7);                       // its rooms are 3 m wide
         if (!open) { label.material.depthTest = true; label.scale.multiplyScalar(0.3); }
         label.position.set(x, base + (open ? CUT + 0.8 : Math.min(WALL_H - 0.3, 2.7)), z);
         g.add(label);
@@ -3001,8 +3024,8 @@ function buildFloor(f, k, open, bare = []) {
         const name = r.id in names ? names[r.id] : r.id;
         if (inStair(r.x, r.z)) return;
         if (!bare.includes(r.id)) furn.push(...furnishRoom(r, name, k));
-        if (!name || /склад/i.test(name) || !(open || walk.on)) return;
-        addLabel(QUIET.test(name) ? makeSign(name) : makeRoomLabel(T(name)), r.x, r.z);
+        if (!name || /склад|қойма/i.test(name) || !(open || walk.on)) return;
+        addLabel(QUIET.test(name) ? makeSign(name) : makeRoomLabel(T(r.label || name), dorm && r.g[2] < 8), r.x, r.z);
     });
     // nothing stands in front of a door: long units are cut there, smaller things are left out
     const clear = p.doors.map(([x, z, w, d]) => (w > d ? [x, z - 0.8, w, d + 1.6] : [x - 0.8, z, w + 1.6, d]));
@@ -3036,13 +3059,16 @@ function disposeGroup(grp) {
     });
 }
 
-function showFloor(f) {
+function showFloor(f, site = roomsSite) {
+    f = Math.min(f, site === 'dormitory' ? TOP_FLOOR.dormitory : TOP_FLOOR.block2);
     [...walk.floors, ...Object.values(walk.looks).map(l => l.group)].forEach(g => { scene.remove(g); disposeGroup(g); });
     walk.floors = []; walk.looks = {};
-    roomsFloor = f;
-    const plan = (window.BIL_FLOORS || {})[f] || {};
-    ['block1', 'addition', 'block2'].forEach(k => { objectGroups[k].visible = !plan[k]; });
-    objectGroups.entrance.visible = !plan.block1;
+    roomsFloor = f; roomsSite = site;
+    const dorm = site === 'dormitory', plan = Object.keys((window.BIL_FLOORS || {})[f] || {}).filter(k => (k === 'dormitory') === dorm);
+    [...SHELLS, 'dormitory'].forEach(k => { objectGroups[k].visible = !plan.includes(k); });
+    objectGroups.entrance.visible = !plan.includes('block1');
+    document.querySelectorAll('[data-floor]').forEach(b => { b.hidden = +b.dataset.floor > (dorm ? TOP_FLOOR.dormitory : TOP_FLOOR.block2); });
+    document.querySelectorAll('[data-site]').forEach(b => { b.hidden = b.dataset.site === site; });
     document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('is-active', +b.dataset.floor === f));
     const btn = $('btn-rooms'), sw = $('floor-switch');
     if (btn) btn.setAttribute('aria-pressed', f > 0);
@@ -3050,12 +3076,13 @@ function showFloor(f) {
     if (!f) return;
 
     // the walk's own floors and room looks: this one open, the ones below it whole
-    for (let l = 1; l <= f; l++) Object.keys(plan).forEach(k => addWalkFloor(l, k));
+    for (let l = 1; l <= f; l++) plan.forEach(k => addWalkFloor(l, k));
     showRoomLooks();
     loadLooks();
-    const y = (f - 1) * 4;
-    targetCamPos.set(-36, 78 + y, 34);
-    targetCamLook.set(-38, y, -6);
+    const y = (f - 1) * (dorm ? FLOOR_H.dormitory : 4);
+    const far = Math.max(1, Math.min(1.8, 1.5 / camera.aspect));          // the long building on an upright phone
+    targetCamPos.set(...(dorm ? [44, 58 * far + y, 13 + 35 * far] : [-36, 78 + y, 34]));
+    targetCamLook.set(...(dorm ? [44, y, 13] : [-38, y, -6]));
     flying = true;
     controls.autoRotate = false;
 }
@@ -3082,6 +3109,8 @@ const SHELLS = ['block1', 'addition', 'block2'];
 
 // the glazed main doors: the only way between the yard and the building; world x range and the outer wall line
 const DOORWAY = { x0: -49.2, x1: -47.9, z: 3 };
+const DORM_DOORWAY = { x0: 44 + BILDorm.door[0], x1: 44 + BILDorm.door[0] + BILDorm.door[1], z: 20 };
+const inDoorway = (x, z, w) => x > w.x0 && x < w.x1 && Math.abs(z - w.z) < 1;
 const TOWN = [-370, -330, 370, 355];        // how far the walk goes: the streets and houses of js/neighbours.js
 
 // yard places: [id, name, x0, z0, x1, z1, start x, start z, look-at x, look-at z]; the streets after the campus, the last one is everywhere else
@@ -3107,7 +3136,7 @@ const TOWN_FROM = YARD.findIndex(y => y[0] === 'Y-stop');
 const yardAt = (x, z) => YARD.find(([, , x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1) || YARD[YARD.length - 1];
 
 function buildingAt(x, z) {
-    for (const k of SHELLS) {
+    for (const k of [...SHELLS, 'dormitory']) {
         const c = campusConfig[k], lx = x - c.posX, lz = z - c.posZ;
         if (Math.abs(lx) < c.width / 2 && Math.abs(lz) < c.depth / 2) return { k, lx, lz };
     }
@@ -3119,6 +3148,8 @@ function yardHeight(x, z) {
     const k0 = campusConfig.kpp, st = KPP_STEPS, lx = x - k0.posX, lz = z - k0.posZ;
     const step = Math.ceil(Math.max(0, lz - st.z1, st.z0 - lz) / st.tread);      // 0 on the landing
     if (lx > st.x0 && lx < st.x1 && step < 3) return st.h * (3 - step) / 3;
+    const ds = DORM_STEPS, dx = x - campusConfig.dormitory.posX, dz = z - DORM_DOORWAY.z;
+    if (dx > ds.x0 && dx < ds.x1 && dz >= 0 && dz < ds.landing + ds.tread * (ds.n - 1)) return ds.h * (ds.n - Math.ceil(Math.max(0, dz - ds.landing) / ds.tread)) / ds.n;
     const { posX, posZ } = campusConfig.entrance;
     for (let k = 2; k >= 0; k--) if (Math.abs(x - posX) < 6.5 - k * 0.2 && z >= posZ && z < posZ + 4.6 - k * 0.9) return 0.17 * (k + 1);
     return 0;
@@ -3131,7 +3162,7 @@ function groundAt(x, z, feet) {
     const H = FLOOR_H[b.k], cands = [];
     for (let f = 1; f <= TOP_FLOOR[b.k]; f++) {
         if (!BIL_FLOORS[f] || !BIL_FLOORS[f][b.k]) continue;
-        const base = (f - 1) * H + 0.2;
+        const base = floorBase(b.k, f);
         const st = (STAIRS[b.k] || []).map(stairFrame).find(fr => fr.inside(b.lx, b.lz));
         if (!st) { cands.push(base); continue; }
         const a = st.toLocal(b.lx, b.lz);
@@ -3143,7 +3174,7 @@ function groundAt(x, z, feet) {
 }
 
 function floorOf(k, feet) {
-    return Math.max(1, Math.min(TOP_FLOOR[k], Math.floor((feet - 0.2 + 0.6) / FLOOR_H[k]) + 1));
+    return Math.max(1, Math.min(TOP_FLOOR[k], Math.floor((feet - floorBase(k, 1) + 0.6) / FLOOR_H[k]) + 1));
 }
 
 const touches = (x, z, rx, rz, rw, rd) => {
@@ -3169,7 +3200,10 @@ function yardBlocked(x, z) {
             [fb.posX - hw, fb.posZ + hd, hw + PITCH_GATE - 1.2, 0.05], [fb.posX + PITCH_GATE + 1.2, fb.posZ + hd, hw - PITCH_GATE - 1.2, 0.05],
             // sides of the small gazebo, open to the west; posts of the canopies behind the dormitory
             [gz.posX - 1.4, gz.posZ - 1.45, 2.8, 0.1], [gz.posX - 1.4, gz.posZ + 1.35, 2.8, 0.1], [gz.posX + 1.3, gz.posZ - 1.45, 0.1, 2.9], [gz.posX - 1.4, gz.posZ - 1.45, 0.1, 0.95], [gz.posX - 1.4, gz.posZ + 0.5, 0.1, 0.95],
-            [DORM_PORCH.x - DORM_PORCH.w / 2, 20, DORM_PORCH.w, DORM_PORCH.d],
+            // the glazed porch: its sides, the front with its two doors, the rails of the steps
+            ...[-1, 1].map(k => [DORM_PORCH.x + k * (DORM_PORCH.w / 2 - 0.05) - 0.05, 20, 0.1, DORM_PORCH.d]),
+            ...[[-DORM_PORCH.w / 2, -3.45], [-2.55, -1.07], [-0.17, DORM_PORCH.w / 2]].map(([a, b]) => [DORM_PORCH.x + a, 20 + DORM_PORCH.d - 0.1, b - a, 0.2]),
+            ...[DORM_STEPS.x0, DORM_STEPS.x1].map(x => [44 + x - 0.03, 20, 0.06, DORM_STEPS.landing + DORM_STEPS.tread * (DORM_STEPS.n - 1)]),
             ...DORM_BACK_DOORS.flatMap(x => [-1.4, 1.4].map(a => [x + a - 0.06, 1.9, 0.12, 0.12])),
             // campus fence: the west gate and the wicket of the main gate stand open (buildFenceAndPerimeter)
             [-105.5, -56.5, 205.5, 0.05], [-105.5, -56.5, 0.05, 101.1], [100, -56.5, 0.05, 101.1],
@@ -3181,7 +3215,7 @@ function yardBlocked(x, z) {
             return { obj, w: size.x, d: size.z };
         });
     }
-    const door = x > DOORWAY.x0 && x < DOORWAY.x1 && z < DOORWAY.z + 1;
+    const door = inDoorway(x, z, DOORWAY) || inDoorway(x, z, DORM_DOORWAY);
     const hit = ({ obj: { position: p }, w, d }, a, b) => touches(a, b, p.x - w / 2, p.z - d / 2, w, d);
     if (cars.some(c => hit(c, x, z) && !hit(c, walk.pos.x, walk.pos.z)) || townBlocked(x, z)) return true;   // one can always step out of a car's way
     return (!door && yardSolids.some(r => touches(x, z, ...r))) || trunks.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < 0.35 + RADIUS);
@@ -3210,12 +3244,12 @@ function townBlocked(x, z) {
 function blocked(x, z, feet) {
     const b = buildingAt(x, z);
     if (!b) return yardBlocked(x, z);
-    if (!walk.inside && !(x > DOORWAY.x0 && x < DOORWAY.x1 && z > DOORWAY.z - 1)) return true;
+    if (!walk.inside && !inDoorway(x, z, b.k === 'dormitory' ? DORM_DOORWAY : DOORWAY)) return true;
     const f = floorOf(b.k, feet);
     for (const fl of [f, f - 1]) {
         const grp = walk.floors.find(g => g.userData.k === b.k && g.userData.f === fl);
         if (!grp) continue;
-        if (fl === f - 1 && feet - ((fl - 1) * FLOOR_H[b.k] + 0.2) > FLOOR_H[b.k] - 0.3) continue;
+        if (fl === f - 1 && feet - floorBase(b.k, fl) > FLOOR_H[b.k] - 0.3) continue;
         if (grp.userData.blocks.some(r => touches(b.lx, b.lz, ...r))) return true;
     }
     // items placed by a room's look
@@ -3232,7 +3266,7 @@ function walkPlaces() {
         const name = r.id in names ? names[r.id] : r.id;
         if (!name || !r.g) return;
         const c = campusConfig[k], G = roomGrid(r);
-        placeList.push({ id: r.id, name, quiet: QUIET.test(name), f: +f, k, room: r, G, x0: c.posX + G.bx0, z0: c.posZ + G.bz0, x1: c.posX + G.bx1, z1: c.posZ + G.bz1 });
+        placeList.push({ id: r.id, name, label: r.label, quiet: QUIET.test(name) || /бос бөлме/i.test(name), f: +f, k, dorm: k === 'dormitory', room: r, G, x0: c.posX + G.bx0, z0: c.posZ + G.bz0, x1: c.posX + G.bx1, z1: c.posZ + G.bz1 });
     })));
     return placeList;
 }
@@ -3241,8 +3275,8 @@ function walkHere() {
     const { x, z } = walk.pos, b = buildingAt(x, z), at = { x: +x.toFixed(2), z: +z.toFixed(2), feet: +walk.feet.toFixed(2), yaw: +walk.yaw.toFixed(3), pitch: +walk.pitch.toFixed(3) };
     if (!b) return { ...walkPlaces().find(p => p.id === yardAt(x, z)[0]), at };
     const f = floorOf(b.k, walk.feet);
-    if ((STAIRS[b.k] || []).some(st => stairFrame(st).inside(b.lx, b.lz))) return { id: 'S-' + b.k + '-' + f, name: 'Баспалдақ', f, at };
-    return { ...(walkPlaces().find(p => p.f === f && p.k === b.k && p.G.has(b.lx, b.lz)) || { id: 'C-' + b.k + '-' + f, name: 'Дәліз', f }), at };
+    if ((STAIRS[b.k] || []).some(st => stairFrame(st).inside(b.lx, b.lz))) return { id: 'S-' + b.k + '-' + f, name: 'Баспалдақ', f, dorm: b.k === 'dormitory', at };
+    return { ...(walkPlaces().find(p => p.f === f && p.k === b.k && p.G.has(b.lx, b.lz)) || { id: 'C-' + b.k + '-' + f, name: 'Дәліз', f, dorm: b.k === 'dormitory' }), at };
 }
 
 // what the walker sees now, as a JPEG; drawn afresh because the browser clears the 3D canvas after each frame
@@ -3262,7 +3296,8 @@ function walkTo(id, at) {
         const y = YARD.find(q => q[0] === id);
         if (y) at = { x: y[6], z: y[7], feet: 0, yaw: Math.atan2(y[6] - y[8], y[7] - y[9]), pitch: 0 };
         else {
-            const feet = (p.f - 1) * FLOOR_H[p.k] + 0.2, c = campusConfig[p.k], mx = (p.x0 + p.x1) / 2, mz = (p.z0 + p.z1) / 2;
+            if (p.dorm) buildDormFloors();
+            const feet = floorBase(p.k, p.f), c = campusConfig[p.k], mx = (p.x0 + p.x1) / 2, mz = (p.z0 + p.z1) / 2;
             const was = walk.inside;
             walk.inside = p.k;
             let far = -1;
@@ -3286,19 +3321,26 @@ function walkTo(id, at) {
 // the yard shows the buildings' outer shells, the inside shows the full-height floors
 function showSide() {
     if (!walk.on) return;                                       // the rooms view
-    const b = buildingAt(walk.pos.x, walk.pos.z);
+    const b = buildingAt(walk.pos.x, walk.pos.z), dorm = !!b && b.k === 'dormitory', school = !!b && !dorm;
     walk.inside = b && b.k;
-    [...SHELLS, 'entrance'].forEach(k => { objectGroups[k].visible = !b; });
-    walk.floors.forEach(g => { g.visible = !!b; });
-    Object.values(walk.looks).forEach(l => { l.group.visible = !l.f || !!b; });
+    if (dorm) buildDormFloors();
+    [...SHELLS, 'entrance'].forEach(k => { objectGroups[k].visible = !school; });
+    objectGroups.dormitory.visible = !dorm;
+    walk.floors.forEach(g => { g.visible = g.userData.k === 'dormitory' ? dorm : school; });
+    Object.values(walk.looks).forEach(l => { l.group.visible = !l.f || (l.dorm ? dorm : school); });
     walk.lamp.visible = !!b;
+}
+
+// the walk builds the dormitory's floors only when somebody goes there
+function buildDormFloors() {
+    if (walk.on && !walk.floors.some(g => g.userData.k === 'dormitory')) for (let f = 1; f <= TOP_FLOOR.dormitory; f++) addWalkFloor(f, 'dormitory');
 }
 
 function addWalkFloor(f, k) {
     const bare = Object.entries(walk.looks).filter(([, l]) => l.bare).map(([id]) => id);
     const g = buildFloor(f, k, f === roomsFloor, bare);
     g.userData.k = k; g.userData.f = f;
-    g.visible = !walk.on || !!walk.inside;
+    g.visible = !walk.on || (!!walk.inside && (walk.inside === 'dormitory') === (k === 'dormitory'));
     walk.floors.push(g);
     scene.add(g);
 }
@@ -3308,11 +3350,12 @@ function addWalkFloor(f, k) {
 function applyLook(id, look) {
     const p = walkPlaces().find(q => q.id === id);
     if (!p) return false;
+    if (p.dorm) buildDormFloors();
     look = look || (window.BIL_ROOM_LOOKS || {})[id];               // the look the site comes with (js/room-looks.js)
     const old = walk.looks[id];
     if (old) { scene.remove(old.group); disposeGroup(old.group); delete walk.looks[id]; }
     if (look) {
-        const L = BILLook.clean(look, p), group = new THREE.Group(), base = p.k ? (p.f - 1) * FLOOR_H[p.k] + 0.2 : 0;
+        const L = BILLook.clean(look, p), group = new THREE.Group(), base = p.k ? floorBase(p.k, p.f) : 0;
         const byColor = {};
         const add = (hex, x, y, z, w, h, d) => (byColor[hex] = byColor[hex] || []).push([x, y, z, w, h, d]);
         const open = p.k && p.f === roomsFloor, lid = open ? floorFaces(p).WALL_H : Infinity;
@@ -3329,7 +3372,7 @@ function applyLook(id, look) {
             group.add(mesh);
         });
         const solids = parts.filter(it => it.solid && it.y < 1.2 && it.y + it.h > 0.1).map(it => [p.x0 + it.x - it.w / 2, p.z0 + it.z - it.d / 2, it.w, it.d]);
-        walk.looks[id] = { f: p.f, group, solids, bare: !!p.k && !L.keep_furniture };
+        walk.looks[id] = { f: p.f, dorm: p.dorm, group, solids, bare: !!p.k && !L.keep_furniture };
         scene.add(group);
     }
     if (p.k && !!(old && old.bare) !== !!(look && walk.looks[id].bare)) {
@@ -3389,6 +3432,7 @@ function walkGeometry(id) {
     if (!p) return null;
     const out = { origin: [r1(p.x0), r1(p.z0)], width: r1(p.x1 - p.x0), depth: r1(p.z1 - p.z0) };
     if (!p.k) return { ...out, yard: true };
+    if (p.dorm) buildDormFloors();
     const F = floorFaces(p);
     const near = list => list.filter(([x, z, w, d]) => [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([a, b]) => p.G.has(x + w / 2 + a * (w / 2 + 0.3), z + d / 2 + b * (d / 2 + 0.3))))
         .map(([x, z, w, d]) => [r1(x - p.G.bx0), r1(z - p.G.bz0), w, d]);
@@ -3397,12 +3441,13 @@ function walkGeometry(id) {
 
 function startWalk() {
     walk.on = true;
+    objectGroups.dormitory.getObjectByName('dorm-door').rotation.y = 1.5;      // open, into the porch
     controls.enabled = false;
     controls.autoRotate = false;
     camera.near = 0.05; camera.fov = 70; camera.updateProjectionMatrix();
     walk.lamp = new THREE.AmbientLight(0xfff4e2, 0.2);          // the lights are on inside
     scene.add(walk.lamp);
-    Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).forEach(k => addWalkFloor(+f, k)));
+    Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).filter(k => k !== 'dormitory').forEach(k => addWalkFloor(+f, k)));
     Object.keys(window.BIL_ROOM_LOOKS || {}).forEach(id => applyLook(id, null));
     walkTo('Y-entrance');
     setupWalkControls();
@@ -3460,7 +3505,7 @@ function updateWalk(dt) {
     const hud = $('walk-where');
     if (hud) {
         const p = walkHere(), { x, z } = walk.pos, edge = Math.min(x - TOWN[0], z - TOWN[1], TOWN[2] - x, TOWN[3] - z) < 1;
-        const text = T(edge ? 'Карта осы жерде бітеді' : !p.f ? p.name : p.f + '-қабат' + (QUIET.test(p.name) ? '' : ' · ' + p.name));
+        const text = T(edge ? 'Карта осы жерде бітеді' : !p.f ? p.name : (p.dorm ? 'Жатақхана' + ' · ' : '') + p.f + '-қабат' + (QUIET.test(p.name) ? '' : ' · ' + p.name));
         if (hud.textContent !== text) hud.textContent = text;
     }
 }
