@@ -49,6 +49,13 @@
         btn.disabled = false;
     }
 
+    // ---- invitation to add a photo: shown until it is closed or the photo form is opened ----
+    try { $('walk-hint').hidden = !!localStorage.getItem('bil-walk-hint'); } catch { $('walk-hint').hidden = false; }
+    ['hint-close', 'btn-add'].forEach(id => $(id).addEventListener('click', () => {
+        $('walk-hint').hidden = true;
+        try { localStorage.setItem('bil-walk-hint', '1'); } catch { /* storage may be off */ }
+    }));
+
     // ---- places ----
     const list = $('place-list');
     const drawPlaces = () => {
