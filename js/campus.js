@@ -1382,15 +1382,15 @@ function createKPPGroup() {
         box(0.05, h - drop + 0.95, 0.05, mats.whiteTrim, x1, (h - drop + 0.95) / 2, e + s * tread * 2);
     }
 
-    // tripod turnstile at the top of the steps, a short rail closes the gap to the wall
+    // tripod turnstile at the top of the steps, on the left as one comes in; a short rail closes the gap on the right
     const steel = mats.whiteTrim.clone();
     steel.color.set(0xaab2ba);
     steel.metalness = 0.7;
-    box(0.3, 1.0, 0.5, steel, x1 - 0.25, h + 0.5, turnstile);
-    box(0.2, 0.05, 0.05, steel, x0 + 0.1, h + 0.9, turnstile);
-    for (const [ax, ay, az] of [[-1, 0, 0], [-0.3, -0.75, 0.6], [-0.3, -0.75, -0.6]]) {     // one arm across the way, two hanging
+    box(0.3, 1.0, 0.5, steel, x0 + 0.25, h + 0.5, turnstile);
+    box(0.2, 0.05, 0.05, steel, x1 - 0.1, h + 0.9, turnstile);
+    for (const [ax, ay, az] of [[1, 0, 0], [0.3, -0.75, 0.6], [0.3, -0.75, -0.6]]) {     // one arm across the way, two hanging
         const to = new THREE.Vector3(ax, ay, az).normalize(), L = 0.6;
-        box(L, 0.045, 0.045, steel, x1 - 0.4 + to.x * L / 2, h + 0.9 + to.y * L / 2, turnstile + to.z * L / 2).quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), to);
+        box(L, 0.045, 0.045, steel, x0 + 0.4 + to.x * L / 2, h + 0.9 + to.y * L / 2, turnstile + to.z * L / 2).quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), to);
     }
 
     // the barrier stands outside the vehicle gate, on the street side
@@ -3021,7 +3021,7 @@ function yardBlocked(x, z) {
             ...SHELLS.map(k => rect(k)), rect('dormitory', 0.4), rect('warehouse', 0.2), rect('kpp'),
             // handrail, turnstile and the short rail beside it; its arms let the walker through
             [kp.posX + KPP_STEPS.x1 - 0.03, kp.posZ + KPP_STEPS.z0 - KPP_STEPS.tread * 2, 0.06, KPP_STEPS.z1 - KPP_STEPS.z0 + KPP_STEPS.tread * 4],
-            [kp.posX + KPP_STEPS.x1 - 0.4, kp.posZ + KPP_STEPS.turnstile - 0.25, 0.4, 0.5], [kp.posX + KPP_STEPS.x0, kp.posZ + KPP_STEPS.turnstile, 0.2, 0.05],
+            [kp.posX + KPP_STEPS.x0, kp.posZ + KPP_STEPS.turnstile - 0.25, 0.4, 0.5], [kp.posX + KPP_STEPS.x1 - 0.2, kp.posZ + KPP_STEPS.turnstile, 0.2, 0.05],
             [kp.posX + KPP_BARRIER[0] - 0.23, kp.posZ + KPP_BARRIER[1] - 0.23, 0.45, 0.45],
             [s.posX - s.depth / 2, s.posZ - s.width / 2, s.depth, s.width],          // the sign is turned by 90 degrees
             [fb.posX - hw, fb.posZ - hd, hw * 2, 0.05], [fb.posX - hw, fb.posZ - hd, 0.05, hd * 2], [fb.posX + hw, fb.posZ - hd, 0.05, hd * 2],
@@ -3494,8 +3494,8 @@ function buildLife() {
     const routes = [
         [[30, 21], [-8, 22], [-40, 22], [-45, 12], [-45, 5.5]],       // dormitory <-> main entrance
         [[55, 21], [-3.5, 22], [-15, 21], [-18, 20.5]],               // dormitory <-> block 2
-        [[-45, 5.5], [-47.6, 14], [-49, 35], [-51.8, 38], [-51.8, 45], [-51.6, 47.5], [-20, 47.8], [-9, 48]], // school -> main wicket -> bus stop
-        [[47, 21], [-44, 22.3], [-49, 35], [-51.8, 38], [-51.8, 45], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
+        [[-45, 5.5], [-47.6, 14], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [-20, 47.8], [-9, 48]], // school -> main wicket -> bus stop
+        [[47, 21], [-44, 22.3], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
         [[60, 22], [-3.5, 22], [-3.5, 0], [27, 0], [27, -7]],         // dormitory <-> football pitch
         [[-64, 14], [-82, 14], [-82, 28], [-64, 28], [-64, 14]],      // park around the gazebo
         [[-200, 47.6], [200, 47.6]],                                  // pavement along the avenue
@@ -3510,7 +3510,7 @@ function buildLife() {
         const r = i % routes.length, street = r >= 6;
         const p = street ? makePerson(coats[i % coats.length], skins[i % skins.length], legs) : BILStudent.make(i, 0.35);
         if (!street) p.scale.setScalar(0.9 + Math.random() * 0.12);
-        const wide = x => (x === -51.8 ? 0.2 : 1.4);     // in single file through the turnstile
+        const wide = x => (x === -51.6 ? 0.2 : 1.4);     // in single file through the turnstile
         const pts = routes[r].map(([x, z]) => new THREE.Vector3(x + (Math.random() - 0.5) * wide(x), 0, z + (Math.random() - 0.5) * wide(x)));
         people.push({ obj: p, pts, len: pathLength(pts), s: Math.random() * 400, speed: 1.1 + Math.random() * 0.5, dir: Math.random() < 0.5 ? 1 : -1, campus: !street });
         scene.add(p);
