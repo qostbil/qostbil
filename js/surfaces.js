@@ -105,8 +105,10 @@ const KINDS = {
 };
 
 let detail = null;
-// Shared by every material: rain turns wet from 0 to 1, sky is what puddles mirror, time moves the drop rings
-const rain = { surfWet: { value: 0 }, surfSky: { value: new THREE.Color() }, surfTime: { value: 0 } };
+// Shared by every material: rain turns wet from 0 to 1, sky is what puddles mirror
+// when there is no mirror picture (surfMirror, the scene seen from below the ground), time moves the drop rings
+const rain = { surfWet: { value: 0 }, surfSky: { value: new THREE.Color() }, surfTime: { value: 0 },
+    surfMirror: { value: null }, surfMirrorOn: { value: 0 }, surfScreen: { value: new THREE.Vector2(1, 1) } };
 
 function apply(mat, kind, relief) {
     const k = KINDS[kind], n = v => v.toFixed(4);
@@ -120,7 +122,7 @@ function apply(mat, kind, relief) {
                 vec3 sp = (modelMatrix * vec4(transformed, 1.0)).xyz, sn = abs(mat3(modelMatrix) * objectNormal);
                 vSurf = ${k.flat ? 'sp.xz' : 'sn.y > 0.7 ? sp.xz : sn.x > sn.z ? sp.zy : sp.xy'};`);
         sh.fragmentShader = sh.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying vec2 vSurf;\nuniform sampler2D surfTex;' + (k.wet ? '\nuniform float surfWet, surfTime;\nuniform vec3 surfSky;' : ''))
+            .replace('#include <common>', '#include <common>\nvarying vec2 vSurf;\nuniform sampler2D surfTex;' + (k.wet ? '\nuniform float surfWet, surfTime, surfMirrorOn;\nuniform vec3 surfSky;\nuniform vec2 surfScreen;\nuniform sampler2D surfMirror;' : ''))
             .replace('#include <color_fragment>', `#include <color_fragment>
                 float sGrain = texture2D(surfTex, vSurf / 2.3).r - 0.5;
                 float sStain = texture2D(surfTex, vSurf / ${k.flat ? '31.0' : 'vec2(9.0, 26.0)'}).g - 0.5;
@@ -157,7 +159,13 @@ function apply(mat, kind, relief) {
                     float sRing = sNear * (1.0 - sAge) * sPuddle * sin(clamp((sR - sAge * 0.3) * 50.0, -3.14, 3.14));
                     normal = normalize(normal + 0.5 * sRing * (viewMatrix * vec4(sOff.x, 0.0, sOff.y, 0.0)).xyz / max(sR, 0.02));
                     float sFres = 0.03 + 0.97 * pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 5.0);
-                    totalEmissiveRadiance += surfSky * sFres * (0.15 * surfWet + 0.85 * sPuddle);
+                    vec3 sSeen = surfSky;
+                    if (surfMirrorOn > 0.0) {   // the picture is flipped left to right; damp asphalt blurs it, water ripples it
+                        vec2 sUv = gl_FragCoord.xy / surfScreen;
+                        sUv = vec2(1.0 - sUv.x, sUv.y) + (0.03 * sRing + 0.012 * sGrain * (1.0 - sPuddle)) * vec2(1.0, 1.6);
+                        sSeen = pow(texture2D(surfMirror, sUv, 4.0 * (1.0 - sPuddle)).rgb, vec3(2.2));
+                    }
+                    totalEmissiveRadiance += sSeen * sFres * (0.15 * surfWet + 0.85 * sPuddle);
                 }`);
     };
     mat.customProgramCacheKey = () => 'surface-' + kind;
