@@ -184,7 +184,7 @@ def write(name, body, title, desc, extra_head='', scripts='', app=False):     # 
             f.write(re.sub(r'(<h1>[^<]*?)(«?\w+[-–]\w+»?)', r'\1<span style="white-space:nowrap">\2</span>', text))
 
 # ---------------------------------------------------------------- data
-STAFF = {     # newest school year first; photos are in images/teachers/<year>, square top part is shown
+STAFF = {     # newest school year first; photos are in images/teachers/<year> (4:5) and its folder small (square face)
     '2026–2027': ([
         ('Sadyrbayev_Darkhan', 'Садырбаев Дархан', 'Директор'),
         ('Beksultanova_Raushan', 'Бексултанова Раушан', 'Директордың оқу ісі жөніндегі орынбасары'),
@@ -235,14 +235,7 @@ STAFF = {     # newest school year first; photos are in images/teachers/<year>, 
         ('Психологиялық қолдау', [('Akishova_Aktoty', 'Акишова Ақтоты')]),
     ]),
 }
-# the staff table: cells like the periodic table, (sign, colour group) for each subject and post
-SIGNS = {
-    'Математика': ('Мт', 'nat'), 'Физика': ('Фз', 'nat'), 'Химия': ('Хм', 'nat'), 'Биология': ('Би', 'nat'), 'Информатика': ('Ин', 'nat'), 'Технология': ('Те', 'nat'),
-    'География': ('Ге', 'hum'), 'Тарих': ('Та', 'hum'), 'Қазақ тілі': ('Қз', 'hum'), 'Орыс тілі': ('Ор', 'hum'), 'Ағылшын тілі': ('Ағ', 'hum'), 'Түрік тілі': ('Тү', 'hum'), 'Дене шынықтыру': ('Дш', 'hum'), 'Психологиялық қолдау': ('Пс', 'hum'),
-    'Директор': ('Ди', 'adm'), 'Директордың оқу ісі жөніндегі орынбасары': ('Оқ', 'adm'), 'Директордың бейіндік оқыту жөніндегі орынбасары': ('Бе', 'adm'), 'Бейіндік оқыту жөніндегі орынбасар': ('Бе', 'adm'),
-    'Директордың тәрбие ісі жөніндегі орынбасары': ('Тә', 'adm'), 'Директордың білім беру жөніндегі орынбасары': ('Бб', 'adm'), 'Директордың ақпарат ісі жөніндегі орынбасары': ('Ақ', 'adm'), 'Ақпарат мәселелері жөніндегі орынбасар': ('Ақ', 'adm'),
-    'Жатақхана меңгерушісі': ('Жа', 'adm'), 'Жатақхана директоры': ('Жа', 'adm'), 'Қоғамдық істер жауаптысы, математика мұғалімі': ('Қі', 'adm'), 'Қоғаммен байланыс жөніндегі орынбасар': ('Қб', 'adm'),
-}
+SCIENCES = ('Математика', 'Физика', 'Химия', 'Биология', 'Информатика', 'Технология')     # all other subjects: humanities, as in the lyceum's posts
 
 def photo_dir(year): return 'images/teachers/' + year.replace('–', '-')
 
@@ -250,19 +243,27 @@ def person(img, name, role):
     return f'''      <article class="person"><img src="{photo_dir(next(iter(STAFF)))}/{img}.jpg" alt="{name}" loading="lazy" width="480" height="600"><div><b>{name}</b><span>{role}</span></div></article>
 '''
 
-def staff_table(year):
+def staff_year(year):
     leaders, teachers = STAFF[year]
-    cells = [(img, name, role, SIGNS[role]) for img, name, role in leaders]
-    for subject, people in teachers:
-        role = 'Психолог' if subject == 'Психологиялық қолдау' else subject
-        cells += [(img, name, ', '.join([role, *extra]), SIGNS[subject]) for img, name, *extra in people]
-    cells.sort(key=lambda c: ['adm', 'nat', 'hum'].index(c[3][1]))
-    return f'''    <div class="staff-year" data-year-panel="{year}">
-      <h2>{year} оқу жылы</h2>
-      <ol class="elements">
-''' + ''.join(f'''        <li class="element {group}"><div class="element-head" aria-hidden="true"><b>{sign}</b><span>{n}</span></div><img src="{photo_dir(year)}/{img}.jpg" alt="" loading="lazy" width="480" height="480"><h3>{name}</h3><p>{role}</p></li>
-''' for n, (img, name, role, (sign, group)) in enumerate(cells, 1)) + '''      </ol>
+    people = [('adm', img, name, role) for img, name, role in leaders]
+    for sciences in (True, False):
+        for subject, staff in teachers:
+            if (subject in SCIENCES) == sciences:
+                role = 'Психолог' if subject == 'Психологиялық қолдау' else subject
+                people += [('nat' if sciences else 'hum', img, name, ', '.join([role, *extra])) for img, name, *extra in staff]
+    return f'''  <div class="staff-year" data-year-panel="{year}">
+    <h2>{year} оқу жылы</h2>
+    <div class="deck" hidden>
+      <div class="deck-stage">
+''' + ''.join(f'''        <figure class="{group}"><img src="{photo_dir(year)}/{img}.jpg" alt="" loading="lazy" draggable="false" width="800" height="1000"><figcaption><b>{name}</b><span>{role}</span></figcaption></figure>
+''' for group, img, name, role in people) + f'''      </div>
+      <p class="deck-count" aria-live="polite"></p>
+      <div class="deck-nav"><button type="button" data-step="-1" aria-label="Алдыңғы ұстаз">{icon("chevron-left")}</button><div class="deck-marks" aria-hidden="true"></div><button type="button" data-step="1" aria-label="Келесі ұстаз">{icon("chevron-right")}</button></div>
     </div>
+    <ul class="roster container">
+''' + ''.join(f'''      <li class="{group}"><button type="button"><img src="{photo_dir(year)}/small/{img}.jpg" alt="" loading="lazy" width="112" height="112"><span><b>{name}</b>{role}</span></button></li>
+''' for group, img, name, role in people) + '''    </ul>
+  </div>
 '''
 
 GALLERY = [
@@ -541,20 +542,19 @@ write('about.html', about_body, 'Лицей туралы — Қостанай Б
       'Қостанай Білім-Инновация лицейінің миссиясы, құндылықтары және тарихы.')
 
 # ---------------------------------------------------------------- teachers
-teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздарымыз білімнің маңызы мен мұғалім миссиясына шын сенеді, оқушылардың өміріне қызығушылық танытып, тәжірибесімен бөліседі.', 'Ұстаздар', 'teachers-day') + '''
-<section class="staff">
-  <div class="container">
-    <div class="staff-bar">
-      <fieldset class="switch"><legend>Оқу жылы</legend>''' + ''.join(f'<label><input type="radio" name="year" value="{y}"{" checked" if i == 0 else ""}>{y}</label>' for i, y in enumerate(STAFF)) + '''</fieldset>
-      <fieldset class="switch groups"><legend>Бағыты</legend><label><input type="radio" name="group" value="all" checked>Барлығы</label><label class="adm"><input type="radio" name="group" value="adm">Әкімшілік</label><label class="nat"><input type="radio" name="group" value="nat">Жаратылыстану</label><label class="hum"><input type="radio" name="group" value="hum">Гуманитарлық</label></fieldset>
-    </div>
-''' + ''.join(staff_table(y) for y in STAFF) + '''  </div>
-</section>
+teachers_body = '''<section class="staff">
+  <h1>Педагогтар ұжымы</h1>
+  <div class="staff-bar container">
+    <fieldset class="switch"><legend>Оқу жылы</legend>''' + ''.join(f'<label><input type="radio" name="year" value="{y}"{" checked" if i == 0 else ""}>{y}</label>' for i, y in enumerate(STAFF)) + '''</fieldset>
+    <fieldset class="switch groups"><legend>Бағыты</legend><label><input type="radio" name="group" value="all" checked>Барлығы</label><label class="adm"><input type="radio" name="group" value="adm">Әкімшілік</label><label class="nat"><input type="radio" name="group" value="nat">Жаратылыстану</label><label class="hum"><input type="radio" name="group" value="hum">Гуманитарлық</label></fieldset>
+  </div>
+''' + ''.join(staff_year(y) for y in STAFF) + '''</section>
 
 <section class="section">
   <div class="container split">
     <div>
       <h2>Ісіне берілген педагогтар</h2>
+      <p>Ұстаздарымыз білімнің маңызы мен мұғалім миссиясына шын сенеді, оқушылардың өміріне қызығушылық танытып, тәжірибесімен бөліседі.</p>
       <p>Олардың шәкірттері жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындарға ие болады.</p>
       <div class="grid grid-2" style="margin-top:20px">
         <div class="card"><h3 style="color:var(--orange)">30+</h3><p>педагог</p></div>

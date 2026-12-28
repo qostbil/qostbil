@@ -63,5 +63,91 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Teachers: a ring of cards for each school year, in colour only at the centre
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.staff-year').forEach(panel => {
+    const deck = panel.querySelector('.deck'), stage = deck.querySelector('.deck-stage'), marks = deck.querySelector('.deck-marks');
+    const all = [...stage.children], rows = [...panel.querySelectorAll('.roster li')];
+    let cards = all, pos = 0, target = 0, frame = 0, last = 0, drag = null, moved = false;
+    const mod = (a, n) => ((a % n) + n) % n;
+    const draw = () => {
+      const n = cards.length;
+      cards.forEach((card, i) => {
+        const d = mod(i - pos + n / 2, n) - n / 2, a = Math.abs(d), near = Math.min(a, 1), side = Math.sign(d);
+        card.hidden = a > 3.6;            // hidden cards do not load their photo
+        if (card.hidden) return;
+        card.style.transform = `perspective(1100px) translateX(${side * (near * 76 + Math.max(a - 1, 0) * 52)}%) rotateY(${side * near * 24}deg) scale(${1 - near * .2 - Math.max(a - 1, 0) * .06})`;
+        card.style.zIndex = 100 - Math.round(a * 10);
+        card.style.opacity = Math.min(1, 3.6 - a);
+        card.style.setProperty('--mono', Math.min(1, a / .72));
+      });
+    };
+    const label = () => {
+      const n = cards.length, now = mod(Math.round(target), n);
+      deck.querySelector('.deck-count').textContent = `${String(now + 1).padStart(2, '0')} / ${n}`;
+      [...marks.children].forEach((m, i) => m.classList.toggle('is-on', i === now));
+      all.forEach(c => c.setAttribute('aria-hidden', c !== cards[now]));
+      rows.forEach((r, i) => r.firstElementChild.toggleAttribute('aria-current', all[i] === cards[now]));
+    };
+    const tick = time => {
+      pos += (target - pos) * (1 - Math.exp(-Math.min(time - last, 50) / 110)); last = time;
+      if (Math.abs(target - pos) < .002) pos = target;
+      draw();
+      frame = pos === target ? 0 : requestAnimationFrame(tick);
+    };
+    const go = to => {
+      target = to; label();
+      if (still.matches) { pos = to; draw(); } else if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    };
+    const near = i => { const n = cards.length; return Math.round(target) + mod(i - Math.round(target) + n / 2, n) - n / 2; };     // the short way round
+    const filter = () => {
+      const group = document.querySelector('[name="group"]:checked').value;
+      cards = all.filter(c => group === 'all' || c.classList.contains(group));
+      all.forEach(c => { c.hidden = true; });
+      marks.replaceChildren(...cards.map(() => document.createElement('i')));
+      cancelAnimationFrame(frame); frame = 0; pos = target = 0; draw(); label();
+    };
+    deck.hidden = false; filter();
+    document.querySelectorAll('[name="group"]').forEach(r => r.addEventListener('change', filter));
+    deck.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => go(Math.round(target) + +b.dataset.step)));
+    deck.addEventListener('keydown', e => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (step) { e.preventDefault(); go(Math.round(target) + step); }
+    });
+    rows.forEach((r, i) => r.firstElementChild.addEventListener('click', () => {
+      go(near(cards.indexOf(all[i])));
+      panel.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+    }));
+    stage.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      cancelAnimationFrame(frame); frame = 0; moved = false;
+      drag = { x: e.clientX, from: pos, time: e.timeStamp, step: all[0].parentElement.querySelector('figure:not([hidden])').offsetWidth * .76 };
+    });
+    stage.addEventListener('pointermove', e => {
+      if (!drag) return;
+      if (!moved && Math.abs(e.clientX - drag.x) < 6) return;
+      if (!moved) { moved = true; stage.setPointerCapture(e.pointerId); stage.classList.add('is-dragging'); }
+      pos = drag.from - (e.clientX - drag.x) / drag.step; draw();
+    });
+    const drop = e => {
+      if (!drag) return;
+      const by = pos - drag.from, quick = e.timeStamp - drag.time < 300 && Math.abs(by) > .08;
+      drag = null; stage.classList.remove('is-dragging');
+      go(quick && Math.abs(by) < .5 ? Math.round(pos - by) + Math.sign(by) : Math.round(pos));
+    };
+    stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
+    stage.addEventListener('click', e => {
+      const card = e.target.closest('figure');
+      if (card && !moved) go(near(cards.indexOf(card)));
+    });
+    let wheel = 0;
+    stage.addEventListener('wheel', e => {     // sideways only: an ordinary wheel keeps scrolling the page
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      wheel += e.deltaX;
+      if (Math.abs(wheel) > 60) { go(Math.round(target) + Math.sign(wheel)); wheel = 0; }
+    }, { passive: false });
+  });
+
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 });
