@@ -8,12 +8,13 @@ NAV = [('index.html', 'Басты бет'), ('about.html', 'Лицей тура�
 
 PHONE = '+7 706 600 45 46'
 PHONE_HREF = 'tel:+77066004546'
+PHONE_CITY = '+7 7142 55 04 11'
 ADDRESS = 'Қостанай қ., Қобыланды батыр даңғылы, 31'
 GIS = 'https://2gis.kz/kostanaj/firm/70000001035018317'
 INSTA = 'https://www.instagram.com/bil.qostanay/'
 
 EXAM_SITE = 'https://bilemtihan.kz'
-ADMISSION = {'year': '2027–2028', 'open': '02.11.2026', 'close': '02.04.2027', 'exam': '02.05.2027'}  # change once a year
+ADMISSION = {'year': '2027–2028', 'open': '02.11.2026', 'close': '02.04.2027', 'exam': '02.05.2027', 'result': '10.05.2027'}  # change once a year
 
 def icon(name):
     # Lucide icons (ISC licence, tools/icons/LICENSE), inlined so they take the text colour
@@ -68,6 +69,7 @@ FOOT = f'''
         <ul>
           <li><a href="about.html">Лицей туралы</a></li>
           <li><a href="life.html">Мектеп өмірі</a></li>
+          <li><a href="achievements.html">Жетістіктер</a></li>
           <li><a href="teachers.html">Ұстаздар</a></li>
           <li><a href="admission.html">Түсу</a></li>
           <li><a href="gallery.html">Галерея</a></li>
@@ -108,6 +110,7 @@ REGISTER = f'''<a class="btn btn-primary" href="{EXAM_SITE}" target="_blank" rel
 DATES = f'''<dl class="dates glass">
       <div><dt>Тіркелу</dt><dd>{ADMISSION["open"]} – {ADMISSION["close"]}</dd></div>
       <div><dt>Емтихан күні</dt><dd>{ADMISSION["exam"]}</dd></div>
+      <div><dt>Нәтижесі</dt><dd>{ADMISSION["result"]}</dd></div>
       <div>{REGISTER}</div>
     </dl>'''
 
@@ -241,7 +244,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 
   <div class="campus-intro">
     <h1>Білім-Инновация лицейі</h1>
-    <p>Дарынды балаларға арналған тегін <span style="white-space:nowrap">лицей-интернат</span><span class="wide-only">: сапалы білім, үш тілде оқыту, олимпиадалық дәстүр және жайлы жатақхана</span>.</p>
+    <p>Дарынды балаларға арналған тегін <span style="white-space:nowrap">лицей-интернат</span><span class="wide-only">: сапалы білім, төрт тілде оқыту, олимпиадалық дәстүр және жайлы жатақхана</span>.</p>
     <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды — суретте лицейдің басты кіреберісі.</p>
     <div class="actions">
       <a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
@@ -280,7 +283,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
   <div class="container">
     <div class="section-head"><h2>Сабақтан тыс та қызық</h2><p class="lead">Олимпиадалар, спорт, үйірмелер және бір үлкен отбасы сияқты жатақхана.</p></div>
     <div class="grid grid-3">
-      <a class="card card-img" href="life.html#olympiad"><img src="images/gallery/medals.jpg" alt="Олимпиада медальдары" loading="lazy"><div class="card-body"><h3>Олимпиадалар</h3><p>Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p></div></a>
+      <a class="card card-img" href="achievements.html"><img src="images/gallery/medals.jpg" alt="Олимпиада медальдары" loading="lazy"><div class="card-body"><h3>Олимпиадалар</h3><p>Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p></div></a>
       <a class="card card-img" href="life.html#sport"><img src="images/gallery/football.jpg" alt="Лицей футбол командасы" loading="lazy"><div class="card-body"><h3>Спорт</h3><p>Футбол, баскетбол, волейбол алаңдары және лицей құрамасы.</p></div></a>
       <a class="card card-img" href="life.html#dorm"><img src="images/gallery/teachers-day.jpg" alt="Лицей оқушылары мен ұстаздары" loading="lazy"><div class="card-body"><h3>Жатақхана және қолдау</h3><p>Әр оқушыға жатақхана, тәулігіне алты рет тамақ, психолог пен тәлімгер.</p></div></a>
     </div>
@@ -379,7 +382,7 @@ VALUES = [
     ('star', 'Құндылыққа негізделген оқыту', 'Жалпыадамзаттық құндылықтар лицейдің оқу ортасына енгізілген.'),
     ('users', 'Отбасымен серіктестік', 'Ата-аналар — оқу үдерісінің сырттай бақылаушысы емес, белсенді қатысушысы.'),
     ('trophy', 'Олимпиадалық қозғалыс', 'Облыстықтан халықаралыққа дейінгі олимпиадаларға дайындаудың бай дәстүрі.'),
-    ('globe', 'Көптілділік', 'Оқу негізінен ағылшын тілінде, пәнге қарай қазақ және орыс тілдерінде жүреді.'),
+    ('globe', 'Көптілділік', 'Сабақтар қазақ, орыс, ағылшын және түрік тілдерінде өтеді.'),
     ('bird', 'Еркін орта', 'Сенімге негізделген қарым-қатынас: әркім ойын еркін айтып, мектеп өміріне қатысады.'),
 ]
 about_body = page_hero('Лицей туралы', '«Білім-Инновация» лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы', 'i-love-bil') + '''
@@ -407,20 +410,21 @@ about_body = page_hero('Лицей туралы', '«Білім-Инноваци
   <div class="container">
     <div class="section-head"><h2>Біздің жол</h2><p class="lead">Елдегі ең үздік мектептердің біріне айналу жолы</p></div>
     <div class="grid grid-3">
-      <div class="card"><span class="icon">''' + icon('calendar') + '''</span><h3>Негізі қаланды</h3><p>«Білім-Инновация» лицейлер желісі 1992 жылы құрылды.</p></div>
+      <div class="card"><span class="icon">''' + icon('calendar') + '''</span><h3>Негізі қаланды</h3><p>Лицейлер желісі 1992 жылы құрылды. Бұрын олар қазақ-түрік лицейлері (КТЛ) деп аталған.</p></div>
       <div class="card"><span class="icon">''' + icon('graduation-cap') + '''</span><h3>Өсу мен даму</h3><p>Ұзақ жылғы даму және үздік тәжірибелерді қолдану білім сапасын арттырып, желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.</p></div>
-      <div class="card"><span class="icon">''' + icon('sprout') + '''</span><h3>Бүгін</h3><p>Бүгінде желіде Қазақстан бойынша 28 лицей бар, оларда 10 000-нан астам оқушы білім алады.</p></div>
+      <div class="card"><span class="icon">''' + icon('sprout') + '''</span><h3>Бүгін</h3><p>Бүгінде желіде Қазақстан бойынша 35 лицей бар. Олардың жұмысын «Білім-Инновация» халықаралық қоғамдық қоры үйлестіреді.</p></div>
     </div>
   </div>
 </section>
 
 <section class="section-dark" style="padding:48px 0">
   <div class="container stats">
-    <div class="stat"><b>1992</b><span>желі құрылған жыл</span></div>
-    <div class="stat"><b>28</b><span>лицей Қазақстан бойынша</span></div>
-    <div class="stat"><b>10 000+</b><span>желідегі оқушы</span></div>
-    <div class="stat"><b>99%</b><span>түлек ЖОО-ға түседі</span></div>
+    <div class="stat"><b>35</b><span>лицей Қазақстан бойынша</span></div>
+    <div class="stat"><b>4 558</b><span>халықаралық олимпиада медалі</span></div>
+    <div class="stat"><b>1 221</b><span>түлек 2025 жылы мемлекеттік грант алды</span></div>
+    <div class="stat"><b>179</b><span>түлек 2025 жылы Назарбаев Университетіне түсті</span></div>
   </div>
+  <p class="container stats-note">Бүкіл желінің көрсеткіштері. Дереккөз: <a href="https://bil.edu.kz" target="_blank" rel="noopener">bil.edu.kz</a></p>
 </section>
 ''' + CTA
 write('about.html', about_body, 'Лицей туралы — Білім-Инновация, Қостанай',
@@ -467,7 +471,7 @@ write('teachers.html', teachers_body, 'Ұстаздар — Білім-Инно�
       'Қостанайдағы Білім-Инновация лицейінің басшылығы мен педагогтары.')
 
 # ---------------------------------------------------------------- admission
-admission_body = page_hero(f'{ADMISSION["year"]} оқу жылына қабылдау', 'Қазір 6-сыныпта оқитын балалар емтихан тапсырып, лицейдің 7-сыныбына түседі. Іріктеу бір кезеңнен тұрады: бір емтихан, соның нәтижесімен рейтинг жасалады.', 'Түсу', 'olympiad-winners', DATES) + f'''
+admission_body = page_hero(f'{ADMISSION["year"]} оқу жылына қабылдау', 'Қазір 6-сыныпта оқитын ұлдар емтихан тапсырып, лицейдің 7-сыныбына түседі. Іріктеу бір кезеңнен тұрады: бір емтихан, соның нәтижесімен рейтинг жасалады.', 'Түсу', 'olympiad-winners', DATES) + f'''
 <section class="section">
   <div class="container">
     <div class="section-head"><h2>Қалай тіркелуге болады</h2><p class="lead">Тіркелу тек bilemtihan.kz сайтында жүреді. Соңғы күнге қалдырмаңыз.</p></div>
@@ -475,7 +479,7 @@ admission_body = page_hero(f'{ADMISSION["year"]} оқу жылына қабыл�
       <li class="card step"><h3>Сайтқа кіріңіз</h3><p><a href="{EXAM_SITE}" target="_blank" rel="noopener">bilemtihan.kz</a> сайтын ашыңыз.</p></li>
       <li class="card step"><h3>Өтінім толтырыңыз</h3><p>Онлайн форманы және конкурсқа қатысу өтінімін ата-ана толтырады.</p></li>
       <li class="card step"><h3>Лицей мен тілді таңдаңыз</h3><p>Қостанай лицейін және емтихан тілін белгілеңіз: қазақ немесе орыс тілі.</p></li>
-      <li class="card step"><h3>Рұқсаттаманы басып шығарыңыз</h3><p>Ол тіркелген соң 3 жұмыс күні ішінде ата-ананың WhatsApp нөміріне немесе поштасына келеді. Қағаз рұқсаттамасыз емтиханға кіргізбейді.</p></li>
+      <li class="card step"><h3>Рұқсаттаманы басып шығарыңыз</h3><p>Ол тіркелген соң 3 күн ішінде ата-ананың WhatsApp нөміріне немесе поштасына келеді. Қағаз рұқсаттамасыз емтиханға кіргізбейді.</p></li>
     </ol>
   </div>
 </section>
@@ -530,9 +534,15 @@ admission_body = page_hero(f'{ADMISSION["year"]} оқу жылына қабыл�
     <div class="faq">
       <details><summary>Лицейде оқу ақылы ма?</summary><p>Жоқ, лицейде оқу толығымен тегін.</p></details>
       <details><summary>Басқа қалалық оқушыларға жатақхана бар ма?</summary><p>Жатақхана лицейдің әр оқушысына беріледі. Жатақханада тұру — лицейдегі өмір мен оқудың ажырамас бөлігі.</p></details>
-      <details><summary>Оқу қай тілде жүреді?</summary><p>Оқу кейбір пәндерді қоспағанда, негізінен ағылшын тілінде жүреді.</p></details>
+      <details><summary>Оқу қай тілде жүреді?</summary><p>Сабақтар қазақ, орыс, ағылшын және түрік тілдерінде өтеді.</p></details>
+      <details><summary>Емтихан тегін бе?</summary><p>Иә, емтихан тегін.</p></details>
+      <details><summary>Түсу үшін қанша балл жинау керек?</summary><p>Шекті балл жоқ. Рейтингте ең жоғары нәтиже көрсеткен оқушылар қабылданады, олардың саны лицейдегі орынға байланысты.</p></details>
+      <details><summary>Мектептегі бағалар ескеріле ме?</summary><p>Жоқ, іріктеу кезінде мектептегі үлгерім қаралмайды.</p></details>
+      <details><summary>Емтихан үлгісін қайдан көруге болады?</summary><p>Байқау тестілері bilemtihan.kz сайтында жарияланады.</p></details>
+      <details><summary>Тіркелгенде қате жіберсем ше?</summary><p>Лицейге хабарласыңыз, қатені түзетуге көмектесеміз.</p></details>
+      <details><summary>Апелляция беруге бола ма?</summary><p>Иә, ол үшін лицейге хабарласыңыз. Тапсырмалардың мазмұны мен құрылымы бойынша апелляция қабылданбайды.</p></details>
       <details><summary>Басқа мектептен ауысуға бола ма?</summary><p>Лицейге тек 6-сыныпты бітірген соң түсуге болады. Ерекше жағдайларда қабылдау комиссиясына хабарласыңыз.</p></details>
-      <details><summary>Емтихан нәтижесі қашан шығады?</summary><p>Рейтингтік тізім емтиханнан кейін шамамен 7 күнде <a href="{EXAM_SITE}" target="_blank" rel="noopener">bilemtihan.kz</a> сайтында жарияланады.</p></details>
+      <details><summary>Емтихан нәтижесі қашан шығады?</summary><p>{ADMISSION["result"]} күні bilemtihan.kz сайтындағы жеке парақшаңызда шығады.</p></details>
     </div>
   </div>
 </section>
@@ -566,6 +576,8 @@ SUPPORT = [
     ('stethoscope', 'Медицина және денсаулық', 'Медпункт дүйсенбіден жұмаға дейін 09:00–17:00 аралығында жұмыс істейді.'),
     ('bed-double', 'Жатақхана', 'Тұрақты тамақ, медицина қызметкерлері және тәртіпті қадағалайтын тәрбиешілер — басқа қалалық балаларға жайлы орта.'),
 ]
+DAY = [('Тіркелу', '08:20–08:30'), ('1–2-сабақ', '08:30–10:05'), ('Үлкен үзіліс', '10:05–10:35'), ('3–4-сабақ', '10:35–12:10'), ('5-сабақ және түскі ас', '12:15–13:45'),
+       ('6–9-сабақ', '13:50–17:05'), ('Бірінші этюд', '19:00–19:45'), ('Екінші этюд', '20:00–20:45')]
 life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, олимпиадалар, спорт және күндіз-түні қолдау.', 'Мектеп өмірі', 'football') + '''
 <section class="section">
   <div class="container">
@@ -581,9 +593,8 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
     <div>
       <h2>Олимпиадалық қозғалыс</h2>
       <p>«Білім-Инновация» лицейінің республикалық және халықаралық олимпиадаларға қатысудың бай дәстүрі бар. Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p>
-      <p><b>Жан Даутов</b> Халықаралық математика олимпиадасында (IMO) қатарынан екі жыл, 2023 және 2024 жылдары, қола медаль алды. Дереккөз: <a href="https://www.inform.kz/ru/shkol-nik-iz-kostanaya-voshel-v-chislo-sil-neyshih-znatokov-matematiki-v-mire_a4089256" target="_blank" rel="noopener">Казинформ</a>, <a href="https://kazpravda.kz/n/dvazhdy-prizerom-prestizhnoy-mirovoy-olimpiady-po-matematike-stal-shkolnik-iz-kostanaya/" target="_blank" rel="noopener">«Казахстанская правда»</a>.</p>
       <p>Ұстаздарымыздың 100-ден астам шәкірті олимпиадалардың жүлдегері атанды.</p>
-      <a class="btn btn-ghost" href="gallery.html">Галереяны қарау</a>
+      <a class="btn btn-ghost" href="achievements.html">Медальдар мен марапаттар</a>
     </div>
   </div>
 </section>
@@ -600,7 +611,19 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
   </div>
 </section>
 
-<section class="section section-soft" id="dorm">
+<section class="section section-soft" id="day">
+  <div class="container split day">
+    <div>
+      <h2>Лицейдегі бір күн</h2>
+      <p>Дүйсенбіден жұмаға дейін күн сайын 45 минуттан 9 сабақ болады. Түскі ас екі ауысыммен беріледі: 12:15 және 13:00.</p>
+      <p>Кешкі дайындық сабақтары (этюд) дүйсенбіден бейсенбіге дейін өтеді.</p>
+    </div>
+    <table class="facts">
+''' + ''.join(f'      <tr><th scope="row">{t}</th><td>{h}</td></tr>\n' for t, h in DAY) + '''    </table>
+  </div>
+</section>
+
+<section class="section" id="dorm">
   <div class="container">
     <div class="section-head"><h2>Біз әрқашан қасыңдамыз</h2><p class="lead">Мұндағы әр қызметкер оқушылардың дамуы үшін жұмыс істейді.</p></div>
     <div class="grid grid-3">
@@ -617,6 +640,56 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
 ''' + CTA
 write('life.html', life_body, 'Мектеп өмірі — Білім-Инновация лицейі, Қостанай',
       'Білім-Инновация лицейіндегі үйірмелер, олимпиадалар, спорт, жатақхана және оқушыларды қолдау.')
+
+# ---------------------------------------------------------------- achievements (every line has a published source)
+MIN = ('Оқу-ағарту министрлігі', 'https://www.gov.kz/memleket/entities/edu/press/news/details/1242336?lang=kk')
+NASH = ('«Наш Костанай»', 'https://top-news.kz/uchashhiesya-kostanajskoj-oblasti-zavoevali-dvadczat-tri-medali-na-mezhdunarodnyh-i-nauchnyh-olimpiadah/')
+KST = ('«Костанайские новости»', 'https://kstnews.kz/blestyashhe-vystupili-v-astane-na-respublikanskoj-olimpiade-po-fizike-i-biologii-kostanajskie-shkolniki/')
+INFORM = ('Казинформ', 'https://www.inform.kz/ru/shkol-nik-iz-kostanaya-voshel-v-chislo-sil-neyshih-znatokov-matematiki-v-mire_a4089256')
+KAZPRAVDA = ('«Казахстанская правда»', 'https://kazpravda.kz/n/dvazhdy-prizerom-prestizhnoy-mirovoy-olimpiady-po-matematike-stal-shkolnik-iz-kostanaya/')
+QAGRO = ('«Костанай-Агро»', 'https://qagro.kz/2024/05/02/zhan-dautov-iz-kostanajskogo-litseya-internata-bilim-innovatsiya-poluchil-zolotuyu-medal-na-balkanskoj-matematicheskoj-olimpiade/')
+PLACE = {'gold': 'Алтын', 'silver': 'Күміс', 'bronze': 'Қола'}
+MEDALS = [
+    ('Халықаралық олимпиадалар', [
+        ('Таир Абдикадыр', 'Физика', [('2026', 'gold', 'Халықаралық Жәутіков олимпиадасы', NASH), ('2026', 'silver', 'Еуропа физика олимпиадасы (EuPhO)', MIN), ('2026', 'bronze', 'Азия физика олимпиадасы', NASH)]),
+        ('Абзал Өжентай', 'Физика', [('2026', 'gold', 'Халықаралық Жәутіков олимпиадасы', NASH)]),
+        ('Жан Даутов', 'Математика', [('2024', 'gold', 'Балқан математика олимпиадасы', QAGRO), ('2024', 'bronze', 'Халықаралық математика олимпиадасы (IMO)', KAZPRAVDA), ('2023', 'bronze', 'Халықаралық математика олимпиадасы (IMO)', INFORM), ('2023', 'gold', 'Азия-Тынық мұхиты математика олимпиадасы', INFORM), ('2023', 'silver', 'Халықаралық Жәутіков олимпиадасы', INFORM), ('2023', 'silver', '«Жібек жолы» халықаралық олимпиадасы', INFORM)]),
+    ]),
+    ('Республикалық олимпиада', [
+        ('Таир Абдикадыр', 'Физика', [('2026', 'silver', 'Қорытынды кезең', KST)]),
+        ('Расул Уразалин', 'Физика', [('2026', 'silver', 'Қорытынды кезең', KST)]),
+        ('Абзал Өжентай', 'Физика', [('2026', 'bronze', 'Қорытынды кезең', KST)]),
+        ('Алихан Саматов', 'Математика', [('2026', 'bronze', 'Қорытынды кезең', KST)]),
+    ]),
+]
+def medal_rows(people):
+    return ''.join(f'''      <div class="winner"><div><h3>{n}</h3><p>{subj}</p></div><ul>
+''' + ''.join(f'''        <li><span class="year">{y}</span><span class="medal medal-{m}">{PLACE[m]}</span><span class="event"><b>{t}</b><a href="{src[1]}" target="_blank" rel="noopener">{src[0]}</a></span></li>
+''' for y, m, t, src in rows) + '      </ul></div>\n' for n, subj, rows in people)
+achievements_body = page_hero('Жетістіктер', 'Оқушыларымыздың олимпиадалардағы медальдары мен ұстаздарымыздың марапаттары. Әр жолда дереккөзі көрсетілген.', 'Жетістіктер', 'medals') + ''.join(f'''
+<section class="section{' section-soft' if k else ''}">
+  <div class="container">
+    <div class="section-head"><h2>{t}</h2></div>
+    <div class="winners">
+{medal_rows(ppl)}    </div>
+  </div>
+</section>
+''' for k, (t, ppl) in enumerate(MEDALS)) + '''
+<section class="section">
+  <div class="container split">
+    <img src="images/teachers/Bekturganov_Kuanysh.jpg" alt="Бектұрғанов Қуаныш" loading="lazy" class="portrait">
+    <div>
+      <h2>«Үздік педагог — 2026»</h2>
+      <p>Тарих пәнінің мұғалімі Қуаныш Берікболатұлы Бектұрғанов республикалық байқаудың жеңімпазы атанды.</p>
+      <p><a href="https://informburo.kz/novosti/kto-vosel-v-cislo-lucsix-pedagogov-strany-i-polucit-43-mln-tenge-polnyi-spisok-pobeditelei" target="_blank" rel="noopener">Informburo.kz</a></p>
+      <p>2025–2026 оқу жылының қорытындысы бойынша лицей Қазақстанның үздік олимпиадалық мектептерінің қатарына енді.</p>
+      <p><a href="''' + NASH[1] + '''" target="_blank" rel="noopener">«Наш Костанай»</a></p>
+    </div>
+  </div>
+</section>
+''' + CTA
+write('achievements.html', achievements_body, 'Жетістіктер — Білім-Инновация лицейі, Қостанай',
+      'Лицей оқушыларының халықаралық және республикалық олимпиадалардағы медальдары, ұстаздардың марапаттары.')
 
 # ---------------------------------------------------------------- gallery
 gallery_body = page_hero('Галерея', 'Лицей өмірінен суреттер: жеңістер, мерекелер және күнделікті сәттер.', 'Галерея', 'medals') + '''
@@ -639,9 +712,10 @@ contacts_body = page_hero('Байланыс', 'Сұрағыңыз болса —
     <div>
       <ul class="contact-list">
         <li><span class="icon">{icon("map-pin")}</span><div><b>Мекенжай</b><a href="{GIS}" target="_blank" rel="noopener">{ADDRESS}</a></div></li>
-        <li><span class="icon">{icon("phone")}</span><div><b>Телефон</b><a href="{PHONE_HREF}">{PHONE}</a></div></li>
+        <li><span class="icon">{icon("phone")}</span><div><b>Телефон</b><a href="{PHONE_HREF}">{PHONE}</a><br><a href="tel:{PHONE_CITY.replace(" ", "")}">{PHONE_CITY}</a></div></li>
         <li><span class="icon">{icon("clock")}</span><div><b>Жұмыс уақыты</b>Дүйсенбі–жұма: 09:00–18:00</div></li>
         <li><span class="icon">{icon("camera")}</span><div><b>Instagram</b><a href="{INSTA}" target="_blank" rel="noopener">@bil.qostanay</a></div></li>
+        <li><span class="icon">{icon("graduation-cap")}</span><div><b>Оқушылар мен ата-аналарға</b><a href="https://kostanaybilim.edupage.org/" target="_blank" rel="noopener">EduPage</a></div></li>
       </ul>
       <p style="margin-top:28px"><a class="btn btn-primary" href="{GIS}" target="_blank" rel="noopener">2ГИС картасында ашу</a></p>
     </div>
