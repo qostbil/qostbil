@@ -120,7 +120,11 @@ function apply(mat, kind, relief) {
         sh.vertexShader = sh.vertexShader
             .replace('#include <common>', '#include <common>\nvarying vec2 vSurf;')
             .replace('#include <fog_vertex>', `#include <fog_vertex>
-                vec3 sp = (modelMatrix * vec4(transformed, 1.0)).xyz, sn = abs(mat3(modelMatrix) * objectNormal);
+                mat4 sm = modelMatrix;
+                #ifdef USE_INSTANCING
+                    sm = modelMatrix * instanceMatrix;
+                #endif
+                vec3 sp = (sm * vec4(transformed, 1.0)).xyz, sn = abs(normalize(mat3(sm) * objectNormal));
                 vSurf = ${k.flat ? 'sp.xz' : 'sn.y > 0.7 ? sp.xz : sn.x > sn.z ? sp.zy : sp.xy'};`);
         sh.fragmentShader = sh.fragmentShader
             .replace('#include <common>', '#include <common>\nvarying vec2 vSurf;\nuniform sampler2D surfTex;' + (k.wet ? '\nuniform float surfWet, surfTime, surfMirrorOn;\nuniform vec3 surfSky;\nuniform vec2 surfScreen;\nuniform sampler2D surfMirror;' : ''))
