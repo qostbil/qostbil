@@ -2329,36 +2329,59 @@ function makeRoomLabel(text) {
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
     lines.forEach((l, i) => ctx.fillText(l, 14, 32 + i * 46));
+    return labelSprite(c, lines.length > 1 ? 0.95 : 1.1);  // two-line labels a little smaller
+}
+
+// toilets and stairs carry a sign instead of a name, storerooms nothing; none of them is in the list of places
+const QUIET = /дәретхана|баспалдақ|склад/i;
+const SIGNS = {
+    man: 'M12 2a2.6 2.6 0 1 1 0 5.2a2.6 2.6 0 1 1 0-5.2zM7.5 8.2h9v7h-1.7V22h-5.6v-6.8H7.5z',
+    woman: 'M12 2a2.6 2.6 0 1 1 0 5.2a2.6 2.6 0 1 1 0-5.2zM9.6 8.2h4.8L18 17h-3v5H9v-5H6z',
+    stairs: 'M2 21v-4h5v-4h5V9h5V5h5v16z'
+};
+function makeSign(name) {
+    const keys = /баспалдақ/i.test(name) ? ['stairs'] : /әйел/i.test(name) ? ['woman'] : /(^|\s)ер(лер)?\s/i.test(name) ? ['man'] : ['man', 'woman'];
+    const c = document.createElement('canvas'), ctx = c.getContext('2d');
+    c.width = keys.length > 1 ? 104 : 72; c.height = 72;
+    ctx.fillStyle = 'rgba(20, 32, 60, 0.82)';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#fff';
+    keys.forEach((k, i) => { ctx.setTransform(2.4, 0, 0, 2.4, 7 + i * 32, 7); ctx.fill(new Path2D(SIGNS[k])); });
+    return labelSprite(c, 1.1);
+}
+
+function labelSprite(c, k) {
     const tex = new THREE.CanvasTexture(c);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-    const k = lines.length > 1 ? 0.95 : 1.1;               // two-line labels a little smaller
     sp.scale.set(c.width / 60 * k, c.height / 60 * k, 1);
     sp.renderOrder = 10;
     return sp;
 }
 
-// stairwells, the same on every floor, in metres from the building centre: [x0, z0, x1, z1, name, run axis, entry end]
+// stairwells, the same on every floor, in metres from the building centre: [x0, z0, x1, z1, run axis, entry end]
 // entry end 0 = the low end of the run axis, 1 = the high end; flights go up from there, turn on a landing at the far end
-// and come back to the entry end one floor higher. Block 2: R (T135) and L, named as seen from the yard; block 1: T101.
+// and come back to the entry end one floor higher. From the entry the way up is on the left and the way down on the right.
+// Block 2: R (T135) and L, named as seen from the yard; block 1: T101.
 const STAIRS = {
-    block1: [[18.48, -8.85, 22.82, -6.17, '', 'x', 0], [-23.82, -7.65, -21.15, -3.5, '', 'z', 1]],
-    block2: [[-5.72, 9.4, -2.92, 14.93, 'R', 'z', 0], [-5.72, -14.9, -2.92, -9.37, 'L', 'z', 1]]
+    block1: [[18.48, -8.85, 22.82, -6.17, 'x', 0], [-23.82, -7.65, -21.15, -3.5, 'z', 1]],
+    block2: [[-5.72, 9.4, -2.92, 14.93, 'z', 0], [-5.72, -14.9, -2.92, -9.37, 'z', 1]]
 };
 const TOP_FLOOR = { block1: 2, addition: 2, block2: 4 };
 const STRIP = 0.9, LANDING = 1.3;   // floor strip at the entry end, landing at the far end, metres
 let roomsFloor = 0;
 
-// local frame of a stairwell: u = metres from the entry end along the run, t = across (0..T); half A (t < T/2) goes up
+// local frame of a stairwell: u = metres from the entry end along the run, t = across from the left (0..T); half A (t < T/2) goes up
 function stairFrame(st) {
-    const [x0, z0, x1, z1, , axis, entry] = st;
+    const [x0, z0, x1, z1, axis, entry] = st;
     const L = axis === 'x' ? x1 - x0 : z1 - z0, T = axis === 'x' ? z1 - z0 : x1 - x0;
+    const mirror = (axis === 'x') === !!entry;             // the left hand is at the high end of the cross axis
     const toLocal = (x, z) => {
         const a = axis === 'x' ? x - x0 : z - z0, b = axis === 'x' ? z - z0 : x - x0;
-        return { u: entry ? L - a : a, t: b };
+        return { u: entry ? L - a : a, t: mirror ? T - b : b };
     };
     const toPlan = (u, t) => {
-        const a = entry ? L - u : u;
-        return axis === 'x' ? [x0 + a, z0 + t] : [x0 + t, z0 + a];
+        const a = entry ? L - u : u, b = mirror ? T - t : t;
+        return axis === 'x' ? [x0 + a, z0 + b] : [x0 + b, z0 + a];
     };
     // box size in plan from sizes along u and t
     const size = (su, st2) => axis === 'x' ? [su, st2] : [st2, su];
@@ -2740,6 +2763,12 @@ function buildFloor(f, k, open, bare = []) {
         m.compose(new THREE.Vector3(hx + Math.cos(a) * L / 2, base + DOOR_H / 2, hz + Math.sin(a) * L / 2), q, new THREE.Vector3(L, DOOR_H, 0.05));
     }));
 
+    const addLabel = (label, x, z) => {
+        if (!open) { label.material.depthTest = true; label.scale.multiplyScalar(0.3); }
+        label.position.set(x, base + (open ? CUT + 0.8 : Math.min(WALL_H - 0.3, 2.7)), z);
+        g.add(label);
+    };
+
     // stairs: steps up half A to the landing, back up half B to the next floor; an open floor has only the steps below the cut
     const solids = [];
     stairs.forEach(({ st, fr }) => {
@@ -2751,17 +2780,19 @@ function buildFloor(f, k, open, bare = []) {
                 const hA = (i + 1) * rise, hB = H / 2 + (N - i) * rise;
                 const u = STRIP + (i + 0.5) * du;
                 if (hA <= cut) items.push([u, half / 2, du, half - 0.05, hA]);
-                if (hB <= cut) items.push([u, half + half / 2, du, half - 0.05, hB]);
+                // looking in from above, the way down from this floor must not be hidden under the next flight up
+                if (hB <= cut && !(open && f > 1)) items.push([u, half + half / 2, du, half - 0.05, hB]);
             }
             if (H / 2 <= cut) items.push([fr.L - LANDING / 2, fr.T / 2, LANDING, fr.T, H / 2]);
         }
+        // steps are slabs, so there is head room on the flight below
         g.add(boxes(items, mats.stair, ([u, t, su, st2, h]) => {
-            const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
-            box(x, base + h / 2, z, sx, h, sz);
+            const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2), thick = Math.min(h, rise + 0.15);
+            box(x, base + h - thick / 2, z, sx, thick, sz);
         }));
-        // wall between the two flights, and a rail round the well on the top floor
+        // wall between the two flights, and on the top floor a rail where the way up would start
         const div = [[STRIP + fr.run / 2, half, fr.run, 0.12]];
-        if (top) div.push([STRIP + (fr.L - STRIP) / 2, half / 2, fr.L - STRIP, 0.06], [fr.L - 0.03, half, 0.06, fr.T]);
+        if (top) div.push([STRIP, half / 2, 0.06, half]);
         const divH = top ? 1.0 : WALL_H;
         g.add(boxes(div, mats.roomWall, ([u, t, su, st2]) => {
             const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
@@ -2771,12 +2802,7 @@ function buildFloor(f, k, open, bare = []) {
             const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
             solids.push([x - sx / 2, z - sz / 2, sx, sz]);
         });
-        if (open) {
-            const label = makeRoomLabel(st[4] ? 'Баспалдақ ' + st[4] : 'Баспалдақ');
-            const [x, z] = fr.toPlan(fr.L / 2, fr.T / 2);
-            label.position.set(x, base + CUT + 0.8, z);
-            g.add(label);
-        }
+        if (open || walk.on) addLabel(makeSign('Баспалдақ'), ...fr.toPlan(open ? fr.L / 2 : STRIP / 2, half));
     });
 
     // furniture and labels
@@ -2785,14 +2811,8 @@ function buildFloor(f, k, open, bare = []) {
         const name = r.id in names ? names[r.id] : r.id;
         if (inStair(r.x, r.z)) return;
         if (!bare.includes(r.id)) furn.push(...furnishRoom(r, name, k));
-        if (!name || !(open || walk.on)) return;
-        const label = makeRoomLabel(name);
-        if (!open) {
-            label.material.depthTest = true;
-            label.scale.multiplyScalar(0.3);
-            label.position.set(r.x, base + Math.min(WALL_H - 0.3, 2.7), r.z);
-        } else label.position.set(r.x, base + CUT + 0.8, r.z);
-        g.add(label);
+        if (!name || /склад/i.test(name) || !(open || walk.on)) return;
+        addLabel(QUIET.test(name) ? makeSign(name) : makeRoomLabel(name), r.x, r.z);
     });
     // nothing stands in front of a door: long units are cut there, smaller things are left out
     const clear = p.doors.map(([x, z, w, d]) => (w > d ? [x, z - 0.8, w, d + 1.6] : [x - 0.8, z, w + 1.6, d]));
@@ -3012,7 +3032,7 @@ function walkPlaces() {
         const name = r.id in names ? names[r.id] : r.id;
         if (!name || !r.g) return;
         const c = campusConfig[k], G = roomGrid(r);
-        placeList.push({ id: r.id, name, f: +f, k, room: r, G, x0: c.posX + G.bx0, z0: c.posZ + G.bz0, x1: c.posX + G.bx1, z1: c.posZ + G.bz1 });
+        placeList.push({ id: r.id, name, quiet: QUIET.test(name), f: +f, k, room: r, G, x0: c.posX + G.bx0, z0: c.posZ + G.bz0, x1: c.posX + G.bx1, z1: c.posZ + G.bz1 });
     })));
     return placeList;
 }
@@ -3231,7 +3251,7 @@ function updateWalk(dt) {
     const hud = $('walk-where');
     if (hud) {
         const p = walkHere(), { x, z } = walk.pos, edge = Math.min(x - TOWN[0], z - TOWN[1], TOWN[2] - x, TOWN[3] - z) < 1;
-        const text = edge ? 'Карта осы жерде бітеді' : p.f ? p.f + '-қабат · ' + p.name : p.name;
+        const text = edge ? 'Карта осы жерде бітеді' : !p.f ? p.name : p.f + '-қабат' + (QUIET.test(p.name) ? '' : ' · ' + p.name);
         if (hud.textContent !== text) hud.textContent = text;
     }
 }

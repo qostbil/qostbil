@@ -51,7 +51,7 @@
     // ---- places ----
     const list = $('place-list');
     const drawPlaces = () => {
-        const q = $('place-search').value.trim().toLowerCase(), found = W.places().filter(p => !/^T\d+$/.test(p.name)).filter(p => !q || placeText(p).toLowerCase().includes(q));
+        const q = $('place-search').value.trim().toLowerCase(), found = W.places().filter(p => !p.quiet && !/^T\d+$/.test(p.name)).filter(p => !q || placeText(p).toLowerCase().includes(q));
         list.replaceChildren(...[0, 'town', 1, 2, 3, 4].flatMap(f => {
             const here = found.filter(p => (p.town ? 'town' : p.f) === f).sort((a, b) => a.name.localeCompare(b.name, 'kk', { numeric: true }));
             if (!here[0]?.f) here.sort((a, b) => W.places().indexOf(a) - W.places().indexOf(b));
