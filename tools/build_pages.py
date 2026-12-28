@@ -12,6 +12,9 @@ ADDRESS = 'Қостанай қ., Қобыланды батыр даңғылы, 3
 GIS = 'https://2gis.kz/kostanaj/firm/70000001035018317'
 INSTA = 'https://www.instagram.com/bil.qostanay/'
 
+EXAM_SITE = 'https://bilemtihan.kz'
+ADMISSION = {'year': '2027–2028', 'open': '02.11.2026', 'close': '02.04.2027', 'exam': '02.05.2027'}  # change once a year
+
 def icon(name):
     # Lucide icons (ISC licence, tools/icons/LICENSE), inlined so they take the text colour
     with open(os.path.join(OUT, 'tools', 'icons', name + '.svg'), encoding='utf8') as f:
@@ -91,21 +94,28 @@ FOOT = f'''
 <script src="js/main.js"></script>
 '''
 
-def page_hero(title, text, crumb):
-    return f'''<section class="page-hero">
+def page_hero(title, text, crumb, img='school', extra=''):
+    return f'''<section class="page-hero" style="--photo:url(../images/gallery/{img}.jpg)">
   <div class="container">
     <div class="crumbs"><a href="index.html">Басты бет</a> › {crumb}</div>
     <h1>{title}</h1>
-    <p>{text}</p>
+    <p>{text}</p>{extra}
   </div>
 </section>
 '''
+
+REGISTER = f'''<a class="btn btn-primary" href="{EXAM_SITE}" target="_blank" rel="noopener">Емтиханға тіркелу {icon("arrow-right")}</a>'''
+DATES = f'''<dl class="dates glass">
+      <div><dt>Тіркелу</dt><dd>{ADMISSION["open"]} – {ADMISSION["close"]}</dd></div>
+      <div><dt>Емтихан күні</dt><dd>{ADMISSION["exam"]}</dd></div>
+      <div>{REGISTER}</div>
+    </dl>'''
 
 CTA = f'''<section class="section">
   <div class="container">
     <div class="cta">
       <div><h2>Біздің отбасымызға қосылғыңыз келе ме?</h2><p>Түсу емтиханы, құжаттар және мерзімдер туралы толық ақпарат.</p></div>
-      <a class="btn" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
+      <a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
     </div>
   </div>
 </section>
@@ -241,6 +251,10 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
   <div class="campus-hint">Тышқанмен айналдырыңыз · ғимаратты басып, ол туралы біліңіз</div>
 </section>
 
+<section class="section-dark home-dates">
+  <div class="container"><h2>{ADMISSION["year"]} оқу жылына қабылдау</h2>{DATES}</div>
+</section>
+
 <section class="section-dark" style="padding:40px 0">
   <div class="container stats">
     <div class="stat"><b>30+</b><span>жыл — «Білім-Инновация» желісі</span></div>
@@ -254,7 +268,6 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
   <div class="container split">
     <img src="images/gallery/i-love-bil.jpg" alt="«I love BIL» белгісі лицей аумағында" loading="lazy">
     <div>
-      <span class="eyebrow">Лицей туралы</span>
       <h2>Біз кімбіз</h2>
       <p>Қостанайдағы «Білім-Инновация» лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>
       <p>Миссиямыз — сапалы білім, көптілділік, олимпиадалық қозғалыс және құндылыққа негізделген тәрбие арқылы жан-жақты дамыған тұлға қалыптастыру.</p>
@@ -265,7 +278,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 
 <section class="section section-soft">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Мектеп өмірі</span><h2>Сабақтан тыс та қызық</h2><p class="lead">Олимпиадалар, спорт, үйірмелер және бір үлкен отбасы сияқты жатақхана.</p></div>
+    <div class="section-head"><h2>Сабақтан тыс та қызық</h2><p class="lead">Олимпиадалар, спорт, үйірмелер және бір үлкен отбасы сияқты жатақхана.</p></div>
     <div class="grid grid-3">
       <a class="card card-img" href="life.html#olympiad"><img src="images/gallery/medals.jpg" alt="Олимпиада медальдары" loading="lazy"><div class="card-body"><h3>Олимпиадалар</h3><p>Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p></div></a>
       <a class="card card-img" href="life.html#sport"><img src="images/gallery/football.jpg" alt="Лицей футбол командасы" loading="lazy"><div class="card-body"><h3>Спорт</h3><p>Футбол, баскетбол, волейбол алаңдары және лицей құрамасы.</p></div></a>
@@ -276,7 +289,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 
 <section class="section">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Ұжым</span><h2>Лицей басшылығы</h2></div>
+    <div class="section-head"><h2>Лицей басшылығы</h2></div>
     <div class="people">
 ''' + ''.join(person(*p) for p in LEADERS[:4]) + '''    </div>
     <p style="margin-top:24px"><a class="btn btn-ghost" href="teachers.html">Барлық ұстаздар</a></p>
@@ -369,11 +382,10 @@ VALUES = [
     ('globe', 'Көптілділік', 'Оқу негізінен ағылшын тілінде, пәнге қарай қазақ және орыс тілдерінде жүреді.'),
     ('bird', 'Еркін орта', 'Сенімге негізделген қарым-қатынас: әркім ойын еркін айтып, мектеп өміріне қатысады.'),
 ]
-about_body = page_hero('Лицей туралы', '«Білім-Инновация» лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы') + '''
+about_body = page_hero('Лицей туралы', '«Білім-Инновация» лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы', 'i-love-bil') + '''
 <section class="section">
   <div class="container split">
     <div>
-      <span class="eyebrow">Миссия</span>
       <h2>Ортақ жарқын болашақ үшін</h2>
       <p>Қостанайдағы «Білім-Инновация» лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>
       <p>Миссиямыз — сапалы білім, көптілділік, олимпиадалық қозғалыс және құндылыққа негізделген тәрбие арқылы жан-жақты дамыған тұлға қалыптастыру.</p>
@@ -385,7 +397,7 @@ about_body = page_hero('Лицей туралы', '«Білім-Инноваци
 
 <section class="section section-soft">
   <div class="container">
-    <div class="section-head center"><span class="eyebrow">Ұстанымдарымыз</span><h2>Неге бізді таңдайды</h2><p class="lead">Лицейдегі білім беру негізделген алты құндылық</p></div>
+    <div class="section-head center"><h2>Неге бізді таңдайды</h2><p class="lead">Лицейдегі білім беру негізделген алты құндылық</p></div>
     <div class="grid grid-3">
 ''' + ''.join(f'      <div class="card"><span class="icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in VALUES) + '''    </div>
   </div>
@@ -393,7 +405,7 @@ about_body = page_hero('Лицей туралы', '«Білім-Инноваци
 
 <section class="section">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Тарих</span><h2>Біздің жол</h2><p class="lead">Елдегі ең үздік мектептердің біріне айналу жолы</p></div>
+    <div class="section-head"><h2>Біздің жол</h2><p class="lead">Елдегі ең үздік мектептердің біріне айналу жолы</p></div>
     <div class="grid grid-3">
       <div class="card"><span class="icon">''' + icon('calendar') + '''</span><h3>Негізі қаланды</h3><p>«Білім-Инновация» лицейлер желісі 1992 жылы құрылды.</p></div>
       <div class="card"><span class="icon">''' + icon('graduation-cap') + '''</span><h3>Өсу мен даму</h3><p>Ұзақ жылғы даму және үздік тәжірибелерді қолдану білім сапасын арттырып, желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.</p></div>
@@ -415,11 +427,10 @@ write('about.html', about_body, 'Лицей туралы — Білім-Инно
       '«Білім-Инновация» лицейінің миссиясы, құндылықтары және тарихы.')
 
 # ---------------------------------------------------------------- teachers
-teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздарымыз білімнің маңызы мен мұғалім миссиясына шын сенеді, оқушылардың өміріне қызығушылық танытып, тәжірибесімен бөліседі.', 'Ұстаздар') + '''
+teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздарымыз білімнің маңызы мен мұғалім миссиясына шын сенеді, оқушылардың өміріне қызығушылық танытып, тәжірибесімен бөліседі.', 'Ұстаздар', 'teachers-day') + '''
 <section class="section">
   <div class="container split">
     <div>
-      <span class="eyebrow">Ұжым туралы</span>
       <h2>Ісіне берілген педагогтар</h2>
       <p>Олардың шәкірттері жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындарға ие болады.</p>
       <div class="grid grid-2" style="margin-top:20px">
@@ -435,7 +446,7 @@ teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздары
 
 <section class="section section-soft">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Ұжым</span><h2>Басшылық</h2></div>
+    <div class="section-head"><h2>Басшылық</h2></div>
     <div class="people">
 ''' + ''.join(person(*p) for p in LEADERS) + '''    </div>
 ''' + ''.join(f'    <h3 class="subject-title">{subj}</h3>\n    <div class="people">\n' + ''.join(person(i, n, subj if subj != 'Психологиялық қолдау' else 'Психолог') for i, n in ppl) + '    </div>\n' for subj, ppl in TEACHERS) + '''  </div>
@@ -443,7 +454,7 @@ teachers_body = page_hero('Педагогтар ұжымы', 'Ұстаздары
 
 <section class="section">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Тәсіліміз</span><h2>Біз қалай жұмыс істейміз</h2></div>
+    <div class="section-head"><h2>Біз қалай жұмыс істейміз</h2></div>
     <div class="steps">
       <div class="card step"><h3>Үздіксіз даму</h3><p>Ұстаздарымыз біліктілігін үнемі арттырып, Қазақстан бойынша кәсіби конференцияларға қатысады.</p></div>
       <div class="card step"><h3>Жеке көзқарас</h3><p>Әр оқушы ерекше. Педагогтар оқушының күшті жақтарын зерттеп, оқуды соған сай құрады.</p></div>
@@ -456,27 +467,72 @@ write('teachers.html', teachers_body, 'Ұстаздар — Білім-Инно�
       'Қостанайдағы Білім-Инновация лицейінің басшылығы мен педагогтары.')
 
 # ---------------------------------------------------------------- admission
-admission_body = page_hero('Лицейге түсу', 'Конкурстық іріктеу бірнеше кезеңнен тұрады. Лицейге 6-сыныпты бітірген соң, 7-сыныпқа қабылданады.', 'Түсу') + '''
+admission_body = page_hero(f'{ADMISSION["year"]} оқу жылына қабылдау', 'Қазір 6-сыныпта оқитын балалар емтихан тапсырып, лицейдің 7-сыныбына түседі. Іріктеу бір кезеңнен тұрады: бір емтихан, соның нәтижесімен рейтинг жасалады.', 'Түсу', 'olympiad-winners', DATES) + f'''
 <section class="section">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Үдеріс</span><h2>Түсудің үш қадамы</h2></div>
-    <div class="steps">
-      <div class="card step"><h3>Тіркелу</h3><p>Өтінімді <a href="https://bilemtihan.kz" target="_blank" rel="noopener">bilemtihan.kz</a> сайтында онлайн тапсырыңыз.</p></div>
-      <div class="card step"><h3>Қабылдау емтиханы</h3><p>Емтихан 60 тапсырмадан тұрады:</p><ul><li>Математика және логика — 50 тапсырма</li><li>Оқу сауаттылығы — 10 тапсырма</li><li>Ұзақтығы — 110 минут</li></ul></div>
-      <div class="card step"><h3>Қабылдану</h3><p>Емтихан қорытындысы бойынша рейтингтік тізім жасалады. Нәтижелер емтиханнан кейін 3 жұмыс күні ішінде <a href="https://bilemtihan.kz" target="_blank" rel="noopener">bilemtihan.kz</a> сайтында жарияланады.</p></div>
+    <div class="section-head"><h2>Қалай тіркелуге болады</h2><p class="lead">Тіркелу тек bilemtihan.kz сайтында жүреді. Соңғы күнге қалдырмаңыз.</p></div>
+    <ol class="steps">
+      <li class="card step"><h3>Сайтқа кіріңіз</h3><p><a href="{EXAM_SITE}" target="_blank" rel="noopener">bilemtihan.kz</a> сайтын ашыңыз.</p></li>
+      <li class="card step"><h3>Өтінім толтырыңыз</h3><p>Онлайн форманы және конкурсқа қатысу өтінімін ата-ана толтырады.</p></li>
+      <li class="card step"><h3>Лицей мен тілді таңдаңыз</h3><p>Қостанай лицейін және емтихан тілін белгілеңіз: қазақ немесе орыс тілі.</p></li>
+      <li class="card step"><h3>Рұқсаттаманы басып шығарыңыз</h3><p>Ол тіркелген соң 3 жұмыс күні ішінде ата-ананың WhatsApp нөміріне немесе поштасына келеді. Қағаз рұқсаттамасыз емтиханға кіргізбейді.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-soft">
+  <div class="container grid grid-2">
+    <div class="card"><h2>Тіркелуге керек құжаттар</h2>
+      <ul class="ticks">
+        <li>{icon("check")}<span>Өтініш формасы, bilemtihan.kz сайтында бар</span></li>
+        <li>{icon("check")}<span>ЖСН көрсетілген туу туралы куәлік, тек .pdf</span></li>
+        <li>{icon("check")}<span>3×4 фотосурет, .jpg немесе .jpeg</span></li>
+      </ul></div>
+    <div class="card"><h2>Емтихан күні алып келіңіз</h2>
+      <ul class="ticks">
+        <li>{icon("check")}<span>Туу туралы куәліктің түпнұсқасы</span></li>
+        <li>{icon("check")}<span>Қағазға басылған рұқсаттама</span></li>
+        <li>{icon("check")}<span>Қара немесе көк сиялы қалам</span></li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <h2>Емтихан қалай өтеді</h2>
+      <p>Емтихан қағаз түрінде, қазақ немесе орыс тілінде өтеді. Әр сұрақта 5 жауап нұсқасы бар.</p>
+      <table class="facts">
+        <tr><th scope="row">Математика және логика</th><td>50 сұрақ</td></tr>
+        <tr><th scope="row">Оқу сауаттылығы</th><td>10 сұрақ</td></tr>
+        <tr><th scope="row">Уақыты</th><td>110 минут</td></tr>
+        <tr><th scope="row">Дұрыс жауап</th><td>+4 балл</td></tr>
+        <tr><th scope="row">Қате жауап</th><td>−1 балл</td></tr>
+        <tr><th scope="row">Бос қалған сұрақ</th><td>0 балл</td></tr>
+        <tr><th scope="row">Ең жоғары балл</th><td>240</td></tr>
+      </table>
     </div>
+    <form class="card calc" id="score-calc">
+      <h2>Баллыңды есепте</h2>
+      <output class="calc-score" for="calc-right calc-wrong"><b data-score>158</b> / 240</output>
+      <label for="calc-right">Дұрыс жауап: <b data-right>42</b></label>
+      <input type="range" id="calc-right" min="0" max="60" value="42">
+      <label for="calc-wrong">Қате жауап: <b data-wrong>10</b></label>
+      <input type="range" id="calc-wrong" min="0" max="60" value="10">
+      <p>Бос қалғаны: <b data-blank>8</b>. Бұл ресми нәтиже емес, жаттығуға арналған есеп.</p>
+    </form>
   </div>
 </section>
 
 <section class="section section-soft">
   <div class="container" style="max-width:820px">
-    <div class="section-head"><span class="eyebrow">Сұрақтар</span><h2>Жиі қойылатын сұрақтар</h2></div>
+    <div class="section-head"><h2>Жиі қойылатын сұрақтар</h2></div>
     <div class="faq">
       <details><summary>Лицейде оқу ақылы ма?</summary><p>Жоқ, лицейде оқу толығымен тегін.</p></details>
       <details><summary>Басқа қалалық оқушыларға жатақхана бар ма?</summary><p>Жатақхана лицейдің әр оқушысына беріледі. Жатақханада тұру — лицейдегі өмір мен оқудың ажырамас бөлігі.</p></details>
       <details><summary>Оқу қай тілде жүреді?</summary><p>Оқу кейбір пәндерді қоспағанда, негізінен ағылшын тілінде жүреді.</p></details>
       <details><summary>Басқа мектептен ауысуға бола ма?</summary><p>Лицейге тек 6-сыныпты бітірген соң түсуге болады. Ерекше жағдайларда қабылдау комиссиясына хабарласыңыз.</p></details>
-      <details><summary>Емтихан нәтижесін қалай білуге болады?</summary><p>Рейтингтік тізім емтиханнан кейін 3 жұмыс күні ішінде <a href="https://bilemtihan.kz" target="_blank" rel="noopener">bilemtihan.kz</a> сайтында жарияланады.</p></details>
+      <details><summary>Емтихан нәтижесі қашан шығады?</summary><p>Рейтингтік тізім емтиханнан кейін шамамен 7 күнде <a href="{EXAM_SITE}" target="_blank" rel="noopener">bilemtihan.kz</a> сайтында жарияланады.</p></details>
     </div>
   </div>
 </section>
@@ -485,7 +541,7 @@ admission_body = page_hero('Лицейге түсу', 'Конкурстық ір
   <div class="container">
     <div class="cta">
       <div><h2>Қабылдау комиссиясы</h2><p>Түсу туралы кез келген сұрақ бойынша хабарласыңыз · Дс–Жм: 09:00–18:00</p></div>
-      <a class="btn" href="''' + PHONE_HREF + '''">''' + icon('phone') + ''' ''' + PHONE + '''</a>
+      <a class="btn btn-primary" href="{PHONE_HREF}">{icon("phone")} {PHONE}</a>
     </div>
   </div>
 </section>
@@ -510,10 +566,10 @@ SUPPORT = [
     ('stethoscope', 'Медицина және денсаулық', 'Медпункт дүйсенбіден жұмаға дейін 09:00–17:00 аралығында жұмыс істейді.'),
     ('bed-double', 'Жатақхана', 'Тұрақты тамақ, медицина қызметкерлері және тәртіпті қадағалайтын тәрбиешілер — басқа қалалық балаларға жайлы орта.'),
 ]
-life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, олимпиадалар, спорт және күндіз-түні қолдау.', 'Мектеп өмірі') + '''
+life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, олимпиадалар, спорт және күндіз-түні қолдау.', 'Мектеп өмірі', 'football') + '''
 <section class="section">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Сабақтан тыс</span><h2>Үйірмелер мен секциялар</h2><p class="lead">Оқу бағдарламасынан тыс өзіңді дамыт — жаныңа жақынын таңда.</p></div>
+    <div class="section-head"><h2>Үйірмелер мен секциялар</h2><p class="lead">Оқу бағдарламасынан тыс өзіңді дамыт — жаныңа жақынын таңда.</p></div>
     <div class="grid grid-3">
 ''' + ''.join(f'      <div class="card"><span class="icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in CLUBS) + '''    </div>
   </div>
@@ -523,9 +579,9 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
   <div class="container split">
     <img src="images/gallery/olympiad-winners.jpg" alt="Олимпиада жүлдегерлері ұстаздарымен" loading="lazy">
     <div>
-      <span class="eyebrow">Жетістіктер</span>
       <h2>Олимпиадалық қозғалыс</h2>
       <p>«Білім-Инновация» лицейінің республикалық және халықаралық олимпиадаларға қатысудың бай дәстүрі бар. Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p>
+      <p><b>Жан Даутов</b> Халықаралық математика олимпиадасында (IMO) қатарынан екі жыл, 2023 және 2024 жылдары, қола медаль алды. Дереккөз: <a href="https://www.inform.kz/ru/shkol-nik-iz-kostanaya-voshel-v-chislo-sil-neyshih-znatokov-matematiki-v-mire_a4089256" target="_blank" rel="noopener">Казинформ</a>, <a href="https://kazpravda.kz/n/dvazhdy-prizerom-prestizhnoy-mirovoy-olimpiady-po-matematike-stal-shkolnik-iz-kostanaya/" target="_blank" rel="noopener">«Казахстанская правда»</a>.</p>
       <p>Ұстаздарымыздың 100-ден астам шәкірті олимпиадалардың жүлдегері атанды.</p>
       <a class="btn btn-ghost" href="gallery.html">Галереяны қарау</a>
     </div>
@@ -535,7 +591,6 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
 <section class="section" id="sport">
   <div class="container split">
     <div>
-      <span class="eyebrow">Спорт</span>
       <h2>Лицей құрамасы</h2>
       <p>Лицей аумағында футбол, баскетбол және волейбол алаңдары, ашық аспан астындағы тренажер аймағы және спорт залы бар.</p>
       <p>Спорт секцияларында оқушылар дене дағдыларын дамытып, қалалық және облыстық жарыстарда лицей атынан ойнайды.</p>
@@ -547,7 +602,7 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
 
 <section class="section section-soft" id="dorm">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Қолдау</span><h2>Біз әрқашан қасыңдамыз</h2><p class="lead">Мұндағы әр қызметкер оқушылардың дамуы үшін жұмыс істейді.</p></div>
+    <div class="section-head"><h2>Біз әрқашан қасыңдамыз</h2><p class="lead">Мұндағы әр қызметкер оқушылардың дамуы үшін жұмыс істейді.</p></div>
     <div class="grid grid-3">
 ''' + ''.join(f'      <div class="card"><span class="icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in SUPPORT) + '''    </div>
   </div>
@@ -555,7 +610,7 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
 
 <section class="section">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Ата-аналарға</span><h2>Ата-аналар — біздің команданың бөлігі</h2>
+    <div class="section-head"><h2>Ата-аналар — біздің команданың бөлігі</h2>
     <p class="lead">«Білім-Инновация» лицейінде ата-аналар білім беру үдерісінің толыққанды серіктесі және мектеп өмірінде маңызды рөл атқарады. Олар ата-аналар кеңесі мен қоғам өміріне белсенді қатысады.</p></div>
   </div>
 </section>
@@ -564,7 +619,7 @@ write('life.html', life_body, 'Мектеп өмірі — Білім-Иннов
       'Білім-Инновация лицейіндегі үйірмелер, олимпиадалар, спорт, жатақхана және оқушыларды қолдау.')
 
 # ---------------------------------------------------------------- gallery
-gallery_body = page_hero('Галерея', 'Лицей өмірінен суреттер: жеңістер, мерекелер және күнделікті сәттер.', 'Галерея') + '''
+gallery_body = page_hero('Галерея', 'Лицей өмірінен суреттер: жеңістер, мерекелер және күнделікті сәттер.', 'Галерея', 'medals') + '''
 <section class="section">
   <div class="container">
     <div class="gallery">

@@ -44,5 +44,18 @@ document.addEventListener('DOMContentLoaded', () => {
     box.addEventListener('click', e => { if (e.target === box || e.target.closest('.close')) box.close(); });
   }
 
+  // Exam score calculator: +4 right, -1 wrong, 60 questions in all
+  const calc = document.getElementById('score-calc');
+  if (calc) {
+    const right = calc.querySelector('#calc-right'), wrong = calc.querySelector('#calc-wrong');
+    const show = (k, v) => { calc.querySelector(`[data-${k}]`).textContent = v; };
+    calc.addEventListener('input', e => {
+      const other = e.target === right ? wrong : right;
+      other.value = Math.min(other.value, 60 - e.target.value);
+      show('right', right.value); show('wrong', wrong.value); show('blank', 60 - right.value - wrong.value);
+      show('score', right.value * 4 - wrong.value);
+    });
+  }
+
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 });
