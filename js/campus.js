@@ -3325,6 +3325,7 @@ function init(el, opts = {}) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
     setupGrade();
+    setupMirror();
     container.appendChild(renderer.domElement);
     renderer.domElement.setAttribute('aria-label', 'Лицей аумағының 3D моделі');
     renderer.domElement.style.cursor = 'grab';
@@ -3393,7 +3394,48 @@ function animate(t) {
     updateRain(dt, t / 1000);
     updateLife(dt, t / 1000);
     scene.fog.density = fogDensity * Math.min(1, 85 / camera.position.y); // thinner from above, so the district stays visible
+    renderMirror();
     renderer.render(scene, camera);
+}
+
+// Puddle reflections: the scene drawn once more from below the ground. Only in the rain, near the ground and on
+// computers; it turns itself off for good when frames get slow, and puddles go back to mirroring the sky colour.
+const mirror = { cam: null, target: null, allowed: false, slow: 0, last: 0, keep: false };
+function setupMirror() {
+    mirror.allowed = !FX_OFF.includes('reflections') && !FX_OFF.includes('puddles') && window.innerWidth >= 768 && !window.matchMedia('(pointer: coarse)').matches;
+    if (!mirror.allowed) return;
+    mirror.cam = new THREE.PerspectiveCamera();
+    mirror.cam.matrixAutoUpdate = false;
+    mirror.target = new THREE.WebGLRenderTarget(1024, 512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, encoding: renderer.outputEncoding });
+}
+
+const GROUND_FLIP = new THREE.Matrix4().makeScale(1, -1, 1), SIDE_FLIP = new THREE.Matrix4().makeScale(-1, 1, 1);
+function renderMirror() {
+    const R = BILSurfaces.rain, on = mirror.allowed && R.surfWet.value > 0 && !roomsFloor && camera.position.y < 30 &&
+        !(walk.on && buildingAt(camera.position.x, camera.position.z));
+    R.surfMirrorOn.value = on ? 1 : 0;
+    const now = performance.now(), ms = Math.min(500, now - mirror.last);
+    mirror.last = now;
+    if (!on) { mirror.slow = 0; return; }
+    mirror.slow = Math.max(0, mirror.slow + (ms > 40 ? ms : -ms));      // milliseconds spent below 25 frames a second
+    if (mirror.slow > 3000 && !mirror.keep) { mirror.allowed = false; R.surfMirrorOn.value = 0; return; }
+    const m = mirror.cam;
+    camera.updateMatrixWorld();
+    m.matrix.multiplyMatrices(GROUND_FLIP, camera.matrixWorld).multiply(SIDE_FLIP);
+    m.matrixWorldNeedsUpdate = true;
+    m.fov = camera.fov; m.aspect = camera.aspect; m.near = camera.near; m.far = 160;
+    m.updateProjectionMatrix();
+    R.surfMirror.value = null;                      // a texture cannot be read while it is drawn into
+    const rainShown = rainfall.visible;
+    rainfall.visible = false;
+    renderer.shadowMap.autoUpdate = false;          // last frame's shadows are good enough
+    renderer.setRenderTarget(mirror.target);
+    renderer.render(scene, m);
+    renderer.setRenderTarget(null);
+    renderer.shadowMap.autoUpdate = true;
+    rainfall.visible = rainShown;
+    R.surfMirror.value = mirror.target.texture;
+    renderer.getDrawingBufferSize(R.surfScreen.value);
 }
 
 window.BILCampus = {
@@ -3402,6 +3444,7 @@ window.BILCampus = {
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _info: () => renderer.info.render,
     _renderer: () => renderer,
+    _mirror: () => mirror,
     init, setView: n => setView(typeof n === 'number' ? n : VIEWS.findIndex(v => v.name === n)), sunPosition, qostanayParts, seasonOf,
     setRain,
     setHour(h) { state.hourOverride = h; applyEnvironment(); },
