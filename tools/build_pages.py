@@ -331,7 +331,10 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
       <button class="btn btn-primary" id="login-go">Кіру</button>
     </form>''') + dialog('dlg-add', 'Осы көрініске фото қосу', '''    <form id="add-form">
       <p>Орын: <b id="add-place"></b></p>
-      <img id="add-preview" alt="Таңдалған фото" hidden>
+      <div class="pair">
+        <span><img id="add-view" alt="Қазір көріп тұрған 3D көрініс"><small>Қазіргі 3D көрініс, фотомен бірге сақталады</small></span>
+        <span><img id="add-preview" alt="Таңдалған фото" hidden><small>Сіздің фотоңыз</small></span>
+      </div>
       <label class="btn btn-light file" for="add-file"><span id="add-pick">Фото таңдау</span><input type="file" id="add-file" accept="image/*"></label>
       <label for="add-prompt">Промпт: бұл жер 3D көріністе қандай болуы керек?</label>
       <textarea id="add-prompt" maxlength="600" rows="4" placeholder="Мысалы: қабырғасы ашық жасыл, терезе жанында гүлдер тұр"></textarea>
@@ -348,7 +351,9 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
       <button type="button" class="btn btn-primary" id="ai-go">{icon("sparkles")}<span>ЖИ-ға жіберу<span id="ai-count"></span></span></button>
       <button type="button" class="btn btn-light" id="look-reset">Осы орынның бастапқы көрінісін қайтару</button>
     </div>
-    <p class="small"><span id="photo-who"></span> <button type="button" class="link" id="btn-logout">Шығу</button></p>''') + '</section>\n'
+    <p class="small"><span id="photo-who"></span> <button type="button" class="link" id="btn-logout">Шығу</button></p>''') + dialog('dlg-compare', 'Салыстыру', '''    <p><b id="compare-place"></b></p>
+    <div id="compare-pair"></div>
+    <p id="compare-prompt"></p>''') + '</section>\n'
 write('walk.html', walk_body,
       'Мектепте жүру — Білім-Инновация лицейі',
       'Лицейдің ауласы мен кабинеттерін 3D көріністе өзіңіз жүріп аралаңыз.', app=True,

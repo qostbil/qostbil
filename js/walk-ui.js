@@ -90,7 +90,8 @@
     $('btn-logout').addEventListener('click', () => { signOut(); $('dlg-photos').close(); });
 
     // ---- add a photo ----
-    let spot = null, picture = null;
+    let spot = null, picture = null, view = null;       // view: the 3D picture the person was looking at
+    const files = p => [`${p.author}/${p.id}.jpg`, `${p.author}/${p.id}-view.jpg`];
     // redrawn as a smaller JPEG: fits the limit, and drops the place and phone data hidden in the file
     async function shrink(file) {
         const url = URL.createObjectURL(file), img = new Image();
@@ -114,8 +115,11 @@
         if (b) $('add-preview').src = URL.createObjectURL(b); else $('add-preview').removeAttribute('src');
         $('add-pick').textContent = b ? 'Басқа фото таңдау' : 'Фото таңдау';
     };
-    $('btn-add').addEventListener('click', () => {
+    $('btn-add').addEventListener('click', async () => {
         spot = W.here();
+        view = await W.snapshot();
+        URL.revokeObjectURL($('add-view').src);
+        $('add-view').src = URL.createObjectURL(view);
         signedIn(() => { $('add-place').textContent = placeText(spot); $('add-form').reset(); setPicture(null); say('add-msg'); show('dlg-add'); });
     });
     $('add-file').addEventListener('change', e => {
@@ -127,10 +131,12 @@
         busy($('add-go'), 'add-msg', async () => {
             if (!picture) throw new Error('Алдымен фото таңдаңыз');
             say('add-msg', 'Жүктеліп жатыр');
-            const id = crypto.randomUUID(), path = `/storage/v1/object/walk/${me.id}/${id}.jpg`;
+            const id = crypto.randomUUID(), [path, viewPath] = files({ author: me.id, id }).map(f => '/storage/v1/object/walk/' + f);
             await call(path, { method: 'POST', body: picture }).catch(x => { throw x.status === 400 || x.status === 403 ? new Error('Фото қабылданбады. Бір адам 20 фотоға дейін сақтай алады, ескісін өшіріп көріңіз') : x; });
-            try { await call('/rest/v1/walk_photos', { method: 'POST', body: { id, place: spot.id, place_name: placeText(spot), at: spot.at, prompt: $('add-prompt').value.trim() }, headers: { Prefer: 'return=minimal' } }); }
-            catch (x) { await call(path, { method: 'DELETE' }).catch(() => {}); throw x; }
+            try {
+                await call(viewPath, { method: 'POST', body: view });
+                await call('/rest/v1/walk_photos', { method: 'POST', body: { id, place: spot.id, place_name: placeText(spot), at: spot.at, prompt: $('add-prompt').value.trim() }, headers: { Prefer: 'return=minimal' } });
+            } catch (x) { for (const f of [path, viewPath]) await call(f, { method: 'DELETE' }).catch(() => {}); throw x; }
             openPhotos('Фото сақталды');
         });
     });
@@ -149,8 +155,9 @@
         try {
             photos = await call('/rest/v1/walk_photos?select=id,author,place,place_name,at,prompt,created_at,profiles(full_name)&order=created_at.desc&limit=500');
             if (photos.length) {
-                const signed = await call('/storage/v1/object/sign/walk', { method: 'POST', body: { expiresIn: 3600, paths: photos.map(p => `${p.author}/${p.id}.jpg`) } });
-                photos.forEach((p, i) => { p.url = signed[i] && signed[i].signedURL ? API + '/storage/v1' + signed[i].signedURL : ''; });
+                const signed = await call('/storage/v1/object/sign/walk', { method: 'POST', body: { expiresIn: 3600, paths: photos.flatMap(files) } });
+                const url = s => (s && s.signedURL ? API + '/storage/v1' + s.signedURL : '');       // photos added before Dec 28 have no view
+                photos.forEach((p, i) => { p.url = url(signed[i * 2]); p.view = url(signed[i * 2 + 1]); });
             }
             say('photo-msg', note);
         } catch (e) { say('photo-msg', e.message, true); }
@@ -169,20 +176,23 @@
                 if (del.dataset.sure) return busy(del, 'photo-msg', () => remove(p));
                 del.dataset.sure = '1'; del.textContent = 'Шынымен өшіру';
             });
-            const img = el('img', { src: p.url, alt: p.place_name + ' фотосы', loading: 'lazy' });
+            const pair = big => el('span', { className: 'pair' }, ...[[p.view, '3D көрініс'], [p.url, 'Фото']].filter(([src]) => src).map(([src, t]) =>
+                el('span', {}, el('img', { src, alt: `${p.place_name}: ${t}`, loading: big ? 'eager' : 'lazy' }), el('small', { textContent: t }))));
+            const img = pair(), cmp = el('button', { type: 'button', textContent: 'Үлкейту' });
+            cmp.addEventListener('click', () => { $('compare-place').textContent = p.place_name; $('compare-prompt').textContent = p.prompt; $('compare-pair').replaceChildren(pair(true)); $('dlg-compare').showModal(); });
             const pick = el('input', { type: 'checkbox', checked: chosen.has(p.id), disabled: !chosen.has(p.id) && ((place && place !== p.place) || chosen.size >= 6) });
             pick.setAttribute('aria-label', 'Таңдау: ' + p.place_name);
             pick.addEventListener('change', () => { if (pick.checked) chosen.add(p.id); else chosen.delete(p.id); drawPhotos(); });
             return el('article', { className: 'photo' + (chosen.has(p.id) ? ' is-picked' : '') }, isStaff() ? el('label', {}, img, pick) : img,
                 el('b', { textContent: p.place_name }), ...(p.prompt ? [el('p', { textContent: p.prompt })] : []),
-                el('small', { textContent: (p.profiles ? p.profiles.full_name + ' · ' : '') + new Date(p.created_at).toLocaleDateString('kk-KZ') }), el('div', {}, go, del));
+                el('small', { textContent: (p.profiles ? p.profiles.full_name + ' · ' : '') + new Date(p.created_at).toLocaleDateString('kk-KZ') }), el('div', {}, cmp, go, del));
         }));
         if (!shown.length) $('photo-grid').append(el('p', { textContent: 'Әзірге фото жоқ. Керек орынға барып, «Фото қосу» батырмасын басыңыз.' }));
         $('ai-go').disabled = !chosen.size;
         $('ai-count').textContent = chosen.size ? ` (${chosen.size})` : '';
     }
     async function remove(p) {
-        await call(`/storage/v1/object/walk/${p.author}/${p.id}.jpg`, { method: 'DELETE' }).catch(x => { if (x.status !== 400 && x.status !== 404) throw x; });
+        for (const f of files(p)) await call('/storage/v1/object/walk/' + f, { method: 'DELETE' }).catch(x => { if (x.status !== 400 && x.status !== 404) throw x; });
         await call('/rest/v1/walk_photos?id=eq.' + p.id, { method: 'DELETE' });
         photos = photos.filter(q => q !== p); chosen.delete(p.id);
         drawPhotos();

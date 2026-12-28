@@ -12,7 +12,7 @@ const QOSTANAY = { lat: 53.2198, lon: 63.6354, tz: 'Asia/Qostanay' };
 const MODEL_UP_BEARING = 301;
 
 let scene, camera, renderer, controls, container;
-let barrierArm, isBarrierOpen = false;
+let barrierArm, gateLeaves, isBarrierOpen = false;
 let sunLight, ambientLight, hemiLight, moonLight;
 const windowMaterials = [];
 const streetLights = [];
@@ -238,7 +238,17 @@ function createMaterials() {
     windowMaterials.push(mats.gymGlass, mats.gymGlassLit);
 
     // КПП & Details
-    mats.kppWall = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
+    const siding = document.createElement('canvas');
+    siding.width = 4; siding.height = 32;
+    const sg = siding.getContext('2d');
+    sg.fillStyle = '#fff'; sg.fillRect(0, 0, 4, 32);
+    sg.fillStyle = '#b9bcc0'; sg.fillRect(0, 28, 4, 4);
+    const sidingTex = new THREE.CanvasTexture(siding);
+    sidingTex.wrapS = sidingTex.wrapT = THREE.RepeatWrapping;
+    sidingTex.repeat.set(1, 16);
+    sidingTex.anisotropy = 4;
+    mats.kppWall = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, map: sidingTex, roughness: 0.5 });
+    mats.kppPlinth = new THREE.MeshStandardMaterial({ color: 0x4a7ba6, roughness: 0.8 });
     mats.kppBlueRoof = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.3, metalness: 0.2 });
     mats.bushGreen = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
     mats.treeTrunk = new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.9 });
@@ -261,7 +271,6 @@ function createMaterials() {
     mats.cloud = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.92, depthWrite: false });
 
     // Vehicles
-    mats.gatePillar = new THREE.MeshStandardMaterial({ color: 0x8f4b3a, roughness: 0.85 });
     mats.roomWall = new THREE.MeshStandardMaterial({ color: 0xe9e3d6, roughness: 0.8 });
     mats.roomFloor = new THREE.MeshStandardMaterial({ color: 0xd9c4a0, roughness: 0.7 });
     mats.carSilver = new THREE.MeshStandardMaterial({ color: 0xc0c4ca, metalness: 0.7, roughness: 0.3 });
@@ -288,7 +297,7 @@ const SURFACES = {
     ground: ['grass', 'outerGrass', 'footballTurf', 'tartanWorkout'],
     roof: ['flatRoof', 'redHippedRoof', 'warehouseRoof', 'nbRoof'],
     panel: ['panelBlack', 'panelOrange', 'panelGrey'],
-    plaster: ['dormWall', 'dormPlinth', 'kppWall', 'gatePillar', 'warehouseWall']
+    plaster: ['dormWall', 'dormPlinth', 'warehouseWall']
 };
 const surface = (mat, kind) => { if (!FX_OFF.includes('textures')) BILSurfaces.apply(mat, kind, !FX_OFF.includes('relief')); };
 
@@ -1325,37 +1334,71 @@ function createSignGroup() {
 // =========================================================================
 // 15. КПП GUARDHOUSE & BARRIER
 // =========================================================================
+// Raised passage along the gate side of the guardhouse, measured from its middle: from the wicket up two steps,
+// through the turnstile, past the door and down two steps into the yard (the way down is a guess, no photo of it)
+const KPP_STEPS = { x0: 2, x1: 3.6, z0: -1.4, z1: 1.7, tread: 0.3, h: 0.51, turnstile: 1.3 };
+const KPP_BARRIER = [4.2, 4.8];
 function createKPPGroup() {
     const grp = new THREE.Group();
     const kw = 4.0, kh = 3.2, kd = 4.0;
 
-    const kBody = new THREE.Mesh(new THREE.BoxGeometry(kw, kh, kd), mats.kppWall);
-    kBody.position.y = kh / 2;
-    kBody.castShadow = true;
-    grp.add(kBody);
+    const box = (w, h, d, mat, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        m.castShadow = true;
+        grp.add(m);
+        return m;
+    };
+    box(kw, kh, kd, mats.kppWall, 0, kh / 2, 0);
+    box(kw + 0.08, KPP_STEPS.h, kd + 0.08, mats.kppPlinth, 0, KPP_STEPS.h / 2, 0);
 
-    const kRoof = new THREE.Mesh(new THREE.ConeGeometry(3.5, 1.6, 4), mats.kppBlueRoof);
-    kRoof.rotation.y = Math.PI / 4;
-    kRoof.position.y = kh + 0.8;
+    // hipped roof, longer on the gate side: it covers the raised passage
+    const kRoof = new THREE.Mesh(createHippedRoofGeometryEW(6.6, 1.7, 5, 2.4), mats.kppBlueRoof);
+    kRoof.position.set(0.8, kh, 0);
     kRoof.castShadow = true;
     grp.add(kRoof);
 
-    for (let ang of [0, Math.PI / 2, -Math.PI / 2]) {
-        const win = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.2), mats.glass);
-        win.rotation.y = ang;
-        if (ang === 0) win.position.set(0, 1.9, kd / 2 + 0.02);
-        else if (ang === Math.PI / 2) win.position.set(kw / 2 + 0.02, 1.9, 0);
-        else win.position.set(-kw / 2 - 0.02, 1.9, 0);
-        grp.add(win);
+    for (const [ang, x, z] of [[0, 0, kd / 2], [-Math.PI / 2, -kw / 2, 0]]) {
+        const frame = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.45), mats.whiteTrim);
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.25), mats.glass);
+        frame.rotation.y = win.rotation.y = ang;
+        frame.position.set(x + Math.sign(x) * 0.01, 1.85, z + Math.sign(z) * 0.01);
+        win.position.set(x + Math.sign(x) * 0.02, 1.85, z + Math.sign(z) * 0.02);
+        grp.add(frame, win);
     }
 
-    const barBase = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.4, 0.8), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-    barBase.position.set(4.0, 0.7, -2.0);
-    barBase.castShadow = true;
-    grp.add(barBase);
+    const { x0, x1, z0, z1, tread, h, turnstile } = KPP_STEPS;
+    box(0.06, 2.1, 0.95, mats.slateGrey, x0 + 0.02, h + 1.05, -0.8);
+    box(0.02, 1.3, 1.4, mats.whiteTrim, x0 + 0.01, 1.95, 0.9);
+    box(0.02, 1.1, 1.2, mats.glass, x0 + 0.02, 1.95, 0.9);
+
+    const mid = (x0 + x1) / 2, drop = h * 2 / 3;
+    box(x1 - x0, h, z1 - z0, mats.concrete, mid, h / 2, (z0 + z1) / 2);
+    for (const up of [0.5, 0.95]) box(0.05, 0.05, z1 - z0, mats.whiteTrim, x1, h + up, (z0 + z1) / 2);
+    for (const [e, s] of [[z1, 1], [z0, -1]]) {
+        for (let k = 1; k <= 2; k++) box(x1 - x0, h * (3 - k) / 3, tread, mats.concrete, mid, h * (3 - k) / 6, e + s * tread * (k - 0.5));
+        for (const up of [0.5, 0.95]) box(0.05, 0.05, Math.hypot(tread * 2, drop), mats.whiteTrim, x1, h + up - drop / 2, e + s * tread).rotation.x = s * Math.atan2(drop, tread * 2);
+        box(0.06, kh - h, 0.06, mats.whiteTrim, x1, (kh + h) / 2, e);      // posts under the canopy
+        box(0.05, h - drop + 0.95, 0.05, mats.whiteTrim, x1, (h - drop + 0.95) / 2, e + s * tread * 2);
+    }
+
+    // tripod turnstile at the top of the steps, on the left as one comes in; a short rail closes the gap on the right
+    const steel = mats.whiteTrim.clone();
+    steel.color.set(0xaab2ba);
+    steel.metalness = 0.7;
+    box(0.3, 1.0, 0.5, steel, x0 + 0.25, h + 0.5, turnstile);
+    box(0.2, 0.05, 0.05, steel, x1 - 0.1, h + 0.9, turnstile);
+    for (const [ax, ay, az] of [[1, 0, 0], [0.3, -0.75, 0.6], [0.3, -0.75, -0.6]]) {     // one arm across the way, two hanging
+        const to = new THREE.Vector3(ax, ay, az).normalize(), L = 0.6;
+        box(L, 0.045, 0.045, steel, x0 + 0.4 + to.x * L / 2, h + 0.9 + to.y * L / 2, turnstile + to.z * L / 2).quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), to);
+    }
+
+    // the barrier stands outside the vehicle gate, on the street side
+    const [bx, bz] = KPP_BARRIER;
+    box(0.45, 1.15, 0.45, mats.metalFence, bx, 0.575, bz);
 
     barrierArm = new THREE.Group();
-    barrierArm.position.set(4.0, 1.2, -2.0);
+    barrierArm.position.set(bx, 1.0, bz);
 
     const arm = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.16, 0.1), mats.whiteTrim);
     arm.position.set(2.7, 0, 0);
@@ -1363,7 +1406,7 @@ function createKPPGroup() {
 
     for (let s = 0; s < 5; s++) {
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.18, 0.12), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-        stripe.position.set(0.8 + s * 0.95, 0, 0);
+        stripe.position.set(-1.9 + s * 0.95, 0, 0);
         arm.add(stripe);
     }
 
@@ -1566,21 +1609,24 @@ function createCanopyTextSign(group, x, y, z, width, height) {
 // =========================================================================
 function buildFenceAndPerimeter() {
     const minX = -105.5, maxX = 100, minZ = -56.5, maxZ = 44.6, H = 2.0, STEP = 2.5;
-    // One panel = 2.5 m: vertical bars with a top and bottom rail, drawn once and repeated
+    // One panel = 2.5 m, as on the photo of the gate: bars, rails, crossed tips and a hanging arc, drawn once and repeated
     const c = document.createElement('canvas');
-    c.width = 128; c.height = 128;
+    c.width = c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#ffffff';
-    for (let i = 0; i < 8; i++) g.fillRect(i * 16 + 6, 4, 4, 124);
-    g.fillRect(0, 10, 128, 6);
-    g.fillRect(0, 108, 128, 6);
+    g.strokeStyle = g.fillStyle = '#ffffff';
+    for (let i = 0; i < 16; i++) g.fillRect(i * 16 + 6, 24, 4, 232);
+    for (const y of [24, 52, 226]) g.fillRect(0, y, 256, 6);
+    g.lineWidth = 4;
+    g.beginPath();
+    for (let x = -16; x < 256; x += 32) { g.moveTo(x, 26); g.lineTo(x + 32, 2); g.moveTo(x + 32, 26); g.lineTo(x, 2); }
+    g.moveTo(0, 70); g.quadraticCurveTo(128, 190, 256, 70);
+    g.stroke();
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = THREE.RepeatWrapping;
     tex.minFilter = THREE.LinearFilter; // mipmaps would blur the thin bars away at a distance
     tex.generateMipmaps = false;
-    const panelMat = new THREE.MeshStandardMaterial({ color: 0x2f4a3c, map: tex, alphaMap: tex, alphaTest: 0.5, side: THREE.DoubleSide, metalness: 0.4, roughness: 0.5 });
-    const postMat = new THREE.MeshStandardMaterial({ color: 0x24392e, metalness: 0.4, roughness: 0.5 });
-    const postGeo = new THREE.BoxGeometry(0.14, H + 0.2, 0.14);
+    const panelMat = new THREE.MeshStandardMaterial({ color: 0x3d444b, map: tex, alphaMap: tex, alphaTest: 0.5, side: THREE.DoubleSide, metalness: 0.4, roughness: 0.5 });
+    const posts = [];   // [x, z, radius]: round metal posts with a gold ball on top
 
     function addFenceRun(x1, z1, x2, z2) {
         const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
@@ -1588,7 +1634,7 @@ function buildFenceAndPerimeter() {
         t.needsUpdate = true;
         t.minFilter = THREE.LinearFilter;
         t.generateMipmaps = false;
-        t.repeat.set(len / STEP, 1);
+        t.repeat.set(Math.round(len / STEP), 1);
         const m = panelMat.clone();
         m.map = m.alphaMap = t;
         const panel = new THREE.Mesh(new THREE.PlaneGeometry(len, H), m);
@@ -1597,28 +1643,28 @@ function buildFenceAndPerimeter() {
         panel.castShadow = true;
         scene.add(panel);
         const n = Math.round(len / STEP);
-        for (let i = 0; i <= n; i++) {
-            const post = new THREE.Mesh(postGeo, postMat);
-            post.position.set(x1 + dx * i / n, (H + 0.2) / 2, z1 + dz * i / n);
-            scene.add(post);
-        }
+        for (let i = 0; i <= n; i++) posts.push([x1 + dx * i / n, z1 + dz * i / n, 0.07]);
     }
 
     addFenceRun(minX, minZ, maxX, minZ);
     addFenceRun(minX, minZ, minX, maxZ);
     addFenceRun(maxX, minZ, maxX, maxZ);
-    // Front: three gates. West - lorries only, open; main - wicket for people (open) and a sliding
-    // vehicle gate that is usually shut; dormitory - people only, always shut.
+    // Front: three gates. West - lorries only, open; main - wicket for people (open) and a
+    // vehicle gate of two leaves that is usually shut and opens with the barrier; dormitory - people only, always shut.
     addFenceRun(-99.9, maxZ, -52.4, maxZ);
     addFenceRun(-44.4, maxZ, 46.3, maxZ);
     addFenceRun(47.7, maxZ, maxX, maxZ);
-    const pillarGeo = new THREE.BoxGeometry(0.45, 2.5, 0.45);
-    [-105.5, -99.9, -52.4, -50.9, -44.4, 46.3, 47.7].forEach(x => {
-        const p = new THREE.Mesh(pillarGeo, mats.gatePillar);
-        p.position.set(x, 1.25, maxZ);
-        p.castShadow = true;
-        scene.add(p);
-    });
+    [-105.5, -99.9, -52.4, -50.9, -44.4, 46.3, 47.7].forEach(x => posts.push([x, maxZ, 0.1]));
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x3a4046, metalness: 0.4, roughness: 0.5 });
+    const ballMat = new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.6, roughness: 0.35 });
+    const at = new THREE.Matrix4();
+    for (const [geo, mat, y] of [[new THREE.CylinderGeometry(1, 1, H + 0.2, 10), postMat, (H + 0.2) / 2], [new THREE.SphereGeometry(1.1, 10, 8), ballMat, H + 0.26]]) {
+        const mesh = new THREE.InstancedMesh(geo, mat, posts.length);
+        posts.forEach(([x, z, r], i) => mesh.setMatrixAt(i, at.makeScale(r, geo.type === 'SphereGeometry' ? r : 1, r).setPosition(x, y, z)));
+        mesh.frustumCulled = false;     // r128 would cull all posts by the box of the first one
+        mesh.castShadow = true;
+        scene.add(mesh);
+    }
     const leaf = (hx, len, angle) => {          // gate leaf hinged at (hx, maxZ), turned by angle from closed
         const t = tex.clone(); t.needsUpdate = true; t.repeat.set(len / STEP, 1);
         t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
@@ -1628,13 +1674,16 @@ function buildFenceAndPerimeter() {
         pivot.rotation.y = angle;
         const panel = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(len), H), m);
         panel.position.set(len / 2, H / 2 + 0.05, 0);
-        pivot.add(panel);
+        const stile = new THREE.Mesh(new THREE.BoxGeometry(0.07, H, 0.07), postMat);     // frame at the free end
+        stile.position.set(len - Math.sign(len) * 0.05, H / 2 + 0.05, 0);
+        pivot.add(panel, stile);
         scene.add(pivot);
+        return pivot;
     };
     leaf(-105.3, 2.7, Math.PI / 2);   // west gate, both leaves swung open inwards
     leaf(-100.1, -2.7, -Math.PI / 2);
-    leaf(-52.2, 1.2, Math.PI / 2.4);  // main wicket, open
-    leaf(-50.9, 6.5, 0);              // main vehicle gate, shut
+    leaf(-52.3, 1.3, Math.PI / 2);    // main wicket, open
+    gateLeaves = [leaf(-50.9, 3.25, 0), leaf(-44.4, -3.25, 0)];   // main vehicle gate
     leaf(46.3, 1.4, 0);               // dormitory wicket, shut
 }
 
@@ -1774,7 +1823,7 @@ const INFO = {
     oct_gazebo:  { title: 'Саябақтағы беседка', text: 'Ағаштар арасындағы сегіз қырлы беседка — оқушылардың сүйікті демалыс орны.', link: 'life.html' },
     rect_gazebo: { title: 'Алаң күркесі', text: 'Спорт алаңы мен жатақхана арасындағы күрке.', link: 'life.html' },
     sign:        { title: '«I ❤ BIL»', text: 'Лицейдің ең көп суретке түсетін жері.', link: 'gallery.html', img: 'images/gallery/i-love-bil.jpg' },
-    kpp:         { title: 'Күзет бекеті', text: 'Лицей аумағына кіру осы бекет арқылы. Шлагбаумды ашу үшін басыңыз.' }
+    kpp:         { title: 'Күзет бекеті', text: 'Лицей аумағына кіру осы бекет арқылы. Шлагбаум мен қақпаны ашу үшін басыңыз.' }
 };
 
 // =========================================================================
@@ -2927,8 +2976,11 @@ function buildingAt(x, z) {
     return null;
 }
 
-// the porch steps in front of the main doors (createEntranceGroup)
+// the steps of the guardhouse (createKPPGroup) and the porch in front of the main doors (createEntranceGroup)
 function yardHeight(x, z) {
+    const k0 = campusConfig.kpp, st = KPP_STEPS, lx = x - k0.posX, lz = z - k0.posZ;
+    const step = Math.ceil(Math.max(0, lz - st.z1, st.z0 - lz) / st.tread);      // 0 on the landing
+    if (lx > st.x0 && lx < st.x1 && step < 3) return st.h * (3 - step) / 3;
     const { posX, posZ } = campusConfig.entrance;
     for (let k = 2; k >= 0; k--) if (Math.abs(x - posX) < 6.5 - k * 0.2 && z >= posZ && z < posZ + 4.6 - k * 0.9) return 0.17 * (k + 1);
     return 0;
@@ -2967,16 +3019,20 @@ function yardBlocked(x, z) {
     if (x < TOWN[0] || z < TOWN[1] || x > TOWN[2] || z > TOWN[3]) return true;
     if (!yardSolids) {
         const rect = (k, pad = 0) => { const c = campusConfig[k]; return [c.posX - c.width / 2 - pad, c.posZ - c.depth / 2 - pad, c.width + pad * 2, c.depth + pad * 2]; };
-        const s = campusConfig.sign, fb = campusConfig.football, hw = 20.5, hd = 11.5;
+        const kp = campusConfig.kpp, s = campusConfig.sign, fb = campusConfig.football, hw = 20.5, hd = 11.5;
         yardSolids = [
             ...SHELLS.map(k => rect(k)), rect('dormitory', 0.4), rect('warehouse', 0.2), rect('kpp'),
+            // handrail, turnstile and the short rail beside it; its arms let the walker through
+            [kp.posX + KPP_STEPS.x1 - 0.03, kp.posZ + KPP_STEPS.z0 - KPP_STEPS.tread * 2, 0.06, KPP_STEPS.z1 - KPP_STEPS.z0 + KPP_STEPS.tread * 4],
+            [kp.posX + KPP_STEPS.x0, kp.posZ + KPP_STEPS.turnstile - 0.25, 0.4, 0.5], [kp.posX + KPP_STEPS.x1 - 0.2, kp.posZ + KPP_STEPS.turnstile, 0.2, 0.05],
+            [kp.posX + KPP_BARRIER[0] - 0.23, kp.posZ + KPP_BARRIER[1] - 0.23, 0.45, 0.45],
             [s.posX - s.depth / 2, s.posZ - s.width / 2, s.depth, s.width],          // the sign is turned by 90 degrees
             [fb.posX - hw, fb.posZ - hd, hw * 2, 0.05], [fb.posX - hw, fb.posZ - hd, 0.05, hd * 2], [fb.posX + hw, fb.posZ - hd, 0.05, hd * 2],
             [fb.posX - hw, fb.posZ + hd, hw - 1.2, 0.05], [fb.posX + 1.2, fb.posZ + hd, hw - 1.2, 0.05],
             [5.5, 2.7, 77, 1],                                                       // hedge behind the dormitory
             // campus fence: the west gate and the wicket of the main gate stand open (buildFenceAndPerimeter)
             [-105.5, -56.5, 205.5, 0.05], [-105.5, -56.5, 0.05, 101.1], [100, -56.5, 0.05, 101.1],
-            [-99.9, 44.6, 47.5, 0.05], [-50.9, 44.6, 150.9, 0.05], ...[-105.5, -99.9, -52.4, -50.9].map(px => [px - 0.22, 44.38, 0.45, 0.45]),
+            [-99.9, 44.6, 47.5, 0.05], [-50.9, 44.6, 150.9, 0.05], ...[-105.5, -99.9, -52.4, -50.9].map(px => [px - 0.1, 44.5, 0.2, 0.2]),
             [-11.6, 48.7, 6, 0.2]                                                    // back of the bus stop
         ];
         cars = [...movers.map(m => m.obj), bus, ...parkedCars].map(obj => {
@@ -3046,6 +3102,15 @@ function walkHere() {
     const f = floorOf(b.k, walk.feet);
     if ((STAIRS[b.k] || []).some(st => stairFrame(st).inside(b.lx, b.lz))) return { id: 'S-' + b.k + '-' + f, name: 'Баспалдақ', f, at };
     return { ...(walkPlaces().find(p => p.f === f && p.k === b.k && p.G.has(b.lx, b.lz)) || { id: 'C-' + b.k + '-' + f, name: 'Дәліз', f }), at };
+}
+
+// what the walker sees now, as a JPEG; drawn afresh because the browser clears the 3D canvas after each frame
+function walkSnapshot() {
+    renderer.render(scene, camera);
+    const src = renderer.domElement, k = Math.min(1, 1280 / Math.max(src.width, src.height)), c = document.createElement('canvas');
+    c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.8));
 }
 
 // stand at a saved point, or at a free spot of the place facing its middle
@@ -3432,8 +3497,8 @@ function buildLife() {
     const routes = [
         [[30, 21], [-8, 22], [-40, 22], [-45, 12], [-45, 5.5]],       // dormitory <-> main entrance
         [[55, 21], [-3.5, 22], [-15, 21], [-18, 20.5]],               // dormitory <-> block 2
-        [[-45, 5.5], [-47.6, 14], [-49, 40], [-51.6, 43], [-51.6, 47.5], [-20, 47.8], [-9, 48]], // school -> main wicket -> bus stop
-        [[47, 21], [-44, 22.3], [-49, 40], [-51.6, 43], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
+        [[-45, 5.5], [-47.6, 14], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [-20, 47.8], [-9, 48]], // school -> main wicket -> bus stop
+        [[47, 21], [-44, 22.3], [-49, 35], [-51.6, 38], [-51.6, 45], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
         [[60, 22], [-3.5, 22], [-3.5, 0], [27, 0], [27, -7]],         // dormitory <-> football pitch
         [[-64, 14], [-82, 14], [-82, 28], [-64, 28], [-64, 14]],      // park around the gazebo
         [[-200, 47.6], [200, 47.6]],                                  // pavement along the avenue
@@ -3448,7 +3513,8 @@ function buildLife() {
         const r = i % routes.length, street = r >= 6;
         const p = street ? makePerson(coats[i % coats.length], skins[i % skins.length], legs) : BILStudent.make(i, 0.35);
         if (!street) p.scale.setScalar(0.9 + Math.random() * 0.12);
-        const pts = routes[r].map(([x, z]) => new THREE.Vector3(x + (Math.random() - 0.5) * 1.4, 0, z + (Math.random() - 0.5) * 1.4));
+        const wide = x => (x === -51.6 ? 0.2 : 1.4);     // in single file through the turnstile
+        const pts = routes[r].map(([x, z]) => new THREE.Vector3(x + (Math.random() - 0.5) * wide(x), 0, z + (Math.random() - 0.5) * wide(x)));
         people.push({ obj: p, pts, len: pathLength(pts), s: Math.random() * 400, speed: 1.1 + Math.random() * 0.5, dir: Math.random() < 0.5 ? 1 : -1, campus: !street });
         scene.add(p);
     }
@@ -3581,6 +3647,7 @@ function updateLife(dt, t) {
         if (p.s < 0) { p.s = 0; p.dir = 1; }
         const at = pointAt(p.pts, p.s, tmpV);
         p.obj.position.copy(at.pos);
+        if (p.campus) p.obj.position.y = yardHeight(at.pos.x, at.pos.z);
         const dx = (at.to.x - at.from.x) * p.dir, dz = (at.to.z - at.from.z) * p.dir;
         p.obj.rotation.y = Math.atan2(dx, dz);
         const swing = Math.sin(t * 7 * p.speed + p.len) * 0.5;
@@ -3807,6 +3874,7 @@ function animate(t) {
     if (barrierArm) {
         const target = isBarrierOpen ? Math.PI / 2.3 : 0;
         barrierArm.rotation.z += (target - barrierArm.rotation.z) * 0.1;
+        gateLeaves.forEach((g, i) => { g.rotation.y = barrierArm.rotation.z * (i ? -1.3 : 1.3); });     // 1.3 * PI / 2.3 is a right angle, inwards
     }
     updateSnowfall(dt, t / 1000);
     updateRain(dt, t / 1000);
@@ -3928,7 +3996,7 @@ function renderMirror() {
 
 window.BILCampus = {
     showFloor,
-    walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry },
+    walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry, snapshot: walkSnapshot },
     _walk: () => ({ walk, groundAt, blocked }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
