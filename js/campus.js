@@ -2616,7 +2616,7 @@ const overlap = ([x, z, w, d], [hx, hz, hw, hd]) => x + w > hx + 0.01 && hx + hw
 function cutBox(box, hole) {
     if (!overlap(box, hole)) return [box];
     const [x, z, w, d] = box, [hx, hz, hw, hd] = hole;
-    return (w > d ? [[x, z, hx - x, d], [hx + hw, z, x + w - hx - hw, d]] : [[x, z, w, hz - z], [x, hz + hd, w, z + d - hz - hd]]).filter(r => r[2] > 0.05 && r[3] > 0.05);
+    return (w > d ? [[x, z, hx - x, d], [hx + hw, z, x + w - hx - hw, d]] : [[x, z, w, hz - z], [x, hz + hd, w, z + d - hz - hd]]).filter(r => Math.max(r[2], r[3]) > 0.05 && Math.min(r[2], r[3]) > 0);
 }
 
 // frame of a window seen from inside: border, a bar under the top third, and a narrow sash; [x, y, z, w, h, d]
@@ -2628,22 +2628,24 @@ function windowBars([x, z, w, d], y0, y1) {
     return out;
 }
 
-// the outer cladding of one floor, seen through the windows of the other wings: dark, orange between the windows
-function facade(k, p, sill, winTop, H) {
-    const c = campusConfig[k], W = c.width, D = c.depth, T = 0.05, dark = [], orange = [];
-    const holes = p.doors.concat(SHELLS.filter(o => o !== k).map(o => {
+// the outer cladding of one floor: dark, orange between the windows; top = where the dark part above them ends
+function facade(k, f, sill, winTop, top, doorTop) {
+    const p = BIL_FLOORS[f][k], c = campusConfig[k], W = c.width, D = c.depth, T = 0.05, dark = [], orange = [];
+    const joined = SHELLS.filter(o => o !== k && TOP_FLOOR[o] >= f).map(o => {
         const b = campusConfig[o];
         return [b.posX - c.posX - b.width / 2 - 0.2, b.posZ - c.posZ - b.depth / 2 - 0.2, b.width + 0.4, b.depth + 0.4];
-    }));
+    });
     const sides = [[-W / 2, -D / 2 - T, W, T], [-W / 2, D / 2, W, T], [-W / 2 - T, -D / 2, T, D], [W / 2, -D / 2, T, D]];
     const cut = (r, list) => list.reduce((rs, h) => rs.flatMap(q => cutBox(q, h)), [r]);
     const grow = ([x, z, w, d]) => (w > d ? [x, z - 0.4, w, d + 0.8] : [x - 0.4, z, w + 0.8, d]);
     const put = (list, y0, y1) => ([x, z, w, d]) => list.push([x + w / 2, (y0 + y1) / 2, z + d / 2, w, y1 - y0, d]);
     sides.forEach(r => {
-        const free = cut(r, holes.map(grow));
+        const outer = cut(r, joined.map(grow)), doors = p.doors.map(grow), free = outer.flatMap(q => cut(q, doors));
         free.forEach(put(dark, -0.2, sill));
-        free.forEach(put(dark, winTop, H - 0.2));
+        if (top > winTop) outer.forEach(put(dark, winTop, top));
         free.flatMap(q => cut(q, p.windows.map(grow))).forEach(put(orange, sill, winTop));
+        // over the doors
+        outer.forEach(q => doors.filter(d => overlap(q, d)).forEach(([x, z, w, d]) => put(orange, doorTop, winTop)(q[2] > q[3] ? [x, q[1], w, q[3]] : [q[0], z, q[2], d])));
     });
     return { dark, orange };
 }
@@ -2706,6 +2708,22 @@ function buildFloor(f, k, walk, bare = []) {     // bare = ids of rooms without 
         below.position.y = (base - 0.2) / 2;
         g.add(below);
     }
+    const clad = (l, y0, winTop, end) => {
+        const skin = facade(k, l, SILL, winTop, end, DOOR_H);
+        g.add(boxes(skin.dark, mats.panelBlack, ([x, y, z, w, h, d]) => box(x, y0 + y, z, w, h, d)));
+        g.add(boxes(skin.orange, mats.panelOrange, ([x, y, z, w, h, d]) => box(x, y0 + y, z, w, h, d)));
+    };
+    if (!walk) {
+        clad(f, base, WIN_TOP, WALL_H);
+        // the floors below are one closed box: cladding, with panes and doors just proud of the box
+        for (let l = 1; l < f; l++) {
+            const plan = BIL_FLOORS[l][k], y0 = base - (f - l) * H, wt = SILL + 1.85;
+            clad(l, y0, wt, H - 0.2);
+            const fill = (from, to) => ([x, z, w, d]) => box(x + w / 2, y0 + (from + to) / 2, z + d / 2, w > d ? w : w + 0.06, to - from, w > d ? d + 0.06 : d);
+            g.add(boxes(plan.windows, mats.glass, fill(SILL, wt)));
+            g.add(boxes(plan.doors, mats.doorLeaf, fill(0, DOOR_H)));
+        }
+    }
     // the ceiling of the floor below hangs under the slab, with the same holes for the stairs
     const ceilings = (y0, y1, list) => g.add(boxes(list, mats.ceiling, ([x0, z0, x1, z1]) => box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0)));
     if (walk && f > 1) ceilings(base - H + WALL_H - 0.01, base - 0.2, parts);
@@ -2722,9 +2740,7 @@ function buildFloor(f, k, walk, bare = []) {     // bare = ids of rooms without 
     if (walk) {
         panes.castShadow = panes.receiveShadow = false;             // daylight comes in
         g.add(boxes(p.windows.flatMap(r => windowBars(r, SILL, WIN_TOP)), mats.whiteTrim, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
-        const skin = facade(k, p, SILL, WIN_TOP, H);
-        g.add(boxes(skin.dark, mats.panelBlack, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
-        g.add(boxes(skin.orange, mats.panelOrange, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
+        clad(f, base, WIN_TOP, H - 0.2);
         if (k === 'block2' && top) {
             const roof = new THREE.Mesh(createHippedRoofGeometry(cfg.width + 0.8, 4.2, cfg.depth + 0.8, 4.5), mats.redHippedRoof);
             roof.position.y = base + H + 0.01;
