@@ -23,7 +23,7 @@
   </div>
   <p class="walk-help glass">Идти: W A S D или стрелки, бежать: Shift. Осмотреться: тяните вид мышью. В школу и общежитие входят через главный вход, в город выходят через открытую калитку главных ворот.</p>
   <div class="walk-hint glass" id="walk-hint" role="note" hidden>
-    <p><b>Помогите развивать 3D-проект.</b> <span>Подойдите к месту, которое хотите изменить, нажмите «Добавить фото» и загрузите своё фото этого места. Нужен аккаунт Lyceum Life.</span></p>
+    <p><b>Помогите развивать 3D-проект.</b> <span>Подойдите к месту, которое хотите изменить, нажмите «Добавить фото» и загрузите своё фото этого места. Аккаунт не нужен, достаточно написать имя и фамилию.</span></p>
     <button type="button" id="hint-close" aria-label="Закрыть"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
   </div>
   <div class="walk-pad" aria-label="Кнопки движения">
@@ -51,7 +51,7 @@
   <dialog class="walk-dialog glass" id="dlg-login" aria-labelledby="dlg-login-h">
     <header><h2 id="dlg-login-h">Вход</h2><button type="button" data-close aria-label="Закрыть"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></header>
     <form id="login-form">
-      <p>Чтобы добавить фото, войдите в свой аккаунт Lyceum Life.</p>
+      <p>Чтобы посмотреть собранные фото, войдите в свой аккаунт Lyceum Life.</p>
       <label for="login-iin">ИИН</label><input id="login-iin" inputmode="numeric" autocomplete="username" maxlength="14" required>
       <label for="login-pass">Пароль</label><input id="login-pass" type="password" autocomplete="current-password" required>
       <p class="msg" id="login-msg" role="status"></p>
@@ -62,6 +62,7 @@
     <header><h2 id="dlg-add-h">Добавить фото к этому виду</h2><button type="button" data-close aria-label="Закрыть"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></header>
     <form id="add-form">
       <p>Место: <b id="add-place"></b></p>
+      <div id="add-who"><label for="add-name">Имя и фамилия</label><input id="add-name" autocomplete="name" minlength="5" maxlength="80" required></div>
       <div class="pair">
         <span><img id="add-view" alt="3D-вид, который вы видите сейчас"><small>Текущий 3D-вид, сохранится вместе с фото</small></span>
         <span><img id="add-preview" alt="Выбранное фото" hidden><small>Ваше фото</small></span>
@@ -69,7 +70,7 @@
       <label class="btn btn-light file" for="add-file"><span id="add-pick">Выбрать фото</span><input type="file" id="add-file" accept="image/*"></label>
       <label for="add-prompt">Промпт: как это место должно выглядеть в 3D?</label>
       <textarea id="add-prompt" maxlength="600" rows="4" placeholder="Например: стены светло-зелёные, у окна стоят цветы"></textarea>
-      <p class="small">На фото не должно быть видно лиц. Фото видите вы и учителя, учитель может отправить его ИИ (Claude).</p>
+      <p class="small">На фото не должно быть видно лиц. Фото и ваше имя видят только учителя, учитель может отправить фото ИИ (Claude).</p>
       <p class="msg" id="add-msg" role="status"></p>
       <button class="btn btn-primary" id="add-go">Сохранить</button>
     </form>
@@ -108,10 +109,10 @@
 <script src="../js/walk-look.js?v=3feabce2"></script>
 <script src="../js/room-looks.js?v=e1ebbf63"></script>
 <script src="../js/letters.js?v=5f5c0987"></script>
-<script src="../js/i18n.js?v=9bf49c5f"></script>
+<script src="../js/i18n.js?v=e8568793"></script>
 <script src="../js/campus.js?v=1bc9efc5"></script>
 <script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>
 <script src="../js/main.js?v=c8731e81"></script>
-<script src="../js/walk-ui.js?v=03d0e688"></script>
+<script src="../js/walk-ui.js?v=ce11bb9f"></script>
 </body>
 </html>

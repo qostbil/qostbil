@@ -377,7 +377,7 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
   </div>
   <p class="walk-help glass">Жүру: W A S D немесе көрсеткілер, жүгіру: Shift. Айналып қарау: көріністі тінтуірмен сүйреңіз. Мектеп пен жатақханаға басты есіктен кіресіз, қалаға басты қақпаның ашық есігінен шығасыз.</p>
   <div class="walk-hint glass" id="walk-hint" role="note" hidden>
-    <p><b>3D жобаны дамытуға үлес қосыңыз.</b> <span>Өзгерткіңіз келетін жерге барып, «Фото қосу» батырмасын басыңыз да, сол жердің өз фотоңызды жүктеңіз. Lyceum Life аккаунты керек.</span></p>
+    <p><b>3D жобаны дамытуға үлес қосыңыз.</b> <span>Өзгерткіңіз келетін жерге барып, «Фото қосу» батырмасын басыңыз да, сол жердің өз фотоңызды жүктеңіз. Аккаунт керек емес, аты-жөніңізді жазсаңыз болды.</span></p>
     <button type="button" id="hint-close" aria-label="Жабу">{icon("x")}</button>
   </div>
   <div class="walk-pad" aria-label="Жүру батырмалары">
@@ -399,13 +399,14 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
   </div>
 ''' + dialog('dlg-places', 'Қайда барамыз?', '''    <input type="search" id="place-search" placeholder="Кабинет нөмірі немесе атауы" aria-label="Орын іздеу">
     <div id="place-list"></div>''') + dialog('dlg-login', 'Кіру', '''    <form id="login-form">
-      <p>Фото қосу үшін Lyceum Life аккаунтыңызбен кіріңіз.</p>
+      <p>Жиналған фотоларды көру үшін Lyceum Life аккаунтыңызбен кіріңіз.</p>
       <label for="login-iin">ЖСН</label><input id="login-iin" inputmode="numeric" autocomplete="username" maxlength="14" required>
       <label for="login-pass">Құпия сөз</label><input id="login-pass" type="password" autocomplete="current-password" required>
       <p class="msg" id="login-msg" role="status"></p>
       <button class="btn btn-primary" id="login-go">Кіру</button>
     </form>''') + dialog('dlg-add', 'Осы көрініске фото қосу', '''    <form id="add-form">
       <p>Орын: <b id="add-place"></b></p>
+      <div id="add-who"><label for="add-name">Аты-жөніңіз</label><input id="add-name" autocomplete="name" minlength="5" maxlength="80" required></div>
       <div class="pair">
         <span><img id="add-view" alt="Қазір көріп тұрған 3D көрініс"><small>Қазіргі 3D көрініс, фотомен бірге сақталады</small></span>
         <span><img id="add-preview" alt="Таңдалған фото" hidden><small>Сіздің фотоңыз</small></span>
@@ -413,7 +414,7 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
       <label class="btn btn-light file" for="add-file"><span id="add-pick">Фото таңдау</span><input type="file" id="add-file" accept="image/*"></label>
       <label for="add-prompt">Промпт: бұл жер 3D көріністе қандай болуы керек?</label>
       <textarea id="add-prompt" maxlength="600" rows="4" placeholder="Мысалы: қабырғасы ашық жасыл, терезе жанында гүлдер тұр"></textarea>
-      <p class="small">Фотода адамдардың беті көрінбесін. Фотоны өзіңіз бен мұғалімдер көреді, мұғалім оны ЖИ-ға (Claude) жібере алады.</p>
+      <p class="small">Фотода адамдардың беті көрінбесін. Фото мен аты-жөніңізді мұғалімдер ғана көреді, мұғалім фотоны ЖИ-ға (Claude) жібере алады.</p>
       <p class="msg" id="add-msg" role="status"></p>
       <button class="btn btn-primary" id="add-go">Сақтау</button>
     </form>''') + dialog('dlg-photos', 'Жиналған фотолар', f'''    <p id="photo-hint"></p>

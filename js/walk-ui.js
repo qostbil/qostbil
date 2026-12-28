@@ -100,7 +100,7 @@
 
     // ---- add a photo ----
     let spot = null, picture = null, view = null;       // view: the 3D picture the person was looking at
-    const files = p => [`${p.author}/${p.id}.jpg`, `${p.author}/${p.id}-view.jpg`];
+    const files = p => ['.jpg', '-view.jpg'].map(end => `${p.author || 'guest'}/${p.id}${end}`);      // guest: added without signing in
     // redrawn as a smaller JPEG: fits the limit, and drops the place and phone data hidden in the file
     async function shrink(file) {
         const url = URL.createObjectURL(file), img = new Image();
@@ -129,7 +129,12 @@
         view = await W.snapshot();
         URL.revokeObjectURL($('add-view').src);
         $('add-view').src = URL.createObjectURL(view);
-        signedIn(() => { $('add-place').textContent = T(placeText(spot)); $('add-form').reset(); setPicture(null); say('add-msg'); show('dlg-add'); });
+        if (session && !me) await loadMe().catch(signOut);
+        const name = $('add-name').value;
+        $('add-form').reset();
+        $('add-name').value = name;
+        $('add-who').hidden = $('add-name').disabled = !!me;       // nobody has to sign in: a guest writes a name
+        $('add-place').textContent = T(placeText(spot)); setPicture(null); say('add-msg'); show('dlg-add');
     });
     $('add-file').addEventListener('change', e => {
         const f = e.target.files[0];
@@ -138,8 +143,21 @@
     $('add-form').addEventListener('submit', e => {
         e.preventDefault();
         busy($('add-go'), 'add-msg', async () => {
+            const name = $('add-name').value.trim();
+            if (!me && name.length < 5) throw new Error('Аты-жөніңізді жазыңыз');
             if (!picture) throw new Error('Алдымен фото таңдаңыз');
             say('add-msg', 'Жүктеліп жатыр');
+            if (!me) {
+                const body = { name, place: spot.id, place_name: placeText(spot), at: spot.at, prompt: $('add-prompt').value.trim() };
+                const id = await call('/rest/v1/rpc/walk_guest_photo', { method: 'POST', open: true, body })
+                    .catch(x => { throw x.status === 429 ? new Error('Қазір фото тым көп келді, кейінірек көріңіз') : x; });
+                const [path, viewPath] = files({ id }).map(f => '/storage/v1/object/walk/' + f);
+                await call(path, { method: 'POST', open: true, body: picture });
+                await call(viewPath, { method: 'POST', open: true, body: view }).catch(() => {});      // the photo is what matters
+                $('add-file').value = $('add-prompt').value = '';
+                setPicture(null);
+                return say('add-msg', 'Рақмет! Фотоңыз мұғалімдерге жіберілді.');
+            }
             const id = crypto.randomUUID(), [path, viewPath] = files({ author: me.id, id }).map(f => '/storage/v1/object/walk/' + f);
             await call(path, { method: 'POST', body: picture }).catch(x => { throw x.status === 400 || x.status === 403 ? new Error('Фото қабылданбады. Бір адам 20 фотоға дейін сақтай алады, ескісін өшіріп көріңіз') : x; });
             try {
@@ -162,7 +180,7 @@
         drawPhotos();
         say('photo-msg', 'Жүктеліп жатыр');
         try {
-            photos = await call('/rest/v1/walk_photos?select=id,author,place,place_name,at,prompt,created_at,profiles(full_name)&order=created_at.desc&limit=500');
+            photos = await call('/rest/v1/walk_photos?select=id,author,place,place_name,at,prompt,created_at,guest_name,profiles(full_name)&order=created_at.desc&limit=500');
             if (photos.length) {
                 const signed = await call('/storage/v1/object/sign/walk', { method: 'POST', body: { expiresIn: 3600, paths: photos.flatMap(files) } });
                 const url = s => (s && s.signedURL ? API + '/storage/v1' + s.signedURL : '');       // photos added before Dec 28 have no view
@@ -194,7 +212,7 @@
             pick.addEventListener('change', () => { if (pick.checked) chosen.add(p.id); else chosen.delete(p.id); drawPhotos(); });
             return el('article', { className: 'photo' + (chosen.has(p.id) ? ' is-picked' : '') }, isStaff() ? el('label', {}, img, pick) : img,
                 el('b', { textContent: T(p.place_name) }), ...(p.prompt ? [el('p', { textContent: p.prompt })] : []),
-                el('small', { textContent: (p.profiles ? p.profiles.full_name + ' · ' : '') + new Date(p.created_at).toLocaleDateString({ kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB' }[LANG]) }), el('div', {}, cmp, go, del));
+                el('small', { textContent: (p.guest_name || p.profiles ? (p.guest_name || p.profiles.full_name) + ' · ' : '') + new Date(p.created_at).toLocaleDateString({ kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB' }[LANG]) }), el('div', {}, cmp, go, del));
         }));
         if (!shown.length) $('photo-grid').append(el('p', { textContent: T('Әзірге фото жоқ. Керек орынға барып, «Фото қосу» батырмасын басыңыз.') }));
         $('ai-go').disabled = !chosen.size;
