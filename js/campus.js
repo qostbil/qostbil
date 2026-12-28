@@ -1866,6 +1866,7 @@ function weatherText(code) {
     if (code >= 95) return 'Найзағай';
     return '';
 }
+const isRainCode = c => c != null && ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95);
 const isSnowCode = c => c != null && ((c >= 71 && c <= 77) || c === 85 || c === 86);
 
 // =========================================================================
@@ -1875,7 +1876,9 @@ const state = {
     hourOverride: null,     // number 0..24 or null = real time
     seasonOverride: null,   // 'winter'|'spring'|'summer'|'autumn'|null = real season
     weather: null,          // { temp, code, cloud, snowDepth } from Open-Meteo, or null
-    snowing: false
+    snowing: false,
+    rainOverride: null,     // true|false or null = real weather
+    raining: false
 };
 
 const COLORS = {
@@ -1951,18 +1954,19 @@ function applyEnvironment() {
     if (lookKey !== lastLookKey) { applySeasonLook(env.look, env.leaves); lastLookKey = lookKey; }
 
     const w = state.seasonOverride || state.hourOverride != null ? null : state.weather;
-    const cloud = w && w.cloud != null ? w.cloud / 100 : 0.15;
+    state.raining = state.rainOverride != null ? state.rainOverride : !!w && isRainCode(w.code);
+    const cloud = state.raining ? 1 : w && w.cloud != null ? w.cloud / 100 : 0.15;
     const elev = env.sun.alt;
     const day = smooth(-7, 6, elev);           // 0 night .. 1 day
     const dusk = Math.max(0, 1 - Math.abs(elev - 1) / 9) * (1 - cloud * 0.7); // orange glow near horizon
 
     // Sky & fog
-    const dayColor = COLORS.tmp.copy(env.look === 'snow' ? COLORS.winterDay : COLORS.clearDay).lerp(COLORS.overcast, cloud * 0.8);
+    const dayColor = COLORS.tmp.copy(env.look === 'snow' ? COLORS.winterDay : COLORS.clearDay).lerp(COLORS.overcast, cloud * 0.8).multiplyScalar(state.raining ? 0.75 : 1);
     const sky = COLORS.nightSky.clone().lerp(dayColor, day).lerp(COLORS.twilight, dusk * 0.55);
     scene.background.copy(sky);
     scene.fog.color.copy(sky);
     const foggy = w && (w.code === 45 || w.code === 48);
-    fogDensity = foggy ? 0.009 : state.snowing ? 0.005 : 0.0026;
+    fogDensity = foggy ? 0.009 : state.snowing || state.raining ? 0.005 : 0.0026;
 
     // Sun direction from real azimuth/elevation
     const a = (env.sun.az - MODEL_UP_BEARING) * Math.PI / 180, e = Math.max(elev, 2) * Math.PI / 180;
@@ -1994,7 +1998,12 @@ function applyEnvironment() {
     // Snowfall: real weather when known; otherwise only in the winter preview.
     state.snowing = state.seasonOverride ? state.seasonOverride === 'winter'
         : w ? isSnowCode(w.code) : false;
+    if (state.raining) state.snowing = false;
     snowfall.visible = state.snowing;
+    rainfall.visible = state.raining && !FX_OFF.includes('rain');
+    rainfall.material.opacity = 0.22 + 0.2 * day;
+    BILSurfaces.rain.surfWet.value = state.raining && !FX_OFF.includes('puddles') ? 1 : 0;
+    BILSurfaces.rain.surfSky.value.copy(sky).convertSRGBToLinear();
 
     lifeNight = night; lifeHour = h + env.parts.min / 60;
     updateHud(env, elev);
@@ -2004,7 +2013,7 @@ function applyEnvironment() {
 // =========================================================================
 // SKY EXTRAS: stars and falling snow
 // =========================================================================
-let stars, snowfall;
+let stars, snowfall, rainfall;
 function buildSkyExtras() {
     const sp = [];
     for (let i = 0; i < 1400; i++) {
@@ -2027,6 +2036,38 @@ function buildSkyExtras() {
     snowfall = new THREE.Points(fg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, transparent: true, opacity: 0.9, depthWrite: false }));
     snowfall.visible = false;
     scene.add(snowfall);
+
+    // Rain: short streaks in a box that travels with the camera
+    const rn = window.innerWidth < 768 ? 1200 : 2500, rg = new THREE.BufferGeometry();
+    rainfall = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+    rainfall.userData.drops = Array.from({ length: rn }, () => [Math.random() * RAIN_BOX, Math.random() * RAIN_BOX, Math.random() * RAIN_BOX, 8 + Math.random() * 3]);
+    rg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rn * 6), 3));
+    rg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(rn * 6), 3));
+    rainfall.frustumCulled = false;
+    rainfall.visible = false;
+    scene.add(rainfall);
+}
+
+const RAIN_BOX = 40, RAIN_WIND = 0.12;
+function updateRain(dt, t) {
+    if (!state.raining) return;
+    BILSurfaces.rain.surfTime.value = t % 1000;
+    if (FX_OFF.includes('rain')) return;
+    rainfall.visible = !(walk.on && buildingAt(camera.position.x, camera.position.z)); // no rain indoors
+    if (!rainfall.visible) return;
+    const pos = rainfall.geometry.attributes.position, col = rainfall.geometry.attributes.color, c = camera.position;
+    const wrap = (v, mid) => v - RAIN_BOX * Math.floor((v - mid) / RAIN_BOX + 0.5);   // keeps the drop in the box around the camera
+    const lamps = streetLights.filter(l => l.intensity > 0).map(l => l.getWorldPosition(new THREE.Vector3())).filter(p => p.distanceTo(c) < RAIN_BOX);
+    rainfall.userData.drops.forEach((d, i) => {
+        d[1] -= d[3] * dt; d[0] += d[3] * RAIN_WIND * dt;
+        const x = wrap(d[0], c.x), y = wrap(d[1], c.y), z = wrap(d[2], c.z), len = d[3] * 0.06;
+        pos.array.set([x, y, z, x - len * RAIN_WIND, y + len, z], i * 6);
+        let glow = 0;
+        for (const p of lamps) glow = Math.max(glow, 1 - Math.hypot(x - p.x, y - p.y, z - p.z) / 7);
+        const r = 0.45 + glow * 3;
+        col.array.set([r, r * (1 - glow * 0.1), r * (1 - glow * 0.35), r * 0.5, r * 0.5, r * 0.5], i * 6);
+    });
+    pos.needsUpdate = col.needsUpdate = true;
 }
 
 function updateSnowfall(dt, t) {
@@ -2066,7 +2107,9 @@ function updateHud(env, elev) {
         dn.textContent = isNight ? '☀️ Күндіз' : '🌙 Түн';
         dn.setAttribute('aria-label', isNight ? 'Күндізгі көрініске ауысу' : 'Түнгі көрініске ауысу');
     }
-    const live = state.hourOverride == null && !state.seasonOverride;
+    const live = state.hourOverride == null && !state.seasonOverride && state.rainOverride == null;
+    const rainBtn = $('btn-rain');
+    if (rainBtn) { rainBtn.setAttribute('aria-pressed', state.raining); rainBtn.classList.toggle('is-active', state.raining); }
     if ($('env-live')) $('env-live').hidden = live;
     if ($('time-slider') && state.hourOverride == null) $('time-slider').value = env.parts.h + env.parts.min / 60;
     document.querySelectorAll('[data-season]').forEach(b => b.classList.toggle('is-active', b.dataset.season === (state.seasonOverride || '')));
@@ -2139,6 +2182,12 @@ function showInfo(key) {
     card.hidden = false;
 }
 
+function setRain(on) {
+    if (on && computeEnvironment(new Date()).look === 'snow') state.seasonOverride = 'autumn'; // no rain over snow cover
+    state.rainOverride = on;
+    applyEnvironment();
+}
+
 function setupInteraction() {
     const el = renderer.domElement, tip = $('campus-tip');
     let down = null, hoverQueued = null;
@@ -2178,12 +2227,15 @@ function setupInteraction() {
     });
     document.querySelectorAll('[data-season]').forEach(b => b.addEventListener('click', () => {
         state.seasonOverride = b.dataset.season || null;
+        state.rainOverride = null;
         applyEnvironment();
     }));
     const slider = $('time-slider');
     if (slider) slider.addEventListener('input', () => { state.hourOverride = parseFloat(slider.value); applyEnvironment(); });
     const live = $('env-live');
-    if (live) live.addEventListener('click', () => { state.hourOverride = null; state.seasonOverride = null; applyEnvironment(); });
+    if (live) live.addEventListener('click', () => { state.hourOverride = state.seasonOverride = state.rainOverride = null; applyEnvironment(); });
+    const rainBtn = $('btn-rain');
+    if (rainBtn) rainBtn.addEventListener('click', () => setRain(!state.raining));
     const rooms = $('btn-rooms');
     if (rooms) rooms.addEventListener('click', () => showFloor(roomsFloor ? 0 : 1));
     document.querySelectorAll('[data-floor]').forEach(b => b.addEventListener('click', () => showFloor(+b.dataset.floor)));
@@ -3338,6 +3390,7 @@ function animate(t) {
         barrierArm.rotation.z += (target - barrierArm.rotation.z) * 0.1;
     }
     updateSnowfall(dt, t / 1000);
+    updateRain(dt, t / 1000);
     updateLife(dt, t / 1000);
     scene.fog.density = fogDensity * Math.min(1, 85 / camera.position.y); // thinner from above, so the district stays visible
     renderer.render(scene, camera);
@@ -3350,6 +3403,7 @@ window.BILCampus = {
     _info: () => renderer.info.render,
     _renderer: () => renderer,
     init, setView: n => setView(typeof n === 'number' ? n : VIEWS.findIndex(v => v.name === n)), sunPosition, qostanayParts, seasonOf,
+    setRain,
     setHour(h) { state.hourOverride = h; applyEnvironment(); },
     setSeason(s) { state.seasonOverride = s; applyEnvironment(); }
 };

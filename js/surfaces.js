@@ -92,11 +92,12 @@ function detailTexture() {
 
 // grain/stain/crack/patch = strength 0..1; joint = [panel width, panel height, joint width] in metres;
 // bump = relief of the grain (stones about 2 cm), only for level surfaces;
+// wet = how much of the surface puddles can cover in the rain;
 // flat = always seen from above (ground, roofs), otherwise the projection follows the wall
 // Wall cracks stay barely visible on purpose: the buildings are clad and in good repair.
 const KINDS = {
-    asphalt:  { flat: true, bump: 2.2, grain: 0.55, stain: 0.7, crack: 0.3, patch: 0.3 },
-    concrete: { bump: 0.8, grain: 0.25, stain: 0.4, crack: 0.25, joint: [1, 1, 0.02] },
+    asphalt:  { flat: true, wet: 1, bump: 2.2, grain: 0.55, stain: 0.7, crack: 0.3, patch: 0.3 },
+    concrete: { wet: 0.4, bump: 0.8, grain: 0.25, stain: 0.4, crack: 0.25, joint: [1, 1, 0.02] },
     ground:   { flat: true, bump: 2.2, grain: 0.5, stain: 0.75 },
     roof:     { flat: true, grain: 0.2, stain: 0.45 },
     panel:    { grain: 0.06, stain: 0.2, joint: [1, 0.3, 0.014] },  // facade cassettes, measured on images/gallery/school.jpg
@@ -104,18 +105,22 @@ const KINDS = {
 };
 
 let detail = null;
+// Shared by every material: rain turns wet from 0 to 1, sky is what puddles mirror, time moves the drop rings
+const rain = { surfWet: { value: 0 }, surfSky: { value: new THREE.Color() }, surfTime: { value: 0 } };
+
 function apply(mat, kind, relief) {
     const k = KINDS[kind], n = v => v.toFixed(4);
     detail = detail || { value: detailTexture() };
     mat.onBeforeCompile = sh => {
         sh.uniforms.surfTex = detail;
+        if (k.wet) Object.assign(sh.uniforms, rain);
         sh.vertexShader = sh.vertexShader
             .replace('#include <common>', '#include <common>\nvarying vec2 vSurf;')
             .replace('#include <fog_vertex>', `#include <fog_vertex>
                 vec3 sp = (modelMatrix * vec4(transformed, 1.0)).xyz, sn = abs(mat3(modelMatrix) * objectNormal);
                 vSurf = ${k.flat ? 'sp.xz' : 'sn.y > 0.7 ? sp.xz : sn.x > sn.z ? sp.zy : sp.xy'};`);
         sh.fragmentShader = sh.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying vec2 vSurf;\nuniform sampler2D surfTex;')
+            .replace('#include <common>', '#include <common>\nvarying vec2 vSurf;\nuniform sampler2D surfTex;' + (k.wet ? '\nuniform float surfWet, surfTime;\nuniform vec3 surfSky;' : ''))
             .replace('#include <color_fragment>', `#include <color_fragment>
                 float sGrain = texture2D(surfTex, vSurf / 2.3).r - 0.5;
                 float sStain = texture2D(surfTex, vSurf / ${k.flat ? '31.0' : 'vec2(9.0, 26.0)'}).g - 0.5;
@@ -127,19 +132,38 @@ function apply(mat, kind, relief) {
                 vec2 sLine = (1.0 - smoothstep(vec2(0.0), sPx + ${n(k.joint[2])}, sDist)) * min(vec2(1.0), ${n(k.joint[2])} / sPx);
                 float sId = fract(sin(dot(floor(sCell), vec2(12.99, 78.23))) * 43758.5);
                 sTone *= (1.0 - 0.45 * max(sLine.x, sLine.y)) * (0.96 + 0.08 * sId);` : ''}
+                ${k.wet ? `float sPuddle = 0.0;
+                if (surfWet > 0.0) {
+                    float sDeep = texture2D(surfTex, vSurf.yx / 27.0 + 0.37).g + 0.12 * sGrain;
+                    sPuddle = surfWet * ${n(k.wet)} * smoothstep(0.53, 0.6, sDeep);
+                    sTone *= mix(1.0, 0.62, surfWet) * mix(1.0, 0.55, sPuddle);
+                }` : ''}
                 diffuseColor.rgb *= sTone;`)
             .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-                roughnessFactor = clamp(roughnessFactor + 0.25 * sGrain + 0.3 * sStain, 0.05, 1.0);`);
+                roughnessFactor = clamp(roughnessFactor + 0.25 * sGrain + 0.3 * sStain, 0.05, 1.0);
+                ${k.wet ? 'roughnessFactor = mix(mix(roughnessFactor, 0.4, surfWet), 0.04, sPuddle);' : ''}`);
         // The slope of the grain tilts the normal; far away the mipmaps even it out by themselves
         if (relief && k.bump) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
                 vec2 sSlope = vec2(texture2D(surfTex, (vSurf + vec2(0.009, 0.0)) / 2.3).r, texture2D(surfTex, (vSurf + vec2(0.0, 0.009)) / 2.3).r) - 0.5 - sGrain;
                 float sLevel = smoothstep(0.7, 0.9, dot(normal, viewMatrix[1].xyz));
-                normal = normalize(normal - ${n(k.bump)} * sLevel * (viewMatrix * vec4(sSlope.x, 0.0, sSlope.y, 0.0)).xyz);`);
+                normal = normalize(normal - ${n(k.bump)} * ${k.wet ? '(1.0 - sPuddle) * ' : ''}sLevel * (viewMatrix * vec4(sSlope.x, 0.0, sSlope.y, 0.0)).xyz);`);
+        // Rings from falling drops, and the sky mirrored more strongly the flatter you look (Fresnel)
+        if (k.wet) sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+                if (surfWet > 0.0) {
+                    vec2 sDrop = vSurf / 0.45, sAt = floor(sDrop);
+                    float sRnd = fract(sin(dot(sAt, vec2(12.99, 78.23))) * 43758.5), sAge = fract(surfTime * 0.9 + sRnd);
+                    vec2 sOff = fract(sDrop) - 0.5 - 0.2 * vec2(cos(sRnd * 40.0), sin(sRnd * 40.0));
+                    float sR = length(sOff), sNear = 1.0 - smoothstep(20.0, 45.0, length(vViewPosition));
+                    float sRing = sNear * (1.0 - sAge) * sPuddle * sin(clamp((sR - sAge * 0.3) * 50.0, -3.14, 3.14));
+                    normal = normalize(normal + 0.5 * sRing * (viewMatrix * vec4(sOff.x, 0.0, sOff.y, 0.0)).xyz / max(sR, 0.02));
+                    float sFres = 0.03 + 0.97 * pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 5.0);
+                    totalEmissiveRadiance += surfSky * sFres * (0.15 * surfWet + 0.85 * sPuddle);
+                }`);
     };
     mat.customProgramCacheKey = () => 'surface-' + kind;
     mat.extensions = { derivatives: true };  // fwidth on WebGL 1
     mat.needsUpdate = true;
 }
 
-window.BILSurfaces = { apply };
+window.BILSurfaces = { apply, rain };
 })();
