@@ -6,25 +6,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (a.getAttribute('href') === page) a.setAttribute('aria-current', 'page');
   });
 
-  // Mobile menu
+  // Menu
   const header = document.querySelector('.site-header');
   const toggle = document.querySelector('.nav-toggle');
-  if (toggle) {
-    toggle.addEventListener('click', () => {
-      const open = header.classList.toggle('nav-open');
-      toggle.setAttribute('aria-expanded', open);
-    });
-    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => header.classList.remove('nav-open')));
-  }
+  const setNav = open => {
+    header.classList.toggle('nav-open', open);
+    toggle.setAttribute('aria-expanded', open);
+  };
+  toggle.addEventListener('click', () => setNav(!header.classList.contains('nav-open')));
+  document.querySelectorAll('.nav a, .nav button').forEach(b => b.addEventListener('click', () => setNav(false)));
+  document.addEventListener('pointerdown', e => { if (!header.contains(e.target)) setNav(false); });
 
-  // 3D panel toggle on phones
-  const panelBtn = document.querySelector('.panel-toggle');
-  if (panelBtn) {
-    panelBtn.addEventListener('click', () => {
-      const open = document.querySelector('.campus-panel').classList.toggle('is-open');
-      panelBtn.setAttribute('aria-expanded', open);
-    });
-  }
+  // Sheets over the 3D view (list of views, season and time): one open at a time
+  const sheets = document.querySelectorAll('[data-sheet]');
+  const setSheet = id => sheets.forEach(b => {
+    document.getElementById(b.dataset.sheet).classList.toggle('is-open', b.dataset.sheet === id);
+    b.setAttribute('aria-expanded', b.dataset.sheet === id);
+  });
+  sheets.forEach(b => b.addEventListener('click', () => setSheet(b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.sheet)));
+  document.querySelectorAll('[data-sheet-close], #btn-rooms, .view-grid').forEach(b => b.addEventListener('click', () => setSheet('')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { setNav(false); setSheet(''); } });
 
   // Gallery lightbox
   const box = document.getElementById('lightbox');

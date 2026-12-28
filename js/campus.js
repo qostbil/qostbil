@@ -2157,17 +2157,23 @@ function updateHud(env, elev) {
 // =========================================================================
 // INTERACTION: hover names, click for info, fly-to views
 // =========================================================================
+// pictures in the list: images/views/<id>.jpg, made by tools/view_thumbs.js
 const VIEWS = [
-    { name: 'Жалпы көрініс',     pos: [0, 85, 120],    look: [0, 4, 0] },
-    { name: 'Басты кіреберіс',   pos: [-45, 9, 30],    look: [-45, 4.2, 3] },
-    { name: 'Даңғыл жақтан',     pos: [-22, 3.4, 74],  look: [-36, 6, 5] },
-    { name: '2-корпус',          pos: [-2, 14, 40],    look: [-18, 8, 0] },
-    { name: 'Корпустар арасы',   pos: [-4, 18, 40],    look: [-4, 2, -25] },
-    { name: 'Жатақхана',         pos: [44, 28, 46],    look: [42, 10, 12] },
-    { name: 'Спорт алаңдары',    pos: [40, 26, 10],    look: [28, 1, -20] },
-    { name: 'Саябақ',            pos: [-50, 10, 40],   look: [-73, 3, 21] },
-    { name: 'Жоғарыдан',         pos: [0, 190, 0.1],   look: [0, 0, 0] },
-    { name: 'Аудан',             pos: [210, 210, 330], look: [0, 0, 10] }
+    { id: 'overview', name: 'Жалпы көрініс', pos: [0, 85, 120], look: [0, 4, 0] },
+    { id: 'entrance', name: 'Басты кіреберіс', pos: [-32, 9, 26], look: [-52, 4, 2] },
+    { id: 'sign', name: 'I love BIL', pos: [-43, 3.2, 22], look: [-53.5, 1.5, 18] },
+    { id: 'school', name: 'Оқу корпустары', pos: [-120, 32, 20], look: [-40, 4, 0] },
+    { id: 'block2', name: '2-корпус', pos: [-2, 14, 40], look: [-18, 8, 0] },
+    { id: 'dormitory', name: 'Жатақхана', pos: [4, 20, 62], look: [42, 7, 10] },
+    { id: 'park', name: 'Саябақ', pos: [-58, 6, 38], look: [-74, 2.5, 20] },
+    { id: 'football', name: 'Футбол алаңы', pos: [66, 13, -34], look: [28, 0, -15] },
+    { id: 'courts', name: 'Баскетбол, волейбол', pos: [38, 17, -68], look: [37, 0, -36] },
+    { id: 'workout', name: 'Тренажерлер', pos: [-5, 8, 0], look: [4, 1, -17] },
+    { id: 'gate', name: 'Күзет бекеті', pos: [-38, 7, 58], look: [-53, 2, 40] },
+    { id: 'avenue', name: 'Даңғыл жақтан', pos: [-6, 14, 92], look: [-28, 6, 0] },
+    { id: 'back', name: 'Артқы жақтан', pos: [-15, 42, -92], look: [-8, 0, -6] },
+    { id: 'top', name: 'Жоғарыдан', pos: [0, 190, 0.1], look: [0, 0, 0] },
+    { id: 'district', name: 'Аудан', pos: [150, 150, 235], look: [0, 0, 10] }
 ];
 let viewIndex = 0;
 
@@ -2178,7 +2184,10 @@ function setView(i) {
     targetCamLook.set(...v.look);
     flying = true;
     controls.autoRotate = false;
+    if (roomsFloor) showFloor(0);
     if ($('view-name')) $('view-name').textContent = v.name;
+    document.querySelectorAll('[data-view]').forEach((b, k) => { b.classList.toggle('is-active', k === viewIndex); b.setAttribute('aria-pressed', k === viewIndex); });
+    container.parentElement.classList.toggle('is-touring', viewIndex > 0);
 }
 
 function focusObject(key) {
@@ -2257,6 +2266,15 @@ function setupInteraction() {
     el.addEventListener('pointerleave', () => { if (tip) tip.hidden = true; });
     controls.addEventListener('start', () => { flying = false; controls.autoRotate = false; });
 
+    const grid = document.querySelector('.view-grid');
+    if (grid) VIEWS.forEach((v, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.view = v.id;
+        b.innerHTML = '<img src="images/views/' + v.id + '.jpg" alt="" width="240" height="160" loading="lazy">' + v.name;
+        b.classList.toggle('is-active', i === viewIndex); b.setAttribute('aria-pressed', i === viewIndex);
+        b.addEventListener('click', () => setView(i));
+        grid.append(b);
+    });
     document.querySelectorAll('[data-view-step]').forEach(b => b.addEventListener('click', () => setView(viewIndex + +b.dataset.viewStep)));
     const dn = $('btn-daynight');
     if (dn) dn.addEventListener('click', () => {
@@ -3539,6 +3557,8 @@ window.BILCampus = {
     showFloor,
     _walk: () => ({ walk, groundAt, blocked, roomAt }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
+    _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
+    VIEWS,
     _info: () => renderer.info.render,
     _renderer: () => renderer,
     _mirror: () => mirror,

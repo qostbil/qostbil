@@ -18,7 +18,7 @@ def icon(name):
         svg = re.sub(r'<!--.*?-->|\sclass="[^"]*"', '', f.read(), flags=re.S)
     return re.sub(r'\s+', ' ', svg).strip().replace('> <', '><').replace('<svg', '<svg class="i" aria-hidden="true"', 1)
 
-def head(title, desc, extra=''):
+def head(title, desc, extra='', menu=''):
     return f'''<!DOCTYPE html>
 <html lang="kk">
 <head>
@@ -35,7 +35,7 @@ def head(title, desc, extra=''):
 </head>
 <body>
 <a class="skip-link" href="#main">Мазмұнға өту</a>
-<header class="site-header">
+<header class="site-header{' has-3d' if menu else ''}">
   <div class="container">
     <a class="brand" href="index.html">
       <img src="images/logo.png" alt="" width="38" height="35">
@@ -43,7 +43,7 @@ def head(title, desc, extra=''):
     </a>
     <button class="nav-toggle" aria-label="Мәзір" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <ul class="nav" id="nav">
-''' + ''.join(f'      <li><a href="{h}">{t}</a></li>\n' for h, t in NAV) + '''      <li><a class="nav-cta" href="admission.html">Түсу</a></li>
+''' + menu + ''.join(f'      <li><a href="{h}">{t}</a></li>\n' for h, t in NAV) + '''      <li><a class="nav-cta" href="admission.html">Түсу</a></li>
     </ul>
   </div>
 </header>
@@ -120,10 +120,10 @@ def bust(page):
 
 EMOJI = re.compile('[\u2190-\u21ff\u25a0-\u2763\u2765-\u2bff\U0001f000-\U0001faff]')  # all but the heart of the «I ❤ BIL» sign
 
-def write(name, body, title, desc, extra_head='', scripts=''):
+def write(name, body, title, desc, extra_head='', scripts='', menu=''):
     assert not EMOJI.search(body), f'{name}: use icon() instead of ' + EMOJI.search(body).group()
     with open(os.path.join(OUT, name), 'w') as f:
-        f.write(bust(head(title, desc, extra_head) + '<main id="main">\n' + body + '</main>\n' + FOOT + scripts + '</body>\n</html>\n'))
+        f.write(bust(head(title, desc, extra_head, menu) + '<main id="main">\n' + body + '</main>\n' + FOOT + scripts + '</body>\n</html>\n'))
 
 # ---------------------------------------------------------------- data
 LEADERS = [
@@ -170,19 +170,29 @@ GALLERY = [
 # ---------------------------------------------------------------- index
 SEASONS = [('winter', 'snowflake', 'Қыс'), ('spring', 'sprout', 'Көктем'), ('summer', 'sun', 'Жаз'), ('autumn', 'leaf', 'Күз')]
 
+MENU_3D = f'''      <li class="nav-3d"><ul>
+        <li><button type="button" id="btn-rooms" aria-pressed="false">{icon("door-open")}Кабинеттер</button></li>
+        <li><a href="walk.html">{icon("footprints")}Ішінде жүру</a></li>
+        <li><button type="button" data-sheet="campus-panel" aria-expanded="false" aria-controls="campus-panel">{icon("cloud-sun")}Мезгіл мен уақыт</button></li>
+      </ul></li>
+'''
+
 index_body = f'''<section class="campus" aria-label="Лицейдің 3D моделі">
   <div id="campus-canvas"></div>
   <div class="campus-tip" id="campus-tip" hidden></div>
 
-  <div class="view-switch glass" role="group" aria-label="Ракурс">
-    <button type="button" data-view-step="-1" aria-label="Алдыңғы ракурс">{icon("chevron-left")}</button>
-    <span id="view-name" aria-live="polite">Жалпы көрініс</span>
-    <button type="button" data-view-step="1" aria-label="Келесі ракурс">{icon("chevron-right")}</button>
+  <div class="sheet glass" id="view-list">
+    <div class="sheet-row"><h2>Көріністер</h2><button type="button" class="sheet-close" data-sheet-close aria-label="Жабу">{icon("x")}</button></div>
+    <div class="view-grid"></div>
   </div>
 
-  <div class="campus-panel glass" id="campus-panel">
-    <div class="panel-row"><h2><label for="time-slider">Тәулік уақыты</label></h2><output id="time-label" for="time-slider">12:00</output></div>
-    <div class="panel-row">{icon("sunrise")}<input type="range" id="time-slider" min="0" max="23.99" step="0.25" value="12">{icon("moon")}</div>
+  <div class="sheet glass" id="campus-panel">
+    <div class="sheet-row">
+      <output id="time-label" for="time-slider">12:00</output>
+      <button type="button" class="pill" id="btn-daynight"><span data-when="day">{icon("moon")}Түн</span><span data-when="night" hidden>{icon("sun")}Күндіз</span></button>
+      <button type="button" class="sheet-close" data-sheet-close aria-label="Жабу">{icon("x")}</button>
+    </div>
+    <div class="sheet-row">{icon("sunrise")}<input type="range" id="time-slider" aria-label="Тәулік уақыты" min="0" max="23.99" step="0.25" value="12">{icon("moon")}</div>
     <h2>Жыл мезгілі</h2>
     <div class="tiles">
       <button type="button" class="tile" data-season="">{icon("locate-fixed")}Нақты</button>
@@ -193,13 +203,13 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 
   <div class="floor-switch glass" id="floor-switch" role="group" aria-label="Қабат" hidden>
     <span>Қабат</span>
-''' + ''.join(f'    <button type="button" data-floor="{n}">{n}</button>\n' for n in range(1, 5)) + f'''  </div>
+''' + ''.join(f'    <button type="button" data-floor="{n}">{n}</button>\n' for n in range(1, 5)) + f'''    <button type="button" data-floor="0" aria-label="Кабинеттерді жабу">{icon("x")}</button>
+  </div>
 
-  <div class="campus-dock glass" role="group" aria-label="3D басқару">
-    <button type="button" id="btn-daynight"><span data-when="day">{icon("moon")}Түн</span><span data-when="night" hidden>{icon("sun")}Күндіз</span></button>
-    <button type="button" id="btn-rooms" aria-pressed="false">{icon("layout-grid")}Кабинеттер</button>
-    <a href="walk.html">{icon("footprints")}Ішінде жүру</a>
-    <button type="button" class="panel-toggle" aria-expanded="false" aria-controls="campus-panel">{icon("cloud-sun")}Мезгіл</button>
+  <div class="view-switch glass" role="group" aria-label="Көрініс">
+    <button type="button" data-view-step="-1" aria-label="Алдыңғы көрініс">{icon("chevron-left")}</button>
+    <button type="button" class="view-open" data-sheet="view-list" aria-expanded="false" aria-controls="view-list">{icon("layout-grid")}<span id="view-name" aria-live="polite">Жалпы көрініс</span></button>
+    <button type="button" data-view-step="1" aria-label="Келесі көрініс">{icon("chevron-right")}</button>
   </div>
 
   <div class="campus-info glass" id="campus-info" hidden>
@@ -270,7 +280,8 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 write('index.html', index_body,
       'Білім-Инновация лицейі — Қостанай',
       'Қостанайдағы Білім-Инновация лицей-интернаты: лицейдің 3D моделі, мектеп өмірі, ұстаздар және түсу туралы ақпарат.',
-      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
+      scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n',
+      menu=MENU_3D)
 
 # ---------------------------------------------------------------- walk-through
 walk_body = f'''<section class="campus walk" aria-label="Мектеп ішінде жүру">
