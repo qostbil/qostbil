@@ -12,7 +12,7 @@ const QOSTANAY = { lat: 53.2198, lon: 63.6354, tz: 'Asia/Qostanay' };
 const MODEL_UP_BEARING = 301;
 
 let scene, camera, renderer, controls, container;
-let barrierArm, isBarrierOpen = false;
+let barrierArm, gateLeaves, isBarrierOpen = false;
 let sunLight, ambientLight, hemiLight, moonLight;
 const windowMaterials = [];
 const streetLights = [];
@@ -1334,7 +1334,9 @@ function createSignGroup() {
 // =========================================================================
 // 15. КПП GUARDHOUSE & BARRIER
 // =========================================================================
-const KPP_STEPS = { x0: 2, x1: 2.8, tread: 0.3, half: 0.75, h: 0.51 };   // landing and two steps, from the middle of the guardhouse
+// Raised passage along the gate side of the guardhouse, measured from its middle: from the wicket up two steps,
+// through the turnstile, past the door and down two steps into the yard (the way down is a guess, no photo of it)
+const KPP_STEPS = { x0: 2, x1: 3.6, z0: -1.4, z1: 1.7, tread: 0.3, h: 0.51, turnstile: 1.3 };
 const KPP_BARRIER = [4.2, 4.8];
 function createKPPGroup() {
     const grp = new THREE.Group();
@@ -1350,7 +1352,7 @@ function createKPPGroup() {
     box(kw, kh, kd, mats.kppWall, 0, kh / 2, 0);
     box(kw + 0.08, KPP_STEPS.h, kd + 0.08, mats.kppPlinth, 0, KPP_STEPS.h / 2, 0);
 
-    // hipped roof, longer on the gate side: it covers the door and the steps
+    // hipped roof, longer on the gate side: it covers the raised passage
     const kRoof = new THREE.Mesh(createHippedRoofGeometryEW(6.6, 1.7, 5, 2.4), mats.kppBlueRoof);
     kRoof.position.set(0.8, kh, 0);
     kRoof.castShadow = true;
@@ -1365,19 +1367,30 @@ function createKPPGroup() {
         grp.add(frame, win);
     }
 
-    // door on the gate side, steps down towards the gate road, white handrails
-    const { x0, x1, tread, half, h } = KPP_STEPS;
-    box(0.06, 2.1, 0.95, mats.slateGrey, kw / 2 + 0.02, h + 1.05, 0);
-    box(x1 - x0, h, half * 2, mats.concrete, (x0 + x1) / 2, h / 2, 0);
-    for (let k = 1; k <= 2; k++) box(tread, h * (3 - k) / 3, half * 2, mats.concrete, x1 + tread * (k - 0.5), h * (3 - k) / 6, 0);
-    const end = x1 + tread * 2, drop = h * 2 / 3, slope = Math.hypot(end - x1, drop);
-    for (const z of [-half, half]) {
-        for (const up of [0.5, 0.95]) {
-            box(x1 - x0, 0.05, 0.05, mats.whiteTrim, (x0 + x1) / 2, h + up, z);
-            box(slope, 0.05, 0.05, mats.whiteTrim, (x1 + end) / 2, h + up - drop / 2, z).rotation.z = -Math.atan2(drop, end - x1);
-        }
-        box(0.06, kh - h, 0.06, mats.whiteTrim, x1, (kh + h) / 2, z);      // posts under the canopy
-        box(0.05, h - drop + 0.95, 0.05, mats.whiteTrim, end, (h - drop + 0.95) / 2, z);
+    const { x0, x1, z0, z1, tread, h, turnstile } = KPP_STEPS;
+    box(0.06, 2.1, 0.95, mats.slateGrey, x0 + 0.02, h + 1.05, -0.8);
+    box(0.02, 1.3, 1.4, mats.whiteTrim, x0 + 0.01, 1.95, 0.9);
+    box(0.02, 1.1, 1.2, mats.glass, x0 + 0.02, 1.95, 0.9);
+
+    const mid = (x0 + x1) / 2, drop = h * 2 / 3;
+    box(x1 - x0, h, z1 - z0, mats.concrete, mid, h / 2, (z0 + z1) / 2);
+    for (const up of [0.5, 0.95]) box(0.05, 0.05, z1 - z0, mats.whiteTrim, x1, h + up, (z0 + z1) / 2);
+    for (const [e, s] of [[z1, 1], [z0, -1]]) {
+        for (let k = 1; k <= 2; k++) box(x1 - x0, h * (3 - k) / 3, tread, mats.concrete, mid, h * (3 - k) / 6, e + s * tread * (k - 0.5));
+        for (const up of [0.5, 0.95]) box(0.05, 0.05, Math.hypot(tread * 2, drop), mats.whiteTrim, x1, h + up - drop / 2, e + s * tread).rotation.x = s * Math.atan2(drop, tread * 2);
+        box(0.06, kh - h, 0.06, mats.whiteTrim, x1, (kh + h) / 2, e);      // posts under the canopy
+        box(0.05, h - drop + 0.95, 0.05, mats.whiteTrim, x1, (h - drop + 0.95) / 2, e + s * tread * 2);
+    }
+
+    // tripod turnstile at the top of the steps, a short rail closes the gap to the wall
+    const steel = mats.whiteTrim.clone();
+    steel.color.set(0xaab2ba);
+    steel.metalness = 0.7;
+    box(0.3, 1.0, 0.5, steel, x1 - 0.25, h + 0.5, turnstile);
+    box(0.2, 0.05, 0.05, steel, x0 + 0.1, h + 0.9, turnstile);
+    for (const [ax, ay, az] of [[-1, 0, 0], [-0.3, -0.75, 0.6], [-0.3, -0.75, -0.6]]) {     // one arm across the way, two hanging
+        const to = new THREE.Vector3(ax, ay, az).normalize(), L = 0.6;
+        box(L, 0.045, 0.045, steel, x1 - 0.4 + to.x * L / 2, h + 0.9 + to.y * L / 2, turnstile + to.z * L / 2).quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), to);
     }
 
     // the barrier stands outside the vehicle gate, on the street side
@@ -1393,7 +1406,7 @@ function createKPPGroup() {
 
     for (let s = 0; s < 5; s++) {
         const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.18, 0.12), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-        stripe.position.set(0.8 + s * 0.95, 0, 0);
+        stripe.position.set(-1.9 + s * 0.95, 0, 0);
         arm.add(stripe);
     }
 
@@ -1636,8 +1649,8 @@ function buildFenceAndPerimeter() {
     addFenceRun(minX, minZ, maxX, minZ);
     addFenceRun(minX, minZ, minX, maxZ);
     addFenceRun(maxX, minZ, maxX, maxZ);
-    // Front: three gates. West - lorries only, open; main - wicket for people (open) and a sliding
-    // vehicle gate that is usually shut; dormitory - people only, always shut.
+    // Front: three gates. West - lorries only, open; main - wicket for people (open) and a
+    // vehicle gate of two leaves that is usually shut and opens with the barrier; dormitory - people only, always shut.
     addFenceRun(-99.9, maxZ, -52.4, maxZ);
     addFenceRun(-44.4, maxZ, 46.3, maxZ);
     addFenceRun(47.7, maxZ, maxX, maxZ);
@@ -1661,13 +1674,16 @@ function buildFenceAndPerimeter() {
         pivot.rotation.y = angle;
         const panel = new THREE.Mesh(new THREE.PlaneGeometry(Math.abs(len), H), m);
         panel.position.set(len / 2, H / 2 + 0.05, 0);
-        pivot.add(panel);
+        const stile = new THREE.Mesh(new THREE.BoxGeometry(0.07, H, 0.07), postMat);     // frame at the free end
+        stile.position.set(len - Math.sign(len) * 0.05, H / 2 + 0.05, 0);
+        pivot.add(panel, stile);
         scene.add(pivot);
+        return pivot;
     };
     leaf(-105.3, 2.7, Math.PI / 2);   // west gate, both leaves swung open inwards
     leaf(-100.1, -2.7, -Math.PI / 2);
-    leaf(-52.2, 1.2, Math.PI / 2.4);  // main wicket, open
-    leaf(-50.9, 6.5, 0);              // main vehicle gate, shut
+    leaf(-52.3, 1.3, Math.PI / 2);    // main wicket, open
+    gateLeaves = [leaf(-50.9, 3.25, 0), leaf(-44.4, -3.25, 0)];   // main vehicle gate
     leaf(46.3, 1.4, 0);               // dormitory wicket, shut
 }
 
@@ -1807,7 +1823,7 @@ const INFO = {
     oct_gazebo:  { title: 'Саябақтағы беседка', text: 'Ағаштар арасындағы сегіз қырлы беседка — оқушылардың сүйікті демалыс орны.', link: 'life.html' },
     rect_gazebo: { title: 'Алаң күркесі', text: 'Спорт алаңы мен жатақхана арасындағы күрке.', link: 'life.html' },
     sign:        { title: '«I ❤ BIL»', text: 'Лицейдің ең көп суретке түсетін жері.', link: 'gallery.html', img: 'images/gallery/i-love-bil.jpg' },
-    kpp:         { title: 'Күзет бекеті', text: 'Лицей аумағына кіру осы бекет арқылы. Шлагбаумды ашу үшін басыңыз.' }
+    kpp:         { title: 'Күзет бекеті', text: 'Лицей аумағына кіру осы бекет арқылы. Шлагбаум мен қақпаны ашу үшін басыңыз.' }
 };
 
 // =========================================================================
@@ -2959,8 +2975,9 @@ function buildingAt(x, z) {
 
 // the steps of the guardhouse (createKPPGroup) and the porch in front of the main doors (createEntranceGroup)
 function yardHeight(x, z) {
-    const k0 = campusConfig.kpp, st = KPP_STEPS, up = x - k0.posX;
-    if (up > st.x0 && up < st.x1 + st.tread * 2 && Math.abs(z - k0.posZ) < st.half) return st.h * (3 - Math.max(0, Math.ceil((up - st.x1) / st.tread))) / 3;
+    const k0 = campusConfig.kpp, st = KPP_STEPS, lx = x - k0.posX, lz = z - k0.posZ;
+    const step = Math.ceil(Math.max(0, lz - st.z1, st.z0 - lz) / st.tread);      // 0 on the landing
+    if (lx > st.x0 && lx < st.x1 && step < 3) return st.h * (3 - step) / 3;
     const { posX, posZ } = campusConfig.entrance;
     for (let k = 2; k >= 0; k--) if (Math.abs(x - posX) < 6.5 - k * 0.2 && z >= posZ && z < posZ + 4.6 - k * 0.9) return 0.17 * (k + 1);
     return 0;
@@ -3002,7 +3019,9 @@ function yardBlocked(x, z) {
         const kp = campusConfig.kpp, s = campusConfig.sign, fb = campusConfig.football, hw = 20.5, hd = 11.5;
         yardSolids = [
             ...SHELLS.map(k => rect(k)), rect('dormitory', 0.4), rect('warehouse', 0.2), rect('kpp'),
-            ...[-1, 1].map(e => [kp.posX + KPP_STEPS.x0, kp.posZ + e * KPP_STEPS.half - 0.03, KPP_STEPS.x1 - KPP_STEPS.x0 + KPP_STEPS.tread * 2, 0.06]),   // handrails
+            // handrail, turnstile and the short rail beside it; its arms let the walker through
+            [kp.posX + KPP_STEPS.x1 - 0.03, kp.posZ + KPP_STEPS.z0 - KPP_STEPS.tread * 2, 0.06, KPP_STEPS.z1 - KPP_STEPS.z0 + KPP_STEPS.tread * 4],
+            [kp.posX + KPP_STEPS.x1 - 0.4, kp.posZ + KPP_STEPS.turnstile - 0.25, 0.4, 0.5], [kp.posX + KPP_STEPS.x0, kp.posZ + KPP_STEPS.turnstile, 0.2, 0.05],
             [kp.posX + KPP_BARRIER[0] - 0.23, kp.posZ + KPP_BARRIER[1] - 0.23, 0.45, 0.45],
             [s.posX - s.depth / 2, s.posZ - s.width / 2, s.depth, s.width],          // the sign is turned by 90 degrees
             [fb.posX - hw, fb.posZ - hd, hw * 2, 0.05], [fb.posX - hw, fb.posZ - hd, 0.05, hd * 2], [fb.posX + hw, fb.posZ - hd, 0.05, hd * 2],
@@ -3466,8 +3485,8 @@ function buildLife() {
     const routes = [
         [[30, 21], [-8, 22], [-40, 22], [-45, 12], [-45, 5.5]],       // dormitory <-> main entrance
         [[55, 21], [-3.5, 22], [-15, 21], [-18, 20.5]],               // dormitory <-> block 2
-        [[-45, 5.5], [-47.6, 14], [-49, 40], [-51.6, 43], [-51.6, 47.5], [-20, 47.8], [-9, 48]], // school -> main wicket -> bus stop
-        [[47, 21], [-44, 22.3], [-49, 40], [-51.6, 43], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
+        [[-45, 5.5], [-47.6, 14], [-49, 35], [-51.8, 38], [-51.8, 45], [-51.6, 47.5], [-20, 47.8], [-9, 48]], // school -> main wicket -> bus stop
+        [[47, 21], [-44, 22.3], [-49, 35], [-51.8, 38], [-51.8, 45], [-51.6, 47.5], [51.5, 47.5], [51.5, 86.2], [70, 86.2]], // dormitory -> main wicket -> zebra -> across the avenue
         [[60, 22], [-3.5, 22], [-3.5, 0], [27, 0], [27, -7]],         // dormitory <-> football pitch
         [[-64, 14], [-82, 14], [-82, 28], [-64, 28], [-64, 14]],      // park around the gazebo
         [[-200, 47.6], [200, 47.6]],                                  // pavement along the avenue
@@ -3482,7 +3501,8 @@ function buildLife() {
         const r = i % routes.length, street = r >= 6;
         const p = street ? makePerson(coats[i % coats.length], skins[i % skins.length], legs) : BILStudent.make(i, 0.35);
         if (!street) p.scale.setScalar(0.9 + Math.random() * 0.12);
-        const pts = routes[r].map(([x, z]) => new THREE.Vector3(x + (Math.random() - 0.5) * 1.4, 0, z + (Math.random() - 0.5) * 1.4));
+        const wide = x => (x === -51.8 ? 0.2 : 1.4);     // in single file through the turnstile
+        const pts = routes[r].map(([x, z]) => new THREE.Vector3(x + (Math.random() - 0.5) * wide(x), 0, z + (Math.random() - 0.5) * wide(x)));
         people.push({ obj: p, pts, len: pathLength(pts), s: Math.random() * 400, speed: 1.1 + Math.random() * 0.5, dir: Math.random() < 0.5 ? 1 : -1, campus: !street });
         scene.add(p);
     }
@@ -3615,6 +3635,7 @@ function updateLife(dt, t) {
         if (p.s < 0) { p.s = 0; p.dir = 1; }
         const at = pointAt(p.pts, p.s, tmpV);
         p.obj.position.copy(at.pos);
+        if (p.campus) p.obj.position.y = yardHeight(at.pos.x, at.pos.z);
         const dx = (at.to.x - at.from.x) * p.dir, dz = (at.to.z - at.from.z) * p.dir;
         p.obj.rotation.y = Math.atan2(dx, dz);
         const swing = Math.sin(t * 7 * p.speed + p.len) * 0.5;
@@ -3841,6 +3862,7 @@ function animate(t) {
     if (barrierArm) {
         const target = isBarrierOpen ? Math.PI / 2.3 : 0;
         barrierArm.rotation.z += (target - barrierArm.rotation.z) * 0.1;
+        gateLeaves.forEach((g, i) => { g.rotation.y = barrierArm.rotation.z * (i ? -1.3 : 1.3); });     // 1.3 * PI / 2.3 is a right angle, inwards
     }
     updateSnowfall(dt, t / 1000);
     updateRain(dt, t / 1000);
