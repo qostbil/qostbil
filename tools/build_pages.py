@@ -172,6 +172,11 @@ GALLERY = [
 # ---------------------------------------------------------------- index
 SEASONS = [('winter', 'snowflake', 'Қыс'), ('spring', 'sprout', 'Көктем'), ('summer', 'sun', 'Жаз'), ('autumn', 'leaf', 'Күз')]
 
+VIEW_ICONS = {'overview': 'map', 'entrance': 'log-in', 'sign': 'heart', 'school': 'school', 'block2': 'building', 'dormitory': 'bed-double', 'park': 'trees', 'football': 'goal',
+              'courts': 'volleyball', 'workout': 'dumbbell', 'gate': 'shield-check', 'avenue': 'road', 'back': 'warehouse', 'top': 'drone', 'district': 'building-2'}
+with open(os.path.join(OUT, 'js', 'campus.js'), encoding='utf8') as f:
+    assert re.findall(r"\{ id: '(\w+)', name: .*? pos: ", f.read()) == list(VIEW_ICONS), 'VIEW_ICONS and VIEWS in js/campus.js differ'
+
 index_body = f'''<section class="campus" aria-label="Лицейдің 3D моделі">
   <div id="campus-canvas"></div>
   <div class="campus-tip" id="campus-tip" hidden></div>
@@ -207,12 +212,12 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 ''' + ''.join(f'    <button type="button" data-floor="{n}">{n}</button>\n' for n in range(1, 5)) + f'''    <button type="button" data-floor="0" aria-label="Кабинеттерді жабу">{icon("x")}</button>
   </div>
 
-  <button type="button" class="tools-open glass" data-sheet="tools-list" aria-expanded="false" aria-controls="tools-list" aria-label="Кабинеттер, ішінде жүру, мезгіл мен уақыт">{icon("menu")}</button>
   <div class="view-switch glass" role="group" aria-label="Көрініс">
     <button type="button" data-view-step="-1" aria-label="Алдыңғы көрініс">{icon("chevron-left")}</button>
-    <button type="button" class="view-open" data-sheet="view-list" aria-expanded="false" aria-controls="view-list">{icon("layout-grid")}<span id="view-name" aria-live="polite">Жалпы көрініс</span></button>
+    <button type="button" class="view-open" data-sheet="view-list" aria-expanded="false" aria-controls="view-list" title="Жалпы көрініс">''' + ''.join(f'<span data-view-icon="{v}"{"" if v == "overview" else " hidden"}>{icon(i)}</span>' for v, i in VIEW_ICONS.items()) + f'''<span id="view-name" class="sr-only" aria-live="polite">Жалпы көрініс</span></button>
     <button type="button" data-view-step="1" aria-label="Келесі көрініс">{icon("chevron-right")}</button>
   </div>
+  <button type="button" class="tools-open glass" data-sheet="tools-list" aria-expanded="false" aria-controls="tools-list" aria-label="Кабинеттер, ішінде жүру, мезгіл мен уақыт">{icon("menu")}</button>
 
   <div class="campus-info glass" id="campus-info" hidden>
     <button class="close" data-info-close aria-label="Жабу">{icon("x")}</button>

@@ -200,12 +200,15 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .wide-only { display: none; }
 
 /* the 3D view's own menu, apart from the site menu in the header */
-.tools-open { grid-area: 3 / 1; justify-self: start; width: 60px; height: 60px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.tools-open { grid-area: 3 / 1; justify-self: end; width: 60px; height: 60px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 #tools-list { gap: 4px; padding: 10px; align-content: start; }
 #tools-list > * { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 18px; border: 0; border-radius: 20px; background: none; color: #fff; font-size: 1.05rem; font-weight: 600; text-align: left; text-decoration: none; }
-.view-switch { grid-area: 3 / 1; margin-left: 70px; border-radius: 30px; padding: 5px; display: flex; gap: 4px; }
+.view-switch { grid-area: 3 / 1; justify-self: start; border-radius: 30px; padding: 5px; display: flex; gap: 4px; }
 .view-switch button { width: 46px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center; }
-.view-switch .view-open { flex: 1; min-width: 0; gap: 10px; background: rgba(255,255,255,.1); font-size: .95rem; font-weight: 600; line-height: 1.15; }
+.view-switch .view-open { width: 64px; background: rgba(255,255,255,.1); }
+.view-open span { display: flex; }
+.view-open .i { width: 24px; height: 24px; }
+.view-open .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .campus .view-open[aria-expanded="true"], .campus .tools-open[aria-expanded="true"], #tools-list [aria-pressed="true"], .campus .tile.is-active, .campus .floor-switch .is-active { background: var(--amber); color: var(--on-amber); }
 
 .sheet { grid-area: 1 / 1; align-self: end; border-radius: 30px; padding: 16px 20px 20px; max-height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; display: none; }
@@ -272,6 +275,7 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
   .sheet { grid-area: 1 / 3; }
   .floor-switch { grid-area: 2 / 3; justify-self: end; }
   .view-switch, .tools-open { grid-area: 3 / 3; }
+  .view-switch { justify-self: end; margin-right: 70px; }
 }
 @media (max-height: 560px) {   /* phone on its side: everything must fit one screen, the 3D view does not scroll the page */
   .campus { min-height: 320px; }
