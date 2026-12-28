@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds the static HTML pages (shared header/footer). Edit content here, then run: python3 tools/build_pages.py
 The Russian and English pages (ru/, en/) are the same pages with the texts from tools/translations.py."""
-import os, html, re, hashlib
+import os, html, re, hashlib, subprocess
+from datetime import datetime, timedelta, timezone
 from translations import TEXTS
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
@@ -232,6 +233,14 @@ VIEW_ICONS = {'overview': 'map', 'entrance': 'log-in', 'sign': 'heart', 'school'
 with open(os.path.join(OUT, 'js', 'campus.js'), encoding='utf8') as f:
     assert re.findall(r"\{ id: '(\w+)', name: .*? pos: ", f.read()) == list(VIEW_ICONS), 'VIEW_ICONS and VIEWS in js/campus.js differ'
 
+# The day the 3D model last changed, Qostanay time: today while its files have uncommitted changes, else their last commit
+MODEL_FILES = [f'js/{n}.js' for n in ['campus', 'dormitory', 'floors', 'letters', 'surfaces', 'vehicles']] + ['images/ground-road.png', 'images/ground-walk.png']
+def model_date():
+    git = lambda *a: subprocess.run(['git', *a, '--', *MODEL_FILES], cwd=OUT, check=True, capture_output=True, text=True).stdout.strip()
+    stamp = datetime.now().timestamp() if git('status', '--porcelain') else int(git('log', '-1', '--format=%ct'))
+    return datetime.fromtimestamp(stamp, timezone(timedelta(hours=5)))
+MODEL_DATE = model_date()
+
 index_body = f'''<section class="campus" aria-label="Лицейдің 3D моделі">
   <div id="campus-canvas"></div>
   <div class="campus-tip" id="campus-tip" hidden></div>
@@ -245,6 +254,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
     <button type="button" id="btn-rooms" aria-pressed="false">{icon("door-open")}Кабинеттер</button>
     <a href="walk.html">{icon("footprints")}<span>Ішінде жүру<small>3D жобаны жақсартуға үлес қосыңыз</small></span></a>
     <button type="button" data-sheet="campus-panel" aria-expanded="false" aria-controls="campus-panel">{icon("cloud-sun")}Мезгіл мен уақыт</button>
+    <button type="button" id="btn-download">{icon("download")}<span>3D нұсқаны жүктеп алу<small>Жаңартылған күні: <time datetime="{MODEL_DATE:%Y-%m-%d}">{MODEL_DATE:%d.%m.%Y}</time></small><small role="status"></small></span></button>
   </div>
 
   <div class="sheet glass" id="campus-panel">
@@ -274,7 +284,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
     <button type="button" class="view-open" data-sheet="view-list" aria-expanded="false" aria-controls="view-list" title="Жалпы көрініс">''' + ''.join(f'<span data-view-icon="{v}"{"" if v == "overview" else " hidden"}>{icon(i)}</span>' for v, i in VIEW_ICONS.items()) + f'''<span id="view-name" class="sr-only" aria-live="polite">Жалпы көрініс</span></button>
     <button type="button" data-view-step="1" aria-label="Келесі көрініс">{icon("chevron-right")}</button>
   </div>
-  <button type="button" class="tools-open glass" data-sheet="tools-list" aria-expanded="false" aria-controls="tools-list" aria-label="Кабинеттер, ішінде жүру, мезгіл мен уақыт">{icon("menu")}</button>
+  <button type="button" class="tools-open glass" data-sheet="tools-list" aria-expanded="false" aria-controls="tools-list" aria-label="Кабинеттер, ішінде жүру, мезгіл мен уақыт, 3D нұсқаны жүктеу">{icon("menu")}</button>
 
   <div class="campus-info glass" id="campus-info" hidden>
     <button class="close" data-info-close aria-label="Жабу">{icon("x")}</button>
