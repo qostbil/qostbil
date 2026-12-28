@@ -347,7 +347,7 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
 write('walk.html', walk_body,
       'Мектепте жүру — Білім-Инновация лицейі',
       'Лицейдің ауласы мен кабинеттерін 3D көріністе өзіңіз жүріп аралаңыз.', app=True,
-      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'neighbours', 'student', 'surfaces', 'vehicles', 'walk-look', 'campus'])])
+      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'neighbours', 'student', 'surfaces', 'vehicles', 'walk-look', 'room-looks', 'campus'])])
       + '<script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>\n<script src="js/walk-ui.js"></script>\n')
 
 # ---------------------------------------------------------------- about
