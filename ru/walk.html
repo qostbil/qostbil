@@ -10,12 +10,23 @@
   <meta property="og:image" content="../images/gallery/school.jpg">
   <meta name="theme-color" content="#1b1e25">
   <link rel="icon" type="image/png" href="../images/favicon.png">
-  <link rel="stylesheet" href="../css/style.css?v=3e5281e1">
+  <link rel="stylesheet" href="../css/style.css?v=8fc9f733">
 </head>
 <body class="app">
 <main id="main">
 <section class="campus walk" aria-label="Прогулка по школе">
   <div id="campus-canvas"></div>
+  <div class="campus-start"><img alt="" onload="this.classList.add('is-shown')"><i></i><b></b><script>
+    (function (box) {
+      var t = new Date(Date.now() + 5 * 36e5), m = t.getUTCMonth() + 1, d = t.getUTCDate(), h = t.getUTCHours() + t.getUTCMinutes() / 60;
+      var season = m === 12 || m < 3 || (m === 3 && d < 25) || (m === 11 && d > 10) ? 'winter' : m < 6 ? 'spring' : m < 9 ? 'summer' : 'autumn';
+      var tilt = -0.409 * Math.cos(2 * Math.PI / 365 * ((m - 1) * 30.4 + d + 10));      // of the sun
+      var half = Math.acos(-1.3376 * Math.tan(tilt)) * 12 / Math.PI;                    // half the day, hours; tan of latitude 53.22
+      var name = season + (Math.abs(h - 12.76) < half ? '-day' : '-night') + (innerWidth / innerHeight < 0.75 ? '-tall' : '-wide');
+      if (season === 'winter') box.classList.add('is-winter');
+      box.firstChild.src = (document.documentElement.lang === 'kk' ? '' : '../') + 'images/start/' + name + '.webp';
+    })(document.currentScript.parentNode);
+  </script></div>
   <div class="walk-bar">
     <a class="glass" href="index.html" aria-label="Вернуться на главную"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg><span>Главная</span></a>
     <h1 class="glass" id="walk-where" aria-live="polite">Главный вход</h1>
@@ -110,7 +121,7 @@
 <script src="../js/room-looks.js?v=e1ebbf63"></script>
 <script src="../js/letters.js?v=5f5c0987"></script>
 <script src="../js/i18n.js?v=e8568793"></script>
-<script src="../js/campus.js?v=f2af1fe5"></script>
+<script src="../js/campus.js?v=495daebf"></script>
 <script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>
 <script src="../js/main.js?v=9b7c9a31"></script>
 <script src="../js/walk-ui.js?v=ce11bb9f"></script>

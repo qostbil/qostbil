@@ -21,6 +21,8 @@
 
 Көріністер тізімі: `js/campus.js` ішіндегі `VIEWS`. Көрініс өзгерсе, суретін `tools/view_thumbs.js` қайта түсіреді (`images/views/`).
 
+Сайт жүктеліп жатқандағы сурет: `images/start/` (мезгіл, күн/түн, компьютер/телефон), оларды `tools/start_shots.js` 3D көріністің өзінен түсіреді. Қай сурет шығатынын `tools/build_pages.py` ішіндегі `START` таңдайды. 3D дайын болғанда сурет дәл сол тірі көрініске айналып, камера жалпы көрініске көтеріледі (`START_VIEW`, `updateIntro`). Тексеру: `node tools/test_start.js`.
+
 Түс өңдеуі (ACES, салқын көлеңке, жылы жарық) `js/campus.js` ішіндегі `setupGrade`, vignette мен grain `css/style.css` ішінде. Өшіру: `?off=grade`. Асфальт бедері: `?off=relief`. Шам нұры: `?off=bloom`. Аспан: `?off=sky`. Жаңбыр тамшылары: `?off=rain`, шалшықтар: `?off=puddles`, шалшықтағы шағылу: `?off=reflections` (тек компьютерде, баяуласа өзі өшеді). Бірнешеуін бірге: `?off=textures,grade`.
 
 Ғимараттар `js/campus.js` ішінде: әр нысанның орны мен өлшемі `campusConfig` объектісінде (метрмен).

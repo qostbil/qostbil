@@ -2358,9 +2358,22 @@ const VIEWS = [
 ];
 let viewIndex = 0;
 
+// The home page opens on the picture of images/start (tools/start_shots.js), then the camera rises from there to the first view.
+const START_VIEW = { pos: [-34, 4.2, 33], look: [-54, 2.4, 0] }, INTRO = 5.5;    // seconds
+let intro = 0;      // seconds since the rise began, 0 = no rise
+function updateIntro(dt) {
+    intro += dt;
+    const k = smooth(0, 1, Math.max(0, intro - 1.2) / (INTRO - 1.2)), v = VIEWS[0];     // still at first, while the picture dissolves
+    camera.position.set(...START_VIEW.pos).lerp(targetCamPos.set(...v.pos), k);
+    camera.position.y = START_VIEW.pos[1] + (v.pos[1] - START_VIEW.pos[1]) * k * (2 - k);      // up first, over the spruces
+    controls.target.set(...START_VIEW.look).lerp(targetCamLook.set(...v.look), k);
+    if (k === 1) { intro = 0; controls.autoRotate = true; }
+}
+
 function setView(i) {
     viewIndex = (i + VIEWS.length) % VIEWS.length;
     const v = VIEWS[viewIndex];
+    intro = 0;
     targetCamPos.set(...v.pos);
     targetCamLook.set(...v.look);
     flying = true;
@@ -2449,7 +2462,7 @@ function setupInteraction() {
         });
     });
     el.addEventListener('pointerleave', () => { if (tip) tip.hidden = true; });
-    controls.addEventListener('start', () => { flying = false; controls.autoRotate = false; });
+    controls.addEventListener('start', () => { flying = false; intro = 0; controls.autoRotate = false; });
 
     const grid = document.querySelector('.view-grid');
     if (grid) VIEWS.forEach((v, i) => {
@@ -4000,7 +4013,8 @@ function init(el, opts = {}) {
     controls.minDistance = 8;
     controls.maxDistance = 520;
     controls.target.copy(targetCamLook);
-    controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    controls.autoRotate = false;
+    if (!opts.walk && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) { intro = 0.001; updateIntro(0); }
     controls.autoRotateSpeed = 0.35;
 
     setupLighting();
@@ -4049,7 +4063,9 @@ function animate(t) {
     if (!visible) return;
 
     if (walk.on) updateWalk(dt);
+    else if (intro && !flying) updateIntro(dt);
     else if (flying) {
+        intro = 0;
         const k = 1 - Math.exp(-dt * 3);
         // rise on the way, so the flight goes over the buildings and not through them
         const far = Math.hypot(targetCamPos.x - camera.position.x, targetCamPos.z - camera.position.z);
@@ -4110,8 +4126,9 @@ function updateDrone(dt, t) {
     const d = drone, p = d.obj.position;
     d.obj.visible = !roomsFloor;                       // the rooms are looked at from above, through its circle
     if (flying || roomsFloor) d.stay = 0;
+    // it sets off once the camera has risen to the first view
     if (d.stay > 0 && d.near === 1) d.stay = Math.max(0, d.stay - dt);
-    d.near = Math.min(1, Math.max(0, d.near + (d.stay > 0 ? dt : -dt) / DRONE_FLIGHT));
+    d.near = Math.min(1, Math.max(0, d.near + (d.stay > 0 && !intro ? dt : -dt) / DRONE_FLIGHT));
     const e = d.near * d.near * d.near * (d.near * (d.near * 6 - 15) + 10);
 
     if (!d.calm) d.turn += dt * 0.07 * (1 - e);
@@ -4377,7 +4394,7 @@ window.BILCampus = {
     _walk: () => ({ walk, groundAt, blocked }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
-    VIEWS,
+    VIEWS, START_VIEW,
     _info: () => renderer.info.render,
     _export: exportModel,
     _renderer: () => renderer,
