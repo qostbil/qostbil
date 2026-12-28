@@ -26,6 +26,7 @@ const mouse = new THREE.Vector2();
 
 // Camera fly-to: only active right after a preset is chosen, so it never fights the user's drag.
 let flying = false;
+const flyAim = new THREE.Vector3();
 const targetCamPos = new THREE.Vector3(0, 85, 120);
 const targetCamLook = new THREE.Vector3(0, 4, 0);
 
@@ -1733,12 +1734,15 @@ function createStreetLight(x, y, z) {
 }
 
 const carParts = {};  // the sky reflection looks up the car glass here
-// Only the lorry behind the school stands still; the user wants no parked cars in front of the buildings
+// Parked, lamps off: the lorry behind the school and a white Kia by the kerb in front of the guard post.
+// The user wants no other cars standing in front of the buildings.
 function buildVehicles() {
-    const lorry = BILVehicles.lorry(mats.carBlue, mats);
-    lorry.position.set(-74, 0, -53);
-    lorry.rotation.y = Math.PI / 2;
-    scene.add(lorry);
+    const parked = Object.assign({}, mats, { headlight: mats.whiteTrim, taillight: mats.carRed });
+    for (const [car, x, z] of [[BILVehicles.lorry(mats.carBlue, parked), -74, -53], [BILVehicles.car('sportage', mats.carWhite, parked), -57, 48.95]]) {
+        car.position.set(x, 0, z);
+        car.rotation.y = Math.PI / 2;
+        scene.add(car);
+    }
 }
 
 // =========================================================================
@@ -2161,7 +2165,7 @@ function updateHud(env, elev) {
 const VIEWS = [
     { id: 'overview', name: 'Жалпы көрініс', pos: [0, 85, 120], look: [0, 4, 0] },
     { id: 'entrance', name: 'Басты кіреберіс', pos: [-32, 9, 26], look: [-52, 4, 2] },
-    { id: 'sign', name: 'I love BIL', pos: [-43, 3.2, 22], look: [-53.5, 1.5, 18] },
+    { id: 'sign', name: 'I love BIL', pos: [-39.6, 3.8, 23.3], look: [-53.5, 1.5, 18] },
     { id: 'school', name: 'Оқу корпустары', pos: [-120, 32, 20], look: [-40, 4, 0] },
     { id: 'block2', name: '2-корпус', pos: [-2, 14, 40], look: [-18, 8, 0] },
     { id: 'dormitory', name: 'Жатақхана', pos: [4, 20, 62], look: [42, 7, 10] },
@@ -3425,7 +3429,10 @@ function animate(t) {
     if (walk.on) updateWalk(dt);
     else if (flying) {
         const k = 1 - Math.exp(-dt * 3);
-        camera.position.lerp(targetCamPos, k);
+        // rise on the way, so the flight goes over the buildings and not through them
+        const far = Math.hypot(targetCamPos.x - camera.position.x, targetCamPos.z - camera.position.z);
+        flyAim.copy(targetCamPos).y += Math.min(45, Math.max(0, far - 15) * 0.6);
+        camera.position.lerp(flyAim, k);
         controls.target.lerp(targetCamLook, k);
         if (camera.position.distanceTo(targetCamPos) < 0.3) flying = false;
     }

@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   toggle.addEventListener('click', () => setNav(!header.classList.contains('nav-open')));
   document.querySelectorAll('.nav a, .nav button').forEach(b => b.addEventListener('click', () => setNav(false)));
-  document.addEventListener('pointerdown', e => { if (!header.contains(e.target)) setNav(false); });
+  for (const type of ['pointerdown', 'click']) document.addEventListener(type, e => { if (!header.contains(e.target)) setNav(false); });
 
   // Sheets over the 3D view (list of views, season and time): one open at a time
   const sheets = document.querySelectorAll('[data-sheet]');
