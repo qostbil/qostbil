@@ -4089,7 +4089,7 @@ function setupDrone() {
         tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
         const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         // stay: seconds left near the camera; near: 0 on its circle, 1 in front of the camera; turn: place on the circle
-        drone = { ...BILDrone.make(tex, mats), calm, stay: calm ? 0 : DRONE_STAY, near: 0, turn: -1.3, real: 14, wasNear: false, vel: new THREE.Vector3(), last: null };
+        drone = { ...BILDrone.make(tex, mats, ROOT), calm, stay: calm ? 0 : DRONE_STAY, near: 0, turn: -1.3, real: 14, wasNear: false, vel: new THREE.Vector3(), last: null };
         drone.obj.userData.key = 'drone';
         scene.add(drone.obj);
     }, undefined, () => {});
@@ -4120,7 +4120,7 @@ function updateDrone(dt, t) {
     if (e > 0) {
         const f = droneFrame(), tan = Math.tan(camera.fov * Math.PI / 360) * 2, tall = d.up + d.down;
         d.real = Math.max(tall / (f.h / f.H * tan), d.width / (f.w / f.W * tan * camera.aspect)) / 0.88;      // where the full-size drone fills the frame
-        const dist = camera.position.y > 40 ? d.real : 4, k = dist / d.real;                 // low views have walls and trees around: closer and smaller
+        const dist = 4 + (d.real - 4) * THREE.MathUtils.smoothstep(camera.position.y, 25, 50), k = dist / d.real;      // low views have walls and trees around: closer and smaller
         const x = ((f.x + f.w / 2) / f.W - 0.5) * tan * camera.aspect * dist, y = (0.5 - (f.y + f.h / 2) / f.H) * tan * dist + (tall / 2 - d.up) * k;
         camera.updateMatrixWorld();
         droneTo.set(x, y + Math.sin(t * 1.6) * 0.012 * dist, -dist).applyMatrix4(camera.matrixWorld);
