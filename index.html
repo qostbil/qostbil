@@ -10,7 +10,7 @@
   <meta property="og:image" content="images/gallery/school.jpg">
   <meta name="theme-color" content="#1b1e25">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="stylesheet" href="css/style.css?v=36a0e9e8">
+  <link rel="stylesheet" href="css/style.css?v=c28484b8">
 </head>
 <body>
 <a class="skip-link" href="#main">Мазмұнға өту</a>
@@ -37,15 +37,24 @@
   <div id="campus-canvas"></div>
   <div class="campus-tip" id="campus-tip" hidden></div>
 
-  <div class="view-switch glass" role="group" aria-label="Ракурс">
-    <button type="button" data-view-step="-1" aria-label="Алдыңғы ракурс"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button>
-    <span id="view-name" aria-live="polite">Жалпы көрініс</span>
-    <button type="button" data-view-step="1" aria-label="Келесі ракурс"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button>
+  <div class="sheet glass" id="view-list">
+    <div class="sheet-row"><h2>Көріністер</h2><button type="button" class="sheet-close" data-sheet-close aria-label="Жабу"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div>
+    <div class="view-grid"></div>
   </div>
 
-  <div class="campus-panel glass" id="campus-panel">
-    <div class="panel-row"><h2><label for="time-slider">Тәулік уақыты</label></h2><output id="time-label" for="time-slider">12:00</output></div>
-    <div class="panel-row"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 3v6" /><path d="M16 17a4 4 0 0 0-8 0" /><path d="m19.07 9.93-1.41 1.41" /><path d="M2 17h2" /><path d="M20 17h2" /><path d="M22 21H2" /><path d="m4.93 9.93 1.41 1.41" /><path d="m9 6 3-3 3 3" /></svg><input type="range" id="time-slider" min="0" max="23.99" step="0.25" value="12"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg></div>
+  <div class="sheet glass" id="tools-list">
+    <button type="button" id="btn-rooms" aria-pressed="false"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 21H2" /><path d="M10 3H7a2 2 0 0 0-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z" /><path d="M22 21h-3" /></svg>Кабинеттер</button>
+    <a href="walk.html"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" /><path d="M16 17h4" /><path d="M4 13h4" /></svg>Ішінде жүру</a>
+    <button type="button" data-sheet="campus-panel" aria-expanded="false" aria-controls="campus-panel"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 2v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="M20 12h2" /><path d="m19.07 4.93-1.41 1.41" /><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6" /></svg>Мезгіл мен уақыт</button>
+  </div>
+
+  <div class="sheet glass" id="campus-panel">
+    <div class="sheet-row">
+      <output id="time-label" for="time-slider">12:00</output>
+      <button type="button" class="pill" id="btn-daynight"><span data-when="day"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg>Түн</span><span data-when="night" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg>Күндіз</span></button>
+      <button type="button" class="sheet-close" data-sheet-close aria-label="Жабу"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+    </div>
+    <div class="sheet-row"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 3v6" /><path d="M16 17a4 4 0 0 0-8 0" /><path d="m19.07 9.93-1.41 1.41" /><path d="M2 17h2" /><path d="M20 17h2" /><path d="M22 21H2" /><path d="m4.93 9.93 1.41 1.41" /><path d="m9 6 3-3 3 3" /></svg><input type="range" id="time-slider" aria-label="Тәулік уақыты" min="0" max="23.99" step="0.25" value="12"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg></div>
     <h2>Жыл мезгілі</h2>
     <div class="tiles">
       <button type="button" class="tile" data-season=""><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><line x1="2" x2="5" y1="12" y2="12" /><line x1="19" x2="22" y1="12" y2="12" /><line x1="12" x2="12" y1="2" y2="5" /><line x1="12" x2="12" y1="19" y2="22" /><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="3" /></svg>Нақты</button>
@@ -64,13 +73,14 @@
     <button type="button" data-floor="2">2</button>
     <button type="button" data-floor="3">3</button>
     <button type="button" data-floor="4">4</button>
+    <button type="button" data-floor="0" aria-label="Кабинеттерді жабу"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
   </div>
 
-  <div class="campus-dock glass" role="group" aria-label="3D басқару">
-    <button type="button" id="btn-daynight"><span data-when="day"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg>Түн</span><span data-when="night" hidden><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg>Күндіз</span></button>
-    <button type="button" id="btn-rooms" aria-pressed="false"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg>Кабинеттер</button>
-    <a href="walk.html"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" /><path d="M16 17h4" /><path d="M4 13h4" /></svg>Ішінде жүру</a>
-    <button type="button" class="panel-toggle" aria-expanded="false" aria-controls="campus-panel"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 2v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="M20 12h2" /><path d="m19.07 4.93-1.41 1.41" /><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128" /><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6" /></svg>Мезгіл</button>
+  <button type="button" class="tools-open glass" data-sheet="tools-list" aria-expanded="false" aria-controls="tools-list" aria-label="Кабинеттер, ішінде жүру, мезгіл мен уақыт"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
+  <div class="view-switch glass" role="group" aria-label="Көрініс">
+    <button type="button" data-view-step="-1" aria-label="Алдыңғы көрініс"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button>
+    <button type="button" class="view-open" data-sheet="view-list" aria-expanded="false" aria-controls="view-list"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg><span id="view-name" aria-live="polite">Жалпы көрініс</span></button>
+    <button type="button" data-view-step="1" aria-label="Келесі көрініс"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button>
   </div>
 
   <div class="campus-info glass" id="campus-info" hidden>
@@ -188,7 +198,7 @@
     <div class="footer-bottom"><span>© <span data-year>2026</span> Білім-Инновация лицей-интернаты, Қостанай</span><span>«Білім-Инновация» ХҚҚ</span><span>Аудан картасы: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></span></div>
   </div>
 </footer>
-<script src="js/main.js?v=f427fa0f"></script>
+<script src="js/main.js?v=183a1aab"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
 <script src="js/floors.js?v=bd67d3ab"></script>
@@ -197,7 +207,7 @@
 <script src="js/student.js?v=8cc95bf9"></script>
 <script src="js/surfaces.js?v=b876aab7"></script>
 <script src="js/vehicles.js?v=aea8c6d5"></script>
-<script src="js/campus.js?v=0a8c87b3"></script>
+<script src="js/campus.js?v=298f9d52"></script>
 <script>BILCampus.init(document.getElementById("campus-canvas"));</script>
 </body>
 </html>

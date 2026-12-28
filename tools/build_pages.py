@@ -176,15 +176,24 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
   <div id="campus-canvas"></div>
   <div class="campus-tip" id="campus-tip" hidden></div>
 
-  <div class="view-switch glass" role="group" aria-label="Ракурс">
-    <button type="button" data-view-step="-1" aria-label="Алдыңғы ракурс">{icon("chevron-left")}</button>
-    <span id="view-name" aria-live="polite">Жалпы көрініс</span>
-    <button type="button" data-view-step="1" aria-label="Келесі ракурс">{icon("chevron-right")}</button>
+  <div class="sheet glass" id="view-list">
+    <div class="sheet-row"><h2>Көріністер</h2><button type="button" class="sheet-close" data-sheet-close aria-label="Жабу">{icon("x")}</button></div>
+    <div class="view-grid"></div>
   </div>
 
-  <div class="campus-panel glass" id="campus-panel">
-    <div class="panel-row"><h2><label for="time-slider">Тәулік уақыты</label></h2><output id="time-label" for="time-slider">12:00</output></div>
-    <div class="panel-row">{icon("sunrise")}<input type="range" id="time-slider" min="0" max="23.99" step="0.25" value="12">{icon("moon")}</div>
+  <div class="sheet glass" id="tools-list">
+    <button type="button" id="btn-rooms" aria-pressed="false">{icon("door-open")}Кабинеттер</button>
+    <a href="walk.html">{icon("footprints")}Ішінде жүру</a>
+    <button type="button" data-sheet="campus-panel" aria-expanded="false" aria-controls="campus-panel">{icon("cloud-sun")}Мезгіл мен уақыт</button>
+  </div>
+
+  <div class="sheet glass" id="campus-panel">
+    <div class="sheet-row">
+      <output id="time-label" for="time-slider">12:00</output>
+      <button type="button" class="pill" id="btn-daynight"><span data-when="day">{icon("moon")}Түн</span><span data-when="night" hidden>{icon("sun")}Күндіз</span></button>
+      <button type="button" class="sheet-close" data-sheet-close aria-label="Жабу">{icon("x")}</button>
+    </div>
+    <div class="sheet-row">{icon("sunrise")}<input type="range" id="time-slider" aria-label="Тәулік уақыты" min="0" max="23.99" step="0.25" value="12">{icon("moon")}</div>
     <h2>Жыл мезгілі</h2>
     <div class="tiles">
       <button type="button" class="tile" data-season="">{icon("locate-fixed")}Нақты</button>
@@ -195,13 +204,14 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 
   <div class="floor-switch glass" id="floor-switch" role="group" aria-label="Қабат" hidden>
     <span>Қабат</span>
-''' + ''.join(f'    <button type="button" data-floor="{n}">{n}</button>\n' for n in range(1, 5)) + f'''  </div>
+''' + ''.join(f'    <button type="button" data-floor="{n}">{n}</button>\n' for n in range(1, 5)) + f'''    <button type="button" data-floor="0" aria-label="Кабинеттерді жабу">{icon("x")}</button>
+  </div>
 
-  <div class="campus-dock glass" role="group" aria-label="3D басқару">
-    <button type="button" id="btn-daynight"><span data-when="day">{icon("moon")}Түн</span><span data-when="night" hidden>{icon("sun")}Күндіз</span></button>
-    <button type="button" id="btn-rooms" aria-pressed="false">{icon("layout-grid")}Кабинеттер</button>
-    <a href="walk.html">{icon("footprints")}Ішінде жүру</a>
-    <button type="button" class="panel-toggle" aria-expanded="false" aria-controls="campus-panel">{icon("cloud-sun")}Мезгіл</button>
+  <button type="button" class="tools-open glass" data-sheet="tools-list" aria-expanded="false" aria-controls="tools-list" aria-label="Кабинеттер, ішінде жүру, мезгіл мен уақыт">{icon("menu")}</button>
+  <div class="view-switch glass" role="group" aria-label="Көрініс">
+    <button type="button" data-view-step="-1" aria-label="Алдыңғы көрініс">{icon("chevron-left")}</button>
+    <button type="button" class="view-open" data-sheet="view-list" aria-expanded="false" aria-controls="view-list">{icon("layout-grid")}<span id="view-name" aria-live="polite">Жалпы көрініс</span></button>
+    <button type="button" data-view-step="1" aria-label="Келесі көрініс">{icon("chevron-right")}</button>
   </div>
 
   <div class="campus-info glass" id="campus-info" hidden>
@@ -273,6 +283,7 @@ write('index.html', index_body,
       'Білім-Инновация лицейі — Қостанай',
       'Қостанайдағы Білім-Инновация лицей-интернаты: лицейдің 3D моделі, мектеп өмірі, ұстаздар және түсу туралы ақпарат.',
       scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
+
 
 # ---------------------------------------------------------------- walk-through
 def dialog(id, title, body):
