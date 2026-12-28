@@ -196,7 +196,7 @@ a.card-img:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 /* ---------- Teachers ---------- */
 .people { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 .person { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.person img { aspect-ratio: 4/5; object-fit: cover; width: 100%; background: var(--bg-soft); }
+.person img { height: auto; aspect-ratio: 4/5; object-fit: cover; width: 100%; background: var(--bg-soft); }
 .person div { padding: 12px 14px 16px; }
 .person b { display: block; color: var(--ink); line-height: 1.25; }
 .person span { font-size: .88rem; color: var(--muted); }
