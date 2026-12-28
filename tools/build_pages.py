@@ -299,7 +299,7 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
     <a class="glass" href="index.html" aria-label="Басты бетке оралу">{icon("chevron-left")}<span>Басты бет</span></a>
     <h1 class="glass" id="walk-where" aria-live="polite">Басты кіреберіс</h1>
   </div>
-  <p class="walk-help glass">Жүру: W A S D немесе көрсеткілер, жүгіру: Shift. Айналып қарау: көріністі тінтуірмен сүйреңіз. Мектепке басты есіктен кіресіз.</p>
+  <p class="walk-help glass">Жүру: W A S D немесе көрсеткілер, жүгіру: Shift. Айналып қарау: көріністі тінтуірмен сүйреңіз. Мектепке басты есіктен кіресіз, қалаға басты қақпаның ашық есігінен шығасыз.</p>
   <div class="walk-pad" aria-label="Жүру батырмалары">
     <button type="button" class="glass" data-walk="f" aria-label="Алға">{icon("chevron-up")}</button>
     <button type="button" class="glass" data-walk="l" aria-label="Солға">{icon("chevron-left")}</button>

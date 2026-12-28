@@ -52,10 +52,10 @@
     const list = $('place-list');
     const drawPlaces = () => {
         const q = $('place-search').value.trim().toLowerCase(), found = W.places().filter(p => !p.quiet && !/^T\d+$/.test(p.name)).filter(p => !q || placeText(p).toLowerCase().includes(q));
-        list.replaceChildren(...[0, 1, 2, 3, 4].flatMap(f => {
-            const here = found.filter(p => p.f === f).sort((a, b) => a.name.localeCompare(b.name, 'kk', { numeric: true }));
-            if (f === 0) here.sort((a, b) => W.places().indexOf(a) - W.places().indexOf(b));
-            return here.length ? [el('h3', { textContent: f ? f + '-қабат' : 'Аула' }), el('div', { className: 'place-group' }, ...here.map(p => {
+        list.replaceChildren(...[0, 'town', 1, 2, 3, 4].flatMap(f => {
+            const here = found.filter(p => (p.town ? 'town' : p.f) === f).sort((a, b) => a.name.localeCompare(b.name, 'kk', { numeric: true }));
+            if (!here[0]?.f) here.sort((a, b) => W.places().indexOf(a) - W.places().indexOf(b));
+            return here.length ? [el('h3', { textContent: f === 'town' ? 'Қала' : f ? f + '-қабат' : 'Аула' }), el('div', { className: 'place-group' }, ...here.map(p => {
                 const b = el('button', { type: 'button', textContent: p.name });
                 b.addEventListener('click', () => { if (W.goTo(p.id)) $('dlg-places').close(); });
                 return b;
