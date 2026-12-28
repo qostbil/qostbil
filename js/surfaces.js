@@ -91,19 +91,20 @@ function detailTexture() {
 }
 
 // grain/stain/crack/patch = strength 0..1; joint = [panel width, panel height, joint width] in metres;
+// bump = relief of the grain (stones about 2 cm), only for level surfaces;
 // flat = always seen from above (ground, roofs), otherwise the projection follows the wall
 // Wall cracks stay barely visible on purpose: the buildings are clad and in good repair.
 const KINDS = {
-    asphalt:  { flat: true, grain: 0.55, stain: 0.7, crack: 0.3, patch: 0.3 },
-    concrete: { grain: 0.25, stain: 0.4, crack: 0.25, joint: [1, 1, 0.02] },
-    ground:   { flat: true, grain: 0.5, stain: 0.75 },
+    asphalt:  { flat: true, bump: 2.2, grain: 0.55, stain: 0.7, crack: 0.3, patch: 0.3 },
+    concrete: { bump: 0.8, grain: 0.25, stain: 0.4, crack: 0.25, joint: [1, 1, 0.02] },
+    ground:   { flat: true, bump: 2.2, grain: 0.5, stain: 0.75 },
     roof:     { flat: true, grain: 0.2, stain: 0.45 },
     panel:    { grain: 0.06, stain: 0.2, joint: [1, 0.3, 0.014] },  // facade cassettes, measured on images/gallery/school.jpg
     plaster:  { grain: 0.12, stain: 0.4, crack: 0.06 }
 };
 
 let detail = null;
-function apply(mat, kind) {
+function apply(mat, kind, relief) {
     const k = KINDS[kind], n = v => v.toFixed(4);
     detail = detail || { value: detailTexture() };
     mat.onBeforeCompile = sh => {
@@ -129,6 +130,11 @@ function apply(mat, kind) {
                 diffuseColor.rgb *= sTone;`)
             .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
                 roughnessFactor = clamp(roughnessFactor + 0.25 * sGrain + 0.3 * sStain, 0.05, 1.0);`);
+        // The slope of the grain tilts the normal; far away the mipmaps even it out by themselves
+        if (relief && k.bump) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+                vec2 sSlope = vec2(texture2D(surfTex, (vSurf + vec2(0.009, 0.0)) / 2.3).r, texture2D(surfTex, (vSurf + vec2(0.0, 0.009)) / 2.3).r) - 0.5 - sGrain;
+                float sLevel = smoothstep(0.7, 0.9, dot(normal, viewMatrix[1].xyz));
+                normal = normalize(normal - ${n(k.bump)} * sLevel * (viewMatrix * vec4(sSlope.x, 0.0, sSlope.y, 0.0)).xyz);`);
     };
     mat.customProgramCacheKey = () => 'surface-' + kind;
     mat.extensions = { derivatives: true };  // fwidth on WebGL 1
