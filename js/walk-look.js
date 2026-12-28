@@ -8,7 +8,7 @@ window.BILLook = (() => {
     function clean(look, place) {
         const W = place.x1 - place.x0, D = place.z1 - place.z0, src = look && typeof look === 'object' ? look : {};
         const color = c => (HEX.test(c) ? c : null);
-        const items = (Array.isArray(src.items) ? src.items : []).slice(0, 150).filter(it => it && ['box', 'table', 'chair'].includes(it.type)).map(it => ({
+        const items = (Array.isArray(src.items) ? src.items : []).slice(0, 400).filter(it => it && ['box', 'table', 'chair'].includes(it.type)).map(it => ({
             type: it.type, color: color(it.color) || '#c49a6c', turn: [90, 180, 270].includes(it.turn) ? it.turn : 0,
             x: num(it.x, 0, W), z: num(it.z, 0, D), y: num(it.y, 0, 5),
             w: num(it.w, 0.02, 20), d: num(it.d, 0.02, 20), h: num(it.h, 0.02, 5)

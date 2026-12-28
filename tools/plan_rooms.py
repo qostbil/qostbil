@@ -2,7 +2,7 @@
 
 Rooms are the spec's rectangles; walls are whatever the building leaves between them. Doors come from the
 spec too (read off the plans by eye). Windows are read off the plan photos (tools/floorplans/floorN.png): each photo
-is straightened to the building's size, and where an outer wall has a gap on the plan, there is a window.
+is straightened to the building's size, and where an outer wall has a gap on the plan, there is a window (block2: see widen).
 Writes js/floors.js. Run: python3 tools/plan_rooms.py
 """
 import json, os, sys
@@ -16,6 +16,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 RES = 10                        # grid cells per metre
 PX = 20                         # straightened photo, pixels per metre
 OUTER = {'block1': 0.6, 'addition': 0.5, 'block2': 0.6}
+WINDOW_W = 2.0      # block2, measured on the facade photo against the 12.75 m height of its four floors
 # block2's west side behind the connecting block on floors 1-2 (metres from its top): no windows there
 HIDDEN_W = (S.ORIGIN['addition'][1] - S.ORIGIN['block2'][1], S.ORIGIN['addition'][1] - S.ORIGIN['block2'][1] + S.SIZE['addition'][1])
 
@@ -76,6 +77,20 @@ def faces(ra, rb, lim=0.85):
 
 
 def contains(big, small): return big[0] <= small[0] and big[1] <= small[1] and big[2] >= small[2] and big[3] >= small[3]
+
+
+def widen(found, rects, W, side):
+    """The plan is a sketch as far as windows go. On the facade photo block2's windows are all about WINDOW_W wide, so
+    the plan's full windows grow to that around their centre, inside their room and with a pier to the next one."""
+    out = []
+    for i, (a0, a1) in enumerate(found):
+        c = (a0 + a1) / 2
+        room = [r for r in rects if r[1] < c < r[3] and (r[0] < 0.8 if side == 'W' else r[2] > W - 0.8)]
+        lo = max([r[1] + 0.2 for r in room] + ([(found[i - 1][1] + a0) / 2 + 0.25] if i else []), default=a0)
+        hi = min([r[3] - 0.2 for r in room] + ([(a1 + found[i + 1][0]) / 2 - 0.25] if i + 1 < len(found) else []), default=a1)
+        if a1 - a0 >= 1.35: a0, a1 = min(a0, max(lo, c - WINDOW_W / 2)), max(a1, min(hi, c + WINDOW_W / 2))
+        out.append((round(a0 / 0.05) * 0.05, round(a1 / 0.05) * 0.05))
+    return out
 
 
 def build(f, k):
@@ -139,9 +154,10 @@ def build(f, k):
         L = W if side in 'NS' else D; step = 0.05; ts = np.arange(0, L, step)
         band = {'N': (0.15, 0.45), 'S': (D - 0.45, D - 0.15), 'W': (0.15, 0.45), 'E': (W - 0.45, W - 0.15)}[side]
         pres = [sample(mask, u, band[0], u + step, band[1]) if side in 'NS' else sample(mask, band[0], u, band[1], u + step) for u in ts]
-        for a0, a1 in gaps(pres, step, 0.5, 4.5, close=0.1):
-            if a0 < 0.4 or a1 > L - 0.4: continue
-            if k == 'block2' and side == 'W' and f <= 2 and HIDDEN_W[0] - 0.5 < a0 < HIDDEN_W[1]: continue
+        found = [g for g in gaps(pres, step, 0.5, 4.5, close=0.1) if g[0] >= 0.4 and g[1] <= L - 0.4]
+        if k == 'block2' and side == 'W' and f <= 2: found = [g for g in found if not HIDDEN_W[0] - 0.5 < g[0] < HIDDEN_W[1]]
+        if k == 'block2': found = widen(found, [rc for _, rc in rects], W, side)
+        for a0, a1 in found:
             if side == 'N': r = [a0, 0, a1 - a0, t]
             elif side == 'S': r = [a0, D - t, a1 - a0, t]
             elif side == 'W': r = [0, a0, t, a1 - a0]

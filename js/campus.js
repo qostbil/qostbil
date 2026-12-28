@@ -2616,14 +2616,46 @@ function cutBox(box, hole) {
     return (w > d ? [[x, z, hx - x, d], [hx + hw, z, x + w - hx - hw, d]] : [[x, z, w, hz - z], [x, hz + hd, w, z + d - hz - hd]]).filter(r => r[2] > 0.05 && r[3] > 0.05);
 }
 
+// frame of a window seen from inside: border, a bar under the top third, and a narrow sash; [x, y, z, w, h, d]
+function windowBars([x, z, w, d], y0, y1) {
+    const along = w > d, L = Math.max(w, d), T = 0.07, H = y1 - y0, split = y0 + H * 0.66, sash = -L / 2 + L * 0.3;
+    const bar = (s, y, len, h) => (along ? [x + w / 2 + s, y, z + d / 2, len, h, 0.1] : [x + w / 2, y, z + d / 2 + s, 0.1, h, len]);
+    const out = [bar(0, y0 + T / 2, L, T), bar(0, y1 - T / 2, L, T), bar(-L / 2 + T / 2, y0 + H / 2, T, H), bar(L / 2 - T / 2, y0 + H / 2, T, H)];
+    if (L > 0.9) out.push(bar(0, split, L, T), bar(sash, (y0 + split) / 2, T, split - y0));
+    return out;
+}
+
+// the outer cladding of one floor, seen through the windows of the other wings: dark, orange between the windows
+function facade(k, p, sill, winTop, H) {
+    const c = campusConfig[k], W = c.width, D = c.depth, T = 0.05, dark = [], orange = [];
+    const holes = p.doors.concat(SHELLS.filter(o => o !== k).map(o => {
+        const b = campusConfig[o];
+        return [b.posX - c.posX - b.width / 2 - 0.2, b.posZ - c.posZ - b.depth / 2 - 0.2, b.width + 0.4, b.depth + 0.4];
+    }));
+    const sides = [[-W / 2, -D / 2 - T, W, T], [-W / 2, D / 2, W, T], [-W / 2 - T, -D / 2, T, D], [W / 2, -D / 2, T, D]];
+    const cut = (r, list) => list.reduce((rs, h) => rs.flatMap(q => cutBox(q, h)), [r]);
+    const grow = ([x, z, w, d]) => (w > d ? [x, z - 0.4, w, d + 0.8] : [x - 0.4, z, w + 0.8, d]);
+    const put = (list, y0, y1) => ([x, z, w, d]) => list.push([x + w / 2, (y0 + y1) / 2, z + d / 2, w, y1 - y0, d]);
+    sides.forEach(r => {
+        const free = cut(r, holes.map(grow));
+        free.forEach(put(dark, -0.2, sill));
+        free.forEach(put(dark, winTop, H - 0.2));
+        free.flatMap(q => cut(q, p.windows.map(grow))).forEach(put(orange, sill, winTop));
+    });
+    return { dark, orange };
+}
+
 // one floor of one building as a group in building coordinates; walk = full-height walls and ceilings
 function buildFloor(f, k, walk, bare = []) {     // bare = ids of rooms without the automatic furniture
     const p = BIL_FLOORS[f][k], cfg = campusConfig[k], g = new THREE.Group();
     const H = FLOOR_H[k], base = (f - 1) * H + 0.2, top = f >= TOP_FLOOR[k];
-    const WALL_H = walk ? H - 0.2 : 2.4, SILL = 0.9, WIN_TOP = walk ? Math.min(H - 0.6, 3.0) : WALL_H, DOOR_H = 2.1;
+    // block2: ceilings as written on the plans (h = 2.95), windows 1.85 m high as on the facade photo
+    const WALL_H = !walk ? 2.4 : k === 'block2' ? 2.95 : H - 0.2, SILL = 0.9, DOOR_H = 2.1;
+    const WIN_TOP = !walk ? WALL_H : k === 'block2' ? SILL + 1.85 : Math.min(H - 0.6, 3.0);
     const names = window.BIL_ROOM_NAMES || {};
     if (!mats.stair) mats.stair = new THREE.MeshStandardMaterial({ color: 0x8c939c, roughness: 0.9 });
     if (!mats.doorLeaf) mats.doorLeaf = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.7 });
+    if (!mats.clearGlass) mats.clearGlass = new THREE.MeshStandardMaterial({ color: 0xcfe4f2, roughness: 0.1, transparent: true, opacity: 0.12, depthWrite: false });
     if (!mats.ceiling) mats.ceiling = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.9 });
     const unit = new THREE.BoxGeometry(1, 1, 1);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
@@ -2671,19 +2703,31 @@ function buildFloor(f, k, walk, bare = []) {     // bare = ids of rooms without 
         below.position.y = (base - 0.2) / 2;
         g.add(below);
     }
-    if (walk && top) {
-        const ceil = new THREE.Mesh(new THREE.BoxGeometry(cfg.width, 0.2, cfg.depth), mats.ceiling);
-        ceil.position.y = base + H - 0.1;
-        g.add(ceil);
-    }
+    // the ceiling of the floor below hangs under the slab, with the same holes for the stairs
+    const ceilings = (y0, y1, list) => g.add(boxes(list, mats.ceiling, ([x0, z0, x1, z1]) => box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0)));
+    if (walk && f > 1) ceilings(base - H + WALL_H - 0.01, base - 0.2, parts);
+    if (walk && top) ceilings(base + WALL_H, base + H, [[-cfg.width / 2, -cfg.depth / 2, cfg.width / 2, cfg.depth / 2]]);
 
     g.add(boxes(walls, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + WALL_H / 2, z + d / 2, w, WALL_H, d)));
     // windows: wall below the sill, glass, wall above
     g.add(boxes(p.windows, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + SILL / 2, z + d / 2, w, SILL, d)));
-    g.add(boxes(p.windows, mats.glass, ([x, z, w, d]) => {
+    const panes = boxes(p.windows, walk ? mats.clearGlass : mats.glass, ([x, z, w, d]) => {
         const along = w > d;
         box(x + w / 2, base + (SILL + WIN_TOP) / 2, z + d / 2, along ? w : 0.08, WIN_TOP - SILL, along ? 0.08 : d);
-    }));
+    });
+    g.add(panes);
+    if (walk) {
+        panes.castShadow = panes.receiveShadow = false;             // daylight comes in
+        g.add(boxes(p.windows.flatMap(r => windowBars(r, SILL, WIN_TOP)), mats.whiteTrim, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
+        const skin = facade(k, p, SILL, WIN_TOP, H);
+        g.add(boxes(skin.dark, mats.panelBlack, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
+        g.add(boxes(skin.orange, mats.panelOrange, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
+        if (k === 'block2' && top) {
+            const roof = new THREE.Mesh(createHippedRoofGeometry(cfg.width + 0.8, 4.2, cfg.depth + 0.8, 4.5), mats.redHippedRoof);
+            roof.position.y = base + H + 0.01;
+            g.add(roof);
+        }
+    }
     if (WALL_H > WIN_TOP) g.add(boxes(p.windows, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + (WIN_TOP + WALL_H) / 2, z + d / 2, w, WALL_H - WIN_TOP, d)));
     // doors: lintel over the opening, leaf standing open about 70 degrees from its hinge
     g.add(boxes(p.doors, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + (DOOR_H + WALL_H) / 2, z + d / 2, w, WALL_H - DOOR_H, d)));
@@ -2975,10 +3019,11 @@ function addWalkFloor(f, k) {
 }
 
 // ---- looks: colours and furniture of one place, made from pupils' photos (js/walk-look.js checks the data) ----
-// null takes the look away
+// null goes back to the look the site comes with, or to none
 function applyLook(id, look) {
     const p = walkPlaces().find(q => q.id === id);
     if (!p) return false;
+    look = look || (window.BIL_ROOM_LOOKS || {})[id];               // the look the site comes with (js/room-looks.js)
     const old = walk.looks[id];
     if (old) { scene.remove(old.group); disposeGroup(old.group); delete walk.looks[id]; }
     if (look) {
@@ -2996,7 +3041,7 @@ function applyLook(id, look) {
             mesh.frustumCulled = false;                         // r128 culls instances by the unit box
             group.add(mesh);
         });
-        const solids = parts.filter(it => it.solid && it.y < 1.2).map(it => [p.x0 + it.x - it.w / 2, p.z0 + it.z - it.d / 2, it.w, it.d]);
+        const solids = parts.filter(it => it.solid && it.y < 1.2 && it.y + it.h > 0.1).map(it => [p.x0 + it.x - it.w / 2, p.z0 + it.z - it.d / 2, it.w, it.d]);
         walk.looks[id] = { f: p.f, group, solids, bare: !!p.k && !L.keep_furniture };
         scene.add(group);
     }
@@ -3069,6 +3114,7 @@ function startWalk() {
     walk.lamp = new THREE.AmbientLight(0xfff4e2, 0.2);          // the lights are on inside
     scene.add(walk.lamp);
     Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).forEach(k => addWalkFloor(+f, k)));
+    Object.keys(window.BIL_ROOM_LOOKS || {}).forEach(id => applyLook(id, null));
     walkTo('Y-entrance');
     setupWalkControls();
 }
