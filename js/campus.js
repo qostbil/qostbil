@@ -2137,14 +2137,20 @@ function updateHud(env, elev) {
     const isNight = elev < -4;
     const dn = $('btn-daynight');
     if (dn) {
-        dn.textContent = isNight ? '☀️ Күндіз' : '🌙 Түн';
+        dn.querySelectorAll('[data-when]').forEach(e => { e.hidden = (e.dataset.when === 'night') !== isNight; });
         dn.setAttribute('aria-label', isNight ? 'Күндізгі көрініске ауысу' : 'Түнгі көрініске ауысу');
     }
     const live = state.hourOverride == null && !state.seasonOverride && state.rainOverride == null;
     const rainBtn = $('btn-rain');
     if (rainBtn) { rainBtn.setAttribute('aria-pressed', state.raining); rainBtn.classList.toggle('is-active', state.raining); }
     if ($('env-live')) $('env-live').hidden = live;
-    if ($('time-slider') && state.hourOverride == null) $('time-slider').value = env.parts.h + env.parts.min / 60;
+    const slider = $('time-slider');
+    if (slider) {
+        const hour = state.hourOverride != null ? state.hourOverride : env.parts.h + env.parts.min / 60, min = Math.floor(hour * 60 + 1e-6);
+        slider.value = hour;
+        slider.style.setProperty('--fill', slider.value / slider.max * 100 + '%');
+        $('time-label').textContent = [Math.floor(min / 60), min % 60].map(n => String(n).padStart(2, '0')).join(':');
+    }
     document.querySelectorAll('[data-season]').forEach(b => b.classList.toggle('is-active', b.dataset.season === (state.seasonOverride || '')));
 }
 
@@ -3327,8 +3333,8 @@ function init(el, opts = {}) {
 
     const w = container.clientWidth, h = container.clientHeight;
     camera = new THREE.PerspectiveCamera(45, w / h, 1, 2200);
-    const startView = w < 700 ? [[0, 105, 150]] : [[0, 85, 120]];
-    camera.position.set(...startView[0]);
+    fitCamera(w, h);
+    camera.position.set(...VIEWS[0].pos);
     targetCamPos.copy(camera.position);
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true }); // log depth stops thin road markings flickering
@@ -3378,11 +3384,17 @@ function init(el, opts = {}) {
     requestAnimationFrame(animate);
 }
 
+// tall phone screens get a wider angle, so the views keep the width they were composed for (3:4)
+function fitCamera(w, h) {
+    camera.aspect = w / h;
+    if (!walk.on) camera.fov = 2 * Math.atan(Math.tan(Math.PI / 8) * Math.max(1, 0.75 / camera.aspect)) * 180 / Math.PI;
+    camera.updateProjectionMatrix();
+}
+
 function onResize() {
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    fitCamera(w, h);
     renderer.setSize(w, h);
 }
 

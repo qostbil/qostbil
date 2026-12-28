@@ -12,6 +12,12 @@ ADDRESS = 'Қостанай қ., Қобыланды батыр даңғылы, 3
 GIS = 'https://2gis.kz/kostanaj/firm/70000001035018317'
 INSTA = 'https://www.instagram.com/bil.qostanay/'
 
+def icon(name):
+    # Lucide icons (ISC licence, tools/icons/LICENSE), inlined so they take the text colour
+    with open(os.path.join(OUT, 'tools', 'icons', name + '.svg'), encoding='utf8') as f:
+        svg = re.sub(r'<!--.*?-->|\sclass="[^"]*"', '', f.read(), flags=re.S)
+    return re.sub(r'\s+', ' ', svg).strip().replace('> <', '><').replace('<svg', '<svg class="i" aria-hidden="true"', 1)
+
 def head(title, desc, extra=''):
     return f'''<!DOCTYPE html>
 <html lang="kk">
@@ -32,8 +38,8 @@ def head(title, desc, extra=''):
 <header class="site-header">
   <div class="container">
     <a class="brand" href="index.html">
-      <span class="brand-badge"><img src="images/logo.png" alt=""></span>
-      <span><span class="brand-name">Білім-Инновация</span><br><span class="brand-city">Лицей-интернаты · Қостанай</span></span>
+      <img src="images/logo.png" alt="" width="38" height="35">
+      <span class="brand-name">Білім-Инновация</span>
     </a>
     <button class="nav-toggle" aria-label="Мәзір" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <ul class="nav" id="nav">
@@ -95,11 +101,11 @@ def page_hero(title, text, crumb):
 </section>
 '''
 
-CTA = '''<section class="section">
+CTA = f'''<section class="section">
   <div class="container">
     <div class="cta">
       <div><h2>Біздің отбасымызға қосылғыңыз келе ме?</h2><p>Түсу емтиханы, құжаттар және мерзімдер туралы толық ақпарат.</p></div>
-      <a class="btn" href="admission.html">Түсу туралы →</a>
+      <a class="btn" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
     </div>
   </div>
 </section>
@@ -112,7 +118,10 @@ def bust(page):
             return m.group(1) + m.group(2) + '?v=' + hashlib.md5(f.read()).hexdigest()[:8] + '"'
     return re.sub(r'((?:src|href)=")((?:js|css)/[\w.-]+\.(?:js|css))"', ver, page)
 
+EMOJI = re.compile('[\u2190-\u21ff\u25a0-\u2763\u2765-\u2bff\U0001f000-\U0001faff]')  # all but the heart of the «I ❤ BIL» sign
+
 def write(name, body, title, desc, extra_head='', scripts=''):
+    assert not EMOJI.search(body), f'{name}: use icon() instead of ' + EMOJI.search(body).group()
     with open(os.path.join(OUT, name), 'w') as f:
         f.write(bust(head(title, desc, extra_head) + '<main id="main">\n' + body + '</main>\n' + FOOT + scripts + '</body>\n</html>\n'))
 
@@ -159,60 +168,56 @@ GALLERY = [
 ]
 
 # ---------------------------------------------------------------- index
-index_body = '''<section class="campus" aria-label="Лицейдің 3D моделі">
+SEASONS = [('winter', 'snowflake', 'Қыс'), ('spring', 'sprout', 'Көктем'), ('summer', 'sun', 'Жаз'), ('autumn', 'leaf', 'Күз')]
+
+index_body = f'''<section class="campus" aria-label="Лицейдің 3D моделі">
   <div id="campus-canvas"></div>
   <div class="campus-tip" id="campus-tip" hidden></div>
 
-  <div class="campus-toolbar">
-    <div class="view-switch glass" role="group" aria-label="Ракурс">
-      <button type="button" data-view-step="-1" aria-label="Алдыңғы ракурс">‹</button>
-      <span id="view-name" aria-live="polite">Жалпы көрініс</span>
-      <button type="button" data-view-step="1" aria-label="Келесі ракурс">›</button>
-    </div>
-    <button type="button" class="chip glass" id="btn-daynight">🌙 Түн</button>
-    <button type="button" class="chip glass" id="btn-rooms" aria-pressed="false">🏫 Кабинеттер</button>
-    <a class="chip glass" href="walk.html">🚶 Ішінде жүру</a>
-    <div class="floor-switch glass" id="floor-switch" role="group" aria-label="Қабат" hidden>
-      <span>Қабат:</span>
-      <button type="button" class="chip" data-floor="1">1</button>
-      <button type="button" class="chip" data-floor="2">2</button>
-      <button type="button" class="chip" data-floor="3">3</button>
-      <button type="button" class="chip" data-floor="4">4</button>
-    </div>
-    <button type="button" class="chip glass panel-toggle" aria-expanded="false" aria-controls="campus-panel" aria-label="Уақыт пен мезгіл">⚙</button>
-    <button type="button" class="chip glass" id="env-live" hidden>⟲ Нақты уақыт</button>
+  <div class="view-switch glass" role="group" aria-label="Ракурс">
+    <button type="button" data-view-step="-1" aria-label="Алдыңғы ракурс">{icon("chevron-left")}</button>
+    <span id="view-name" aria-live="polite">Жалпы көрініс</span>
+    <button type="button" data-view-step="1" aria-label="Келесі ракурс">{icon("chevron-right")}</button>
   </div>
+
   <div class="campus-panel glass" id="campus-panel">
-    <h2><label for="time-slider">Тәулік уақыты</label></h2>
-    <input type="range" id="time-slider" min="0" max="23.99" step="0.25" value="12">
+    <div class="panel-row"><h2><label for="time-slider">Тәулік уақыты</label></h2><output id="time-label" for="time-slider">12:00</output></div>
+    <div class="panel-row">{icon("sunrise")}<input type="range" id="time-slider" min="0" max="23.99" step="0.25" value="12">{icon("moon")}</div>
     <h2>Жыл мезгілі</h2>
-    <div class="chips">
-      <button class="chip" data-season="">Нақты</button>
-      <button class="chip" data-season="winter">❄️ Қыс</button>
-      <button class="chip" data-season="spring">🌱 Көктем</button>
-      <button class="chip" data-season="summer">☀️ Жаз</button>
-      <button class="chip" data-season="autumn">🍂 Күз</button>
-      <button class="chip" id="btn-rain" aria-pressed="false">🌧 Жаңбыр</button>
+    <div class="tiles">
+      <button type="button" class="tile" data-season="">{icon("locate-fixed")}Нақты</button>
+''' + ''.join(f'      <button type="button" class="tile" data-season="{k}">{icon(i)}{t}</button>\n' for k, i, t in SEASONS) + f'''      <button type="button" class="tile" id="btn-rain" aria-pressed="false">{icon("cloud-rain")}Жаңбыр</button>
     </div>
+    <button type="button" class="panel-live" id="env-live" hidden>{icon("rotate-ccw")}Нақты уақытқа қайту</button>
+  </div>
+
+  <div class="floor-switch glass" id="floor-switch" role="group" aria-label="Қабат" hidden>
+    <span>Қабат</span>
+''' + ''.join(f'    <button type="button" data-floor="{n}">{n}</button>\n' for n in range(1, 5)) + f'''  </div>
+
+  <div class="campus-dock glass" role="group" aria-label="3D басқару">
+    <button type="button" id="btn-daynight"><span data-when="day">{icon("moon")}Түн</span><span data-when="night" hidden>{icon("sun")}Күндіз</span></button>
+    <button type="button" id="btn-rooms" aria-pressed="false">{icon("layout-grid")}Кабинеттер</button>
+    <a href="walk.html">{icon("footprints")}Ішінде жүру</a>
+    <button type="button" class="panel-toggle" aria-expanded="false" aria-controls="campus-panel">{icon("cloud-sun")}Мезгіл</button>
   </div>
 
   <div class="campus-info glass" id="campus-info" hidden>
-    <button class="close" data-info-close aria-label="Жабу">✕</button>
+    <button class="close" data-info-close aria-label="Жабу">{icon("x")}</button>
     <img data-info-img alt="" hidden>
     <div class="body">
       <h3 data-info-title></h3>
       <p data-info-text></p>
-      <a data-info-link href="#">Толығырақ →</a>
+      <a data-info-link href="#">Толығырақ {icon("arrow-right")}</a>
     </div>
   </div>
 
-  <div class="campus-intro glass">
-    <span class="eyebrow">Қостанай · Лицей-интернат</span>
+  <div class="campus-intro">
     <h1>Білім-Инновация лицейі</h1>
-    <p>Дарынды балаларға арналған тегін лицей-интернат: сапалы білім, үш тілде оқыту, олимпиадалық дәстүр және жайлы жатақхана.</p>
+    <p>Дарынды балаларға арналған тегін <span style="white-space:nowrap">лицей-интернат</span><span class="wide-only">: сапалы білім, үш тілде оқыту, олимпиадалық дәстүр және жайлы жатақхана</span>.</p>
     <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды — суретте лицейдің басты кіреберісі.</p>
     <div class="actions">
-      <a class="btn btn-primary" href="admission.html">Түсу туралы</a>
+      <a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
       <a class="btn btn-light" href="life.html">Мектеп өмірі</a>
     </div>
   </div>
@@ -268,18 +273,18 @@ write('index.html', index_body,
       scripts='<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
 
 # ---------------------------------------------------------------- walk-through
-walk_body = '''<section class="campus walk" aria-label="Мектеп ішінде жүру">
+walk_body = f'''<section class="campus walk" aria-label="Мектеп ішінде жүру">
   <div id="campus-canvas"></div>
-  <div class="campus-toolbar">
-    <a class="chip glass" href="index.html">‹ Аумаққа оралу</a>
-    <span class="chip glass" id="walk-where" aria-live="polite">1-қабат</span>
+  <div class="walk-bar">
+    <a class="glass" href="index.html">{icon("chevron-left")}Аумаққа оралу</a>
+    <span class="glass" id="walk-where" aria-live="polite">1-қабат</span>
   </div>
   <p class="walk-help glass">Жүру: W A S D немесе көрсеткілер, жүгіру: Shift. Айналып қарау: суретті басып, тінтуірді жылжытыңыз (Esc шығады). Баспалдақпен жоғары-төмен көтеріле аласыз.</p>
   <div class="walk-pad" aria-label="Жүру батырмалары">
-    <button type="button" data-walk="f" aria-label="Алға">▲</button>
-    <button type="button" data-walk="l" aria-label="Солға">◀</button>
-    <button type="button" data-walk="b" aria-label="Артқа">▼</button>
-    <button type="button" data-walk="r" aria-label="Оңға">▶</button>
+    <button type="button" class="glass" data-walk="f" aria-label="Алға">{icon("chevron-up")}</button>
+    <button type="button" class="glass" data-walk="l" aria-label="Солға">{icon("chevron-left")}</button>
+    <button type="button" class="glass" data-walk="b" aria-label="Артқа">{icon("chevron-down")}</button>
+    <button type="button" class="glass" data-walk="r" aria-label="Оңға">{icon("chevron-right")}</button>
   </div>
 </section>
 '''
@@ -290,12 +295,12 @@ write('walk.html', walk_body,
 
 # ---------------------------------------------------------------- about
 VALUES = [
-    ('👩‍🏫', 'Берілген ұстаздар', 'Педагогтарымыз әр оқушыға шын сенеді және оқудың бүкіл жолында қолдау көрсетеді.'),
-    ('🌟', 'Құндылыққа негізделген оқыту', 'Жалпыадамзаттық құндылықтар лицейдің оқу ортасына енгізілген.'),
-    ('👪', 'Отбасымен серіктестік', 'Ата-аналар — оқу үдерісінің сырттай бақылаушысы емес, белсенді қатысушысы.'),
-    ('🏆', 'Олимпиадалық қозғалыс', 'Облыстықтан халықаралыққа дейінгі олимпиадаларға дайындаудың бай дәстүрі.'),
-    ('🌍', 'Көптілділік', 'Оқу негізінен ағылшын тілінде, пәнге қарай қазақ және орыс тілдерінде жүреді.'),
-    ('🕊️', 'Еркін орта', 'Сенімге негізделген қарым-қатынас: әркім ойын еркін айтып, мектеп өміріне қатысады.'),
+    ('presentation', 'Берілген ұстаздар', 'Педагогтарымыз әр оқушыға шын сенеді және оқудың бүкіл жолында қолдау көрсетеді.'),
+    ('star', 'Құндылыққа негізделген оқыту', 'Жалпыадамзаттық құндылықтар лицейдің оқу ортасына енгізілген.'),
+    ('users', 'Отбасымен серіктестік', 'Ата-аналар — оқу үдерісінің сырттай бақылаушысы емес, белсенді қатысушысы.'),
+    ('trophy', 'Олимпиадалық қозғалыс', 'Облыстықтан халықаралыққа дейінгі олимпиадаларға дайындаудың бай дәстүрі.'),
+    ('globe', 'Көптілділік', 'Оқу негізінен ағылшын тілінде, пәнге қарай қазақ және орыс тілдерінде жүреді.'),
+    ('bird', 'Еркін орта', 'Сенімге негізделген қарым-қатынас: әркім ойын еркін айтып, мектеп өміріне қатысады.'),
 ]
 about_body = page_hero('Лицей туралы', '«Білім-Инновация» лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы') + '''
 <section class="section">
@@ -315,7 +320,7 @@ about_body = page_hero('Лицей туралы', '«Білім-Инноваци
   <div class="container">
     <div class="section-head center"><span class="eyebrow">Ұстанымдарымыз</span><h2>Неге бізді таңдайды</h2><p class="lead">Лицейдегі білім беру негізделген алты құндылық</p></div>
     <div class="grid grid-3">
-''' + ''.join(f'      <div class="card"><span class="icon" aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in VALUES) + '''    </div>
+''' + ''.join(f'      <div class="card"><span class="icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in VALUES) + '''    </div>
   </div>
 </section>
 
@@ -323,9 +328,9 @@ about_body = page_hero('Лицей туралы', '«Білім-Инноваци
   <div class="container">
     <div class="section-head"><span class="eyebrow">Тарих</span><h2>Біздің жол</h2><p class="lead">Елдегі ең үздік мектептердің біріне айналу жолы</p></div>
     <div class="grid grid-3">
-      <div class="card"><span class="icon" aria-hidden="true">📅</span><h3>Негізі қаланды</h3><p>«Білім-Инновация» лицейлер желісі 1992 жылы құрылды.</p></div>
-      <div class="card"><span class="icon" aria-hidden="true">🎓</span><h3>Өсу мен даму</h3><p>Ұзақ жылғы даму және үздік тәжірибелерді қолдану білім сапасын арттырып, желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.</p></div>
-      <div class="card"><span class="icon" aria-hidden="true">🌱</span><h3>Бүгін</h3><p>Бүгінде желіде Қазақстан бойынша 28 лицей бар, оларда 10 000-нан астам оқушы білім алады.</p></div>
+      <div class="card"><span class="icon">''' + icon('calendar') + '''</span><h3>Негізі қаланды</h3><p>«Білім-Инновация» лицейлер желісі 1992 жылы құрылды.</p></div>
+      <div class="card"><span class="icon">''' + icon('graduation-cap') + '''</span><h3>Өсу мен даму</h3><p>Ұзақ жылғы даму және үздік тәжірибелерді қолдану білім сапасын арттырып, желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.</p></div>
+      <div class="card"><span class="icon">''' + icon('sprout') + '''</span><h3>Бүгін</h3><p>Бүгінде желіде Қазақстан бойынша 28 лицей бар, оларда 10 000-нан астам оқушы білім алады.</p></div>
     </div>
   </div>
 </section>
@@ -413,7 +418,7 @@ admission_body = page_hero('Лицейге түсу', 'Конкурстық ір
   <div class="container">
     <div class="cta">
       <div><h2>Қабылдау комиссиясы</h2><p>Түсу туралы кез келген сұрақ бойынша хабарласыңыз · Дс–Жм: 09:00–18:00</p></div>
-      <a class="btn" href="''' + PHONE_HREF + '''">📞 ''' + PHONE + '''</a>
+      <a class="btn" href="''' + PHONE_HREF + '''">''' + icon('phone') + ''' ''' + PHONE + '''</a>
     </div>
   </div>
 </section>
@@ -423,27 +428,27 @@ write('admission.html', admission_body, 'Түсу — Білім-Инновац�
 
 # ---------------------------------------------------------------- life
 CLUBS = [
-    ('🎨', 'Шығармашылық клуб', 'Art Club үйірмесінде сурет салу дағдысын және шығармашылық ойлауды дамытасың.'),
-    ('🏆', 'Олимпиадаға дайындық', 'Ұнайтын пәніңді таңдап, өзің сияқты қызығатын достарыңмен бірге олимпиадаларға дайындаласың.'),
-    ('🎤', 'Дебат клубы', 'Шешендік өнер мен сыни ойлау дағдыларын дамытасың.'),
-    ('⚽', 'Спорт секциялары', 'Дене дағдыларыңды дамытып, жарыстарда лицей құрамасы атынан ойнайсың.'),
-    ('🤖', 'Робототехника', 'Бағдарламалауды және робот құрастыруды үйреніп, жарыстарға қатысасың.'),
-    ('🎙️', 'TED Talks', 'Көпшілік алдында сөйлеу дағдысын жетілдіріп, идеяларыңмен бөлісіп, тілді дамытасың.'),
+    ('palette', 'Шығармашылық клуб', 'Art Club үйірмесінде сурет салу дағдысын және шығармашылық ойлауды дамытасың.'),
+    ('trophy', 'Олимпиадаға дайындық', 'Ұнайтын пәніңді таңдап, өзің сияқты қызығатын достарыңмен бірге олимпиадаларға дайындаласың.'),
+    ('messages-square', 'Дебат клубы', 'Шешендік өнер мен сыни ойлау дағдыларын дамытасың.'),
+    ('dumbbell', 'Спорт секциялары', 'Дене дағдыларыңды дамытып, жарыстарда лицей құрамасы атынан ойнайсың.'),
+    ('bot', 'Робототехника', 'Бағдарламалауды және робот құрастыруды үйреніп, жарыстарға қатысасың.'),
+    ('mic', 'TED Talks', 'Көпшілік алдында сөйлеу дағдысын жетілдіріп, идеяларыңмен бөлісіп, тілді дамытасың.'),
 ]
 SUPPORT = [
-    ('👨‍👩‍👧', 'Бір отбасы', 'Лицейде достық пен өзара көмек атмосферасы бар. Жоғары сынып оқушылары кішілерге көмектеседі, ұстаздар әрқашан қолдауға дайын.'),
-    ('🧠', 'Психологиялық қолдау', 'Лицейде психолог бар: әр оқушы оған кез келген уақытта жүгіне алады.'),
-    ('🧭', 'Тәлімгер', 'Бір емес, бірнеше буын олимпиадашыларды тәрбиелеген тәжірибелі ұстаздар оқушыға жеңіске бағыт береді.'),
-    ('🍽️', 'Толыққанды тамақтану', 'Оқушылар нутрициолог құрастырған, барлық нормаға сай күніне алты рет тамақтанады.'),
-    ('🏥', 'Медицина және денсаулық', 'Медпункт дүйсенбіден жұмаға дейін 09:00–17:00 аралығында жұмыс істейді.'),
-    ('🏠', 'Жатақхана', 'Тұрақты тамақ, медицина қызметкерлері және тәртіпті қадағалайтын тәрбиешілер — басқа қалалық балаларға жайлы орта.'),
+    ('house', 'Бір отбасы', 'Лицейде достық пен өзара көмек атмосферасы бар. Жоғары сынып оқушылары кішілерге көмектеседі, ұстаздар әрқашан қолдауға дайын.'),
+    ('brain', 'Психологиялық қолдау', 'Лицейде психолог бар: әр оқушы оған кез келген уақытта жүгіне алады.'),
+    ('compass', 'Тәлімгер', 'Бір емес, бірнеше буын олимпиадашыларды тәрбиелеген тәжірибелі ұстаздар оқушыға жеңіске бағыт береді.'),
+    ('utensils', 'Толыққанды тамақтану', 'Оқушылар нутрициолог құрастырған, барлық нормаға сай күніне алты рет тамақтанады.'),
+    ('stethoscope', 'Медицина және денсаулық', 'Медпункт дүйсенбіден жұмаға дейін 09:00–17:00 аралығында жұмыс істейді.'),
+    ('bed-double', 'Жатақхана', 'Тұрақты тамақ, медицина қызметкерлері және тәртіпті қадағалайтын тәрбиешілер — басқа қалалық балаларға жайлы орта.'),
 ]
 life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, олимпиадалар, спорт және күндіз-түні қолдау.', 'Мектеп өмірі') + '''
 <section class="section">
   <div class="container">
     <div class="section-head"><span class="eyebrow">Сабақтан тыс</span><h2>Үйірмелер мен секциялар</h2><p class="lead">Оқу бағдарламасынан тыс өзіңді дамыт — жаныңа жақынын таңда.</p></div>
     <div class="grid grid-3">
-''' + ''.join(f'      <div class="card"><span class="icon" aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in CLUBS) + '''    </div>
+''' + ''.join(f'      <div class="card"><span class="icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in CLUBS) + '''    </div>
   </div>
 </section>
 
@@ -477,7 +482,7 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
   <div class="container">
     <div class="section-head"><span class="eyebrow">Қолдау</span><h2>Біз әрқашан қасыңдамыз</h2><p class="lead">Мұндағы әр қызметкер оқушылардың дамуы үшін жұмыс істейді.</p></div>
     <div class="grid grid-3">
-''' + ''.join(f'      <div class="card"><span class="icon" aria-hidden="true">{i}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in SUPPORT) + '''    </div>
+''' + ''.join(f'      <div class="card"><span class="icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in SUPPORT) + '''    </div>
   </div>
 </section>
 
@@ -500,7 +505,7 @@ gallery_body = page_hero('Галерея', 'Лицей өмірінен суре
     <p style="margin-top:24px">Көбірек сурет пен жаңалық — <a href="''' + INSTA + '''" target="_blank" rel="noopener">Instagram парақшамызда</a>.</p>
   </div>
 </section>
-<dialog class="lightbox" id="lightbox"><button class="close" aria-label="Жабу">✕</button><figure style="margin:0"><img alt=""><p></p></figure></dialog>
+<dialog class="lightbox" id="lightbox"><button class="close" aria-label="Жабу">''' + icon('x') + '''</button><figure style="margin:0"><img alt=""><p></p></figure></dialog>
 '''
 write('gallery.html', gallery_body, 'Галерея — Білім-Инновация лицейі, Қостанай',
       'Білім-Инновация лицейінің өмірінен суреттер.')
@@ -511,10 +516,10 @@ contacts_body = page_hero('Байланыс', 'Сұрағыңыз болса —
   <div class="container split" style="align-items:stretch">
     <div>
       <ul class="contact-list">
-        <li><span class="icon" aria-hidden="true">📍</span><div><b>Мекенжай</b><a href="{GIS}" target="_blank" rel="noopener">{ADDRESS}</a></div></li>
-        <li><span class="icon" aria-hidden="true">📞</span><div><b>Телефон</b><a href="{PHONE_HREF}">{PHONE}</a></div></li>
-        <li><span class="icon" aria-hidden="true">🕒</span><div><b>Жұмыс уақыты</b>Дүйсенбі–жұма: 09:00–18:00</div></li>
-        <li><span class="icon" aria-hidden="true">📷</span><div><b>Instagram</b><a href="{INSTA}" target="_blank" rel="noopener">@bil.qostanay</a></div></li>
+        <li><span class="icon">{icon("map-pin")}</span><div><b>Мекенжай</b><a href="{GIS}" target="_blank" rel="noopener">{ADDRESS}</a></div></li>
+        <li><span class="icon">{icon("phone")}</span><div><b>Телефон</b><a href="{PHONE_HREF}">{PHONE}</a></div></li>
+        <li><span class="icon">{icon("clock")}</span><div><b>Жұмыс уақыты</b>Дүйсенбі–жұма: 09:00–18:00</div></li>
+        <li><span class="icon">{icon("camera")}</span><div><b>Instagram</b><a href="{INSTA}" target="_blank" rel="noopener">@bil.qostanay</a></div></li>
       </ul>
       <p style="margin-top:28px"><a class="btn btn-primary" href="{GIS}" target="_blank" rel="noopener">2ГИС картасында ашу</a></p>
     </div>
