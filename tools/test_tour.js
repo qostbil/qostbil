@@ -1,4 +1,4 @@
-// python3 -m http.server 8123 & node tools/test_tour.js : the journey opens, moves by button, list, link and by itself; readable without 3D   (needs playwright)
+// python3 -m http.server 8123 & node tools/test_tour.js : the journey opens, opens a subject by icon, moves by button, link and by itself, the lyceum builds itself; readable without 3D   (needs playwright)
 const { chromium } = require('playwright'), assert = require('assert');
 (async () => {
   const errors = [];
@@ -10,23 +10,35 @@ const { chromium } = require('playwright'), assert = require('assert');
     await page.route(/supabase|open-meteo/, r => r.abort());
     await page.goto('http://localhost:8123/' + url);
     if (gl) await page.waitForSelector('.is-live', { state: 'attached' });
-    return { page, at: id => page.waitForFunction(id => { const s = BILTour._state(); return BILTour.STOPS[s.current].id === id && !s.tween && Math.abs(s.seen - scrollY) < 3; }, id), end: () => browser.close() };
+    return { page, at: id => page.waitForFunction(id => { const s = BILTour._state(); return s.id === id && !s.tween && Math.abs(s.seen - scrollY) < 3; }, id), end: () => browser.close() };
   };
   await Promise.all([
-    (async () => {                                              // buttons, the list, autoplay
+    (async () => {                                              // one subject from its icon, on to the next one, back to the gallery
       const { page, at, end } = await open('tour.html');
-      assert.strictEqual(await page.evaluate(() => scrollY), 0);
-      await page.click('[data-tour-go]');
-      await at('mission');
-      await page.click('#tour-play');
-      assert.strictEqual(await page.getAttribute('#tour-play', 'aria-pressed'), 'false');
-      await page.click('#tour-menu');
-      await page.click('#tour-list a[href="#finish"]');
-      await at('finish');
-      assert(await page.isDisabled('#tour-next'));
-      await page.click('#tour-prev');
-      await at('night');
-      assert.strictEqual(new URL(page.url()).hash, '#night');
+      const seen = () => page.evaluate(() => [...document.querySelectorAll('.stop:not([hidden])')].map(s => s.id).join());
+      assert.strictEqual(await seen(), 'start');
+      assert(!await page.isVisible('.tour-dock'));
+      await page.click('.tour-grid a[href="#food"]');
+      await at('food');
+      assert.strictEqual(await seen(), 'start,food,lunch');
+      await page.click('#tour-play');                           // by itself to the last stop, and no further
+      await page.waitForFunction(() => BILTour._state().id === 'lunch' && !BILTour._state().playing);
+      await page.click('#lunch a[href="#robots"]');
+      await at('robots');
+      assert.strictEqual(new URL(page.url()).hash, '#robots');
+      await page.click('.tour-dock a[href="#start"]');
+      await at('start');
+      await page.goBack();
+      await at('robots');
+      await end();
+    })(),
+    (async () => {                                              // the lyceum builds itself, and is whole again elsewhere
+      const { page, at, end } = await open('tour.html#growth');
+      await at('growth');
+      assert(await page.evaluate(() => BILTour._state().building));
+      await page.click('.tour-dock a[href="#start"]');
+      await at('start');
+      assert.deepStrictEqual(await page.evaluate(() => { const { shells, walk } = BILCampus.stage(); let gone = 0; shells.forEach(g => g.traverse(o => { if (o.isMesh && !o.visible) gone++; })); return [BILTour._state().building, gone, walk.floors.filter(g => g.visible).length]; }), [false, 0, 0]);
       await end();
     })(),
     (async () => {                                              // a link to one stop, in English, without motion

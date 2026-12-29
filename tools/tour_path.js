@@ -65,7 +65,7 @@ const out = path.join(__dirname, '../js/tour-path.js'), check = process.argv.inc
     const paths = {};
     stops.forEach((s, i) => {
       if (!i) return;
-      let pts = [stops[i - 1].eye];
+      let pts = [stops[stops[i - 1].ch === s.ch ? i - 1 : 0].eye];         // the first stop of a subject: from the gallery
       s.via.forEach((v, n) => {
         const last = pts[pts.length - 1];
         if (v !== 'walk') return pts.push(v);

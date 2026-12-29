@@ -2013,7 +2013,8 @@ const state = {
     weather: null,          // { temp, code, cloud, snowDepth } from Open-Meteo, or null
     snowing: false,
     rainOverride: null,     // true|false or null = real weather
-    raining: false
+    raining: false,
+    date: null              // a fixed moment for the 3D gallery (js/tour.js), no real weather then
 };
 
 const COLORS = {
@@ -2059,6 +2060,7 @@ function applySeasonLook(look, leaves) {
 
 let fogDensity = 0.0026;
 function computeEnvironment(now) {
+    now = state.date || now;
     const p = qostanayParts(now);
     let date = now;
     if (state.hourOverride != null) {
@@ -2074,7 +2076,7 @@ function computeEnvironment(now) {
         snowCover = season === 'winter';
         leaves = season !== 'winter';
     } else {
-        const w = state.weather;
+        const w = state.date ? null : state.weather;
         snowCover = w && w.snowDepth != null ? w.snowDepth > 0.02
             : season === 'winter' || (lp.m === 3 && lp.d < 25) || (lp.m === 11 && lp.d > 10);
         leaves = !(season === 'winter' || lp.m === 3 || lp.m === 11 || (lp.m === 4 && lp.d < 20));
@@ -2090,7 +2092,7 @@ function applyEnvironment() {
     const lookKey = env.look + env.leaves;
     if (lookKey !== lastLookKey) { applySeasonLook(env.look, env.leaves); lastLookKey = lookKey; }
 
-    const w = state.seasonOverride || state.hourOverride != null ? null : state.weather;
+    const w = state.date || state.seasonOverride || state.hourOverride != null ? null : state.weather;
     state.raining = state.rainOverride != null ? state.rainOverride : !!w && isRainCode(w.code);
     const cloud = state.raining ? 1 : w && w.cloud != null ? w.cloud / 100 : 0.15;
     const elev = env.sun.alt;
@@ -3982,6 +3984,7 @@ function webglAvailable() {
 let visible = true, lastT = 0;
 function init(el, opts = {}) {
     container = el;
+    state.date = opts.date || null;
     walk.drive = opts.drive;                    // the guided journey moves the camera itself (js/tour.js)
     if (!webglAvailable()) { container.classList.add('no-webgl'); return; }
 
