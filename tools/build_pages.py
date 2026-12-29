@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from translations import TEXTS
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
-NAV = [('index.html', 'Басты бет'), ('about.html', 'Лицей туралы'), ('life.html', 'Мектеп өмірі'),
+NAV = [('index.html', 'Басты бет'), ('about.html', 'Лицей туралы'), ('tour.html', 'Лицей өмірі'),
        ('teachers.html', 'Ұстаздар'), ('gallery.html', 'Галерея'), ('contacts.html', 'Байланыс')]
 
 PHONE = '+7 706 600 45 46'
@@ -72,6 +72,7 @@ FOOT = f'''
         <h4>Сайт</h4>
         <ul>
           <li><a href="about.html">Лицей туралы</a></li>
+          <li><a href="tour.html">Лицей өмірі</a></li>
           <li><a href="life.html">Мектеп өмірі</a></li>
           <li><a href="achievements.html">Жетістіктер</a></li>
           <li><a href="teachers.html">Ұстаздар</a></li>
@@ -109,6 +110,9 @@ def page_hero(title, text, crumb, img='school', extra=''):
   </div>
 </section>
 '''
+
+TOUR_BTN = f'''
+    <a class="btn btn-primary" href="tour.html">{icon("rotate-3d")} 3D саяхатты бастау</a>'''
 
 REGISTER = f'''<a class="btn btn-primary" href="{EXAM_SITE}" target="_blank" rel="noopener">Емтиханға тіркелу {icon("arrow-right")}</a>'''
 DATES = f'''<dl class="dates glass">
@@ -174,7 +178,7 @@ def translate(page, lang):
 def write(name, body, title, desc, extra_head='', scripts='', app=False):     # app = full screen, without the site's header and footer
     assert not EMOJI.search(body), f'{name}: use icon() instead of ' + EMOJI.search(body).group()
     top = head(title, desc, extra_head)
-    if app: top = top[:top.index('<a class="skip-link"')].replace('<body>', '<body class="app">')
+    if app: top = top[:top.index('<a class="skip-link"')].replace('<body>', f'<body class="{"app" if app is True else app}">')
     page = bust(top + '<main id="main">\n' + body + '</main>\n' + ('' if app else FOOT) + scripts + '</body>\n</html>\n')
     for lang in LANGS:
         os.makedirs(os.path.join(OUT, FOLDER[lang]), exist_ok=True)
@@ -511,7 +515,7 @@ VALUES = [
     ('globe', 'Көптілділік', 'Сабақтар қазақ, орыс, ағылшын және түрік тілдерінде өтеді.'),
     ('bird', 'Еркін орта', 'Сенімге негізделген қарым-қатынас: әркім ойын еркін айтып, мектеп өміріне қатысады.'),
 ]
-about_body = page_hero('Лицей туралы', 'Қостанай Білім-Инновация лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы', 'i-love-bil') + '''
+about_body = page_hero('Лицей туралы', 'Қостанай Білім-Инновация лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы', 'i-love-bil', TOUR_BTN) + '''
 <section class="section">
   <div class="container split">
     <div>
@@ -704,7 +708,7 @@ SUPPORT = [
 ]
 DAY = [('Тіркелу', '08:20–08:30'), ('1–2-сабақ', '08:30–10:05'), ('Үлкен үзіліс', '10:05–10:35'), ('3–4-сабақ', '10:35–12:10'), ('5-сабақ және түскі ас', '12:15–13:45'),
        ('6–9-сабақ', '13:50–17:05'), ('Бірінші этюд', '19:00–19:45'), ('Екінші этюд', '20:00–20:45')]
-life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, олимпиадалар, спорт және күндіз-түні қолдау.', 'Мектеп өмірі', 'football') + '''
+life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, олимпиадалар, спорт және күндіз-түні қолдау.', 'Мектеп өмірі', 'football', TOUR_BTN) + '''
 <section class="section">
   <div class="container">
     <div class="section-head"><h2>Үйірмелер мен секциялар</h2><p class="lead">Оқу бағдарламасынан тыс өзіңді дамыт — жаныңа жақынын таңда.</p></div>
@@ -830,6 +834,106 @@ gallery_body = page_hero('Галерея', 'Лицей өмірінен суре
 '''
 write('gallery.html', gallery_body, 'Галерея — Қостанай Білім-Инновация лицейі',
       'Қостанай Білім-Инновация лицейінің өмірінен суреттер.')
+
+# ---------------------------------------------------------------- tour: a day at the lyceum as a flight through the 3D model (js/tour.js)
+# The gallery always shows one moment (DATE in js/tour.js), so its picture while loading is the summer day one
+TOUR_START = START.replace('t.getUTCMonth() + 1', '6').replace('t.getUTCHours() + t.getUTCMinutes() / 60', '18')
+assert TOUR_START.count('= 6,') == TOUR_START.count('= 18;') == 1
+# Everything from the pages «Лицей туралы» and «Мектеп өмірі», each piece told in the room it is about.
+told = set()
+def told_of(rows, title, tag='h2'):     # a piece of VALUES, CLUBS or SUPPORT with its heading
+    told.add(title)
+    return f'<{tag}>{title}</{tag}><p>' + next(d for _, t, d in rows if t == title) + '</p>'
+def day_rows(rows):
+    return '<table class="facts">' + ''.join(f'<tr><th scope="row">{t}</th><td>{h}</td></tr>' for t, h in rows) + '</table>'
+def more(href, text): return f'<p><a class="btn btn-light" href="{href}">{text} {icon("arrow-right")}</a></p>'
+
+CHAPTERS = [    # the icons of the gallery: (ch as in STOPS of js/tour.js, icon, name, what is inside)
+    ('history', 'landmark', 'Лицей тарихы', 'Ғимарат көз алдыңызда салынады'),
+    ('mission', 'heart', 'Миссия және құндылықтар', 'Лицей не үшін құрылған'),
+    ('study', 'presentation', 'Оқу', 'Тілдер, ұстаздар, сабақ кестесі'),
+    ('olympiad', 'trophy', 'Олимпиада', 'Дайындық және жетістіктер'),
+    ('food', 'utensils', 'Тамақтану', 'Күніне алты рет, асхана уақыты'),
+    ('clubs', 'palette', 'Үйірмелер', 'Робототехника, өнер, TED, дебат'),
+    ('sport', 'dumbbell', 'Спорт', 'Секциялар, алаңдар, құрама'),
+    ('dorm', 'bed-double', 'Жатақхана', 'Бөлмелер және кешкі өмір'),
+    ('support', 'hand-heart', 'Қолдау', 'Психолог, тәлімгер, медпункт'),
+]
+TOUR = [    # (id as in STOPS of js/tour.js, chapter, icon, place, card)
+    ('history', 'history', 'landmark', 'Лицей аумағы', '<h2>Негізі қаланды</h2><p>Лицейлер желісі 1992 жылы құрылды. Бұрын олар қазақ-түрік лицейлері (КТЛ) деп аталған.</p>'),
+    ('growth', 'history', 'building', 'Құрылыс үстінде', '<h2>Өсу мен даму</h2><p>Ұзақ жылғы даму және үздік тәжірибелерді қолдану білім сапасын арттырып, желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.</p>'),
+    ('today', 'history', 'sprout', 'Лицей аумағы', '<h2>Бүгін</h2><p>Бүгінде желіде Қазақстан бойынша 35 лицей бар. Олардың жұмысын «Білім-Инновация» халықаралық қоғамдық қоры үйлестіреді.</p>'),
+    ('numbers', 'history', 'chart-no-axes-column', 'Лицей аумағы', '<h2>Желі сандармен</h2><dl class="tour-numbers"><div><dt>35</dt><dd>лицей Қазақстан бойынша</dd></div><div><dt>4 558</dt><dd>халықаралық олимпиада медалі</dd></div><div><dt>1 221</dt><dd>түлек 2025 жылы мемлекеттік грант алды</dd></div><div><dt>179</dt><dd>түлек 2025 жылы Назарбаев Университетіне түсті</dd></div></dl>'
+        '<p class="small">Бүкіл желінің көрсеткіштері. Дереккөз: <a href="https://bil.edu.kz" target="_blank" rel="noopener">bil.edu.kz</a></p>'),
+    ('mission', 'mission', 'heart', 'Басты кіреберіс, 1-қабат', '<h2>Ортақ жарқын болашақ үшін</h2><p>Қостанай Білім-Инновация лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>'
+        '<p>Миссиямыз — сапалы білім, көптілділік, олимпиадалық қозғалыс және құндылыққа негізделген тәрбие арқылы жан-жақты дамыған тұлға қалыптастыру.</p><p><b>Лицейде оқу толығымен тегін, ал жатақхана әр оқушыға беріледі.</b></p>'),
+    ('values', 'mission', 'book-open', '106 · Кітапхана', told_of(VALUES, 'Құндылыққа негізделген оқыту') + told_of(VALUES, 'Еркін орта', 'h3')),
+    ('languages', 'study', 'languages', '112 · Ағылшын кабинеті', told_of(VALUES, 'Көптілділік')),
+    ('teachers', 'study', 'presentation', 'Мұғалімдер бөлмесі, 2-қабат', told_of(VALUES, 'Берілген ұстаздар') + more('teachers.html', 'Ұстаздармен танысу')),
+    ('day', 'study', 'clock', 'Холл, 4-қабат', '<h2>Лицейдегі бір күн</h2><p>Дүйсенбіден жұмаға дейін күн сайын 45 минуттан 9 сабақ болады.</p>' + day_rows(DAY)),
+    ('olympiad', 'olympiad', 'trophy', '301 · Олимпиада бөлмесі', told_of(VALUES, 'Олимпиадалық қозғалыс') + '<p>Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады. Ұстаздарымыздың 100-ден астам шәкірті олимпиадалардың жүлдегері атанды.</p>' + more('achievements.html', 'Медальдар мен марапаттар')),
+    ('prep', 'olympiad', 'graduation-cap', '17 · Олимпиада бөлмесі', told_of(CLUBS, 'Олимпиадаға дайындық') + '<h3>Кешкі дайындық</h3><p>Кешкі дайындық сабақтары (этюд) дүйсенбіден бейсенбіге дейін өтеді.</p>' + day_rows(DAY[6:])),
+    ('food', 'food', 'utensils', 'Оқушылар асханасы', told_of(SUPPORT, 'Толыққанды тамақтану')),
+    ('lunch', 'food', 'clock', 'Оқушылар асханасы', '<h2>Асхана уақыты</h2><p>Түскі ас екі ауысыммен беріледі: 12:15 және 13:00.</p>' + day_rows(d for d in DAY if d[0] in ('Үлкен үзіліс', '5-сабақ және түскі ас'))),
+    ('robots', 'clubs', 'bot', '203 · STEM зертханасы', told_of(CLUBS, 'Робототехника') + told_of(CLUBS, 'Шығармашылық клуб', 'h3')),
+    ('stage', 'clubs', 'mic', 'Актзал, 2-қабат', told_of(CLUBS, 'TED Talks') + told_of(CLUBS, 'Дебат клубы', 'h3')),
+    ('sport', 'sport', 'dumbbell', 'Спортзал, 2-қабат', told_of(CLUBS, 'Спорт секциялары')),
+    ('team', 'sport', 'goal', 'Футбол алаңы', '<h2>Лицей құрамасы</h2><p>Лицей аумағында футбол, баскетбол және волейбол алаңдары, ашық аспан астындағы тренажер аймағы және спорт залы бар.</p><p>Спорт секцияларында оқушылар дене дағдыларын дамытып, қалалық және облыстық жарыстарда лицей атынан ойнайды.</p>'),
+    ('dorm', 'dorm', 'bed-double', 'Жатақхана, 1-қабат', told_of(SUPPORT, 'Жатақхана') + '<p>Жатақхана лицейдің әр оқушысына беріледі. Жатақханада тұру — лицейдегі өмір мен оқудың ажырамас бөлігі.</p>'),
+    ('family', 'dorm', 'house', 'Шай бөлмесі, 2-қабат', told_of(SUPPORT, 'Бір отбасы')),
+    ('night', 'dorm', 'bed-double', 'Тұрғын бөлме, 2-қабат', '<h2>Тұрғын бөлме</h2><p>Бір бөлмеде төрт оқушы тұрады. Әрқайсысының өз төсегі, шкафы және тумбасы бар.</p>'),
+    ('support', 'support', 'brain', '205 · Психолог бөлмесі', told_of(SUPPORT, 'Психологиялық қолдау') + told_of(SUPPORT, 'Тәлімгер', 'h3')),
+    ('parents', 'support', 'users', 'Оқу корпусының холлы, 1-қабат', '<h2>Ата-аналар — біздің команданың бөлігі</h2><p>Қостанай Білім-Инновация лицейінде ата-аналар білім беру үдерісінің толыққанды серіктесі және мектеп өмірінде маңызды рөл атқарады. Олар ата-аналар кеңесі мен қоғам өміріне белсенді қатысады.</p>'),
+    ('health', 'support', 'stethoscope', '3 · Медпункт', told_of(SUPPORT, 'Медицина және денсаулық')),
+]
+told.add('Отбасымен серіктестік')       # told in the words of the parents' section, at the tea room
+assert told == {t for _, t, _ in VALUES + CLUBS + SUPPORT}, 'the tour misses: ' + ', '.join({t for _, t, _ in VALUES + CLUBS + SUPPORT} - told)
+with open(os.path.join(OUT, 'js', 'tour.js'), encoding='utf8') as f:
+    assert re.findall(r"\{ id: '(\w+)', ch: '(\w+)'", f.read()) == [t[:2] for t in TOUR], 'TOUR and STOPS in js/tour.js differ'
+assert [c for c, *_ in CHAPTERS] == list(dict.fromkeys(t[1] for t in TOUR))
+first = {ch: next(id for id, c, *_ in TOUR if c == ch) for ch, *_ in CHAPTERS}
+last = {ch: id for id, ch, *_ in TOUR}
+def onward(ch):     # at the end of a subject: the next one, or back to the gallery
+    n = [c for c, *_ in CHAPTERS].index(ch) + 1
+    following = f'<a class="btn btn-primary" href="#{first[CHAPTERS[n][0]]}">{icon(CHAPTERS[n][1])} {CHAPTERS[n][2]}</a>' if n < len(CHAPTERS) else f'<a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>'
+    return f'\n    <p class="stop-links only-live">{following}<a class="btn btn-light" href="#start">{icon("layout-grid")} Галерея</a></p>'
+tour_body = f'''<section class="campus walk tour-stage" aria-label="Лицейдің 3D көрінісі">
+  <div id="campus-canvas"></div>
+{TOUR_START}  <div class="tour-veil"></div>
+</section>
+<div class="walk-bar tour-bar-top">
+  <a class="glass" href="index.html" aria-label="Басты бетке оралу">{icon("chevron-left")}<span>Басты бет</span></a>
+  <p class="glass tour-now"><span id="tour-place" aria-live="polite">Лицей аумағы</span></p>
+  <!--lang-->
+</div>
+<section class="stop" id="start">
+  <div class="stop-card">
+    <p class="stop-place" hidden>Лицей аумағы</p>
+    <h1>Лицей өмірі</h1>
+    <p>Не туралы білгіңіз келеді? Бөлімді таңдаңыз, камера сізді сол жерге апарады.</p>
+    <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды, бірақ саяхаттың мәтінін осы жерден оқи аласыз.</p>
+    <ul class="tour-grid">
+''' + ''.join(f'      <li><a class="glass" href="#{first[ch]}">{icon(ic)}<span><b>{name}</b>{about}</span></a></li>\n' for ch, ic, name, about in CHAPTERS) + f'''    </ul>
+    <p class="stop-links"><a class="btn btn-light" href="walk.html">{icon("footprints")} Өзім жүріп көремін</a><a class="btn btn-light" href="admission.html">Түсу туралы {icon("arrow-right")}</a></p>
+  </div>
+</section>
+''' + ''.join(f'''<section class="stop{" right" if i % 2 else ""}" id="{id}">
+  <div class="stop-card glass">
+    <p class="stop-place">{icon(ic)}{where}</p>
+    {card}{onward(ch) if last[ch] == id else ""}
+  </div>
+</section>
+''' for i, (id, ch, ic, where, card) in enumerate(TOUR)) + f'''<div class="tour-dock glass" role="group" aria-label="Саяхатты басқару">
+  <a href="#start">{icon("layout-grid")}<span>Галерея</span></a>
+  <button type="button" id="tour-prev" aria-label="Алдыңғы аялдама">{icon("chevron-up")}</button>
+  <button type="button" id="tour-play" aria-pressed="false" aria-label="Өзі жүрсін"><span class="off">{icon("play")}</span><span class="on">{icon("pause")}</span></button>
+  <button type="button" id="tour-next" aria-label="Келесі аялдама">{icon("chevron-down")}</button>
+  <span class="tour-bar" aria-hidden="true"><i></i></span>
+</div>
+'''
+write('tour.html', tour_body, 'Лицей өмірі — Қостанай Білім-Инновация лицейі',
+      'Лицейдің 3D галереясы: тарихы, оқу, олимпиада, тамақтану, үйірмелер, спорт, жатақхана және қолдау. Керек бөлімді таңдап, ішін аралаңыз.', app='app tour',
+      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'dormitory', 'neighbours', 'student', 'surfaces', 'vehicles', 'walk-look', 'room-looks', 'letters', 'i18n', 'campus', 'main', 'tour-path', 'tour'])]))
 
 # ---------------------------------------------------------------- contacts
 contacts_body = page_hero('Байланыс', 'Сұрағыңыз болса — хабарласыңыз, біз әрқашан жауап беруге дайынбыз.', 'Байланыс') + f'''
