@@ -13,7 +13,7 @@ const MODEL_UP_BEARING = 301;
 
 let scene, camera, renderer, controls, container;
 let barrierArm, gateLeaves, isBarrierOpen = false;
-let sunLight, ambientLight, hemiLight, moonLight;
+let sunFocus = null, sunLight, ambientLight, hemiLight, moonLight;
 const windowMaterials = [];
 const streetLights = [];
 const deciduousCrowns = [];
@@ -274,11 +274,7 @@ function createMaterials() {
     mats.cloud = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.92, depthWrite: false });
 
     // Vehicles
-    mats.roomWall = new THREE.MeshStandardMaterial({ color: 0xe9e3d6, roughness: 0.8 });
-    mats.schoolFloor = new THREE.MeshStandardMaterial({ color: 0xb3a68e, roughness: 0.35 });
-    mats.schoolCeiling = new THREE.MeshStandardMaterial({ color: 0xeeece7, roughness: 0.9 });
-    mats.handrail = new THREE.MeshStandardMaterial({ color: 0x6b3512, roughness: 0.6 });
-    mats.ceilingLamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    mats.roomWall = new THREE.MeshStandardMaterial({ color: 0xe9e3d6, roughness: 0.8 });      // the dormitory's; the school's are in schoolMats
     mats.roomFloor = new THREE.MeshStandardMaterial({ color: 0xd9c4a0, roughness: 0.7 });
     mats.carSilver = new THREE.MeshStandardMaterial({ color: 0xc0c4ca, metalness: 0.7, roughness: 0.3 });
     mats.carBlue = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, metalness: 0.6, roughness: 0.3 });
@@ -306,8 +302,6 @@ const SURFACES = {
     panel: ['panelBlack', 'panelOrange', 'panelGrey'],
     siding: ['dormWall', 'dormPlinth'],
     ribbed: ['porchBand'],
-    ceramic: ['schoolFloor'],
-    tiles: ['schoolCeiling'],
     plaster: ['warehouseWall']
 };
 const surface = (mat, kind) => { if (!FX_OFF.includes('textures')) BILSurfaces.apply(mat, kind, !FX_OFF.includes('relief')); };
@@ -2139,6 +2133,7 @@ function applyEnvironment() {
     // Sun direction from real azimuth/elevation
     const a = (env.sun.az - MODEL_UP_BEARING) * Math.PI / 180, e = Math.max(elev, 2) * Math.PI / 180;
     sunLight.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).multiplyScalar(160);
+    sunFocus = null;
     sunLight.intensity = 1.55 * smooth(-1, 12, elev) * (1 - cloud * 0.55);
     sunLight.color.copy(COLORS.sunLow).lerp(COLORS.sunHigh, smooth(2, 25, elev));
     if (skyDome) {
@@ -2148,9 +2143,10 @@ function applyEnvironment() {
         hemiLight.color.copy(u.zenith.value).lerp(WHITE, 0.6);      // the sky lights the scene too
         updateSkyReflection([Math.round(elev / 2), Math.round(env.sun.az / 5), Math.round(cloud * 5), env.look].join());
     }
+    BILInterior.day.value.copy(hemiLight.color).lerp(WHITE, 0.3).multiplyScalar(day * (1 - cloud * 0.35));
     hemiLight.intensity = 0.1 + 0.5 * day;
     ambientLight.intensity = 0.06 + 0.2 * day;
-    moonLight.intensity = 0.32 * (1 - day);
+    moonLight.userData.full = 0.32 * (1 - day);
 
     // Lit windows, street lamps, stars
     const night = 1 - smooth(-3, 4, elev);
@@ -2690,10 +2686,11 @@ function furnishRoom(r, name, k) {
     const L = Math.abs(f[0]) ? G.bx1 - G.bx0 : G.bz1 - G.bz0, W = Math.abs(f[0]) ? G.bz1 - G.bz0 : G.bx1 - G.bx0;
     const out = [];
     // u forward (towards the board), v to the right; su, sv sizes along them
-    const put = (m, u, v, y, su, sv, h, solid, tint) => {
+    let set;                                             // parts of one table or chair
+    const put = (m, u, v, y, su, sv, h, solid, tint, of) => {
         const x = cx + u * f[0] + v * rt[0], z = cz + u * f[1] + v * rt[1];
         const sx = Math.abs(f[0]) * su + Math.abs(rt[0]) * sv, sz = Math.abs(f[1]) * su + Math.abs(rt[1]) * sv;
-        out.push({ m, x, y: y + h / 2, z, w: sx, h, d: sz, solid, tint });
+        out.push({ m, x, y: y + h / 2, z, w: sx, h, d: sz, solid, tint, of });
     };
     // only keep a group if its footprint is inside the room
     const fits = (u, v, su, sv) => {
@@ -2703,14 +2700,17 @@ function furnishRoom(r, name, k) {
         }
         return true;
     };
+    const legs = (u, v, su, sv, h, t) => [-0.5, 0.5].forEach(a => [-0.5, 0.5].forEach(b => put('metal', u + a * su, v + b * sv, 0, t, t, h, false, 0, set)));
     const chair = (u, v, back) => {                         // back = +1: sits facing +u
-        put('seat', u, v, 0.43, 0.42, 0.42, 0.05);
-        put('seat', u - back * 0.19, v, 0.48, 0.05, 0.42, 0.45);
-        put('metal', u, v, 0, 0.36, 0.36, 0.43);
+        set = r.id + out.length;
+        put('seat', u, v, 0.43, 0.42, 0.42, 0.05, false, 0, set);
+        put('seat', u - back * 0.19, v, 0.48, 0.05, 0.42, 0.45, false, 0, set);
+        legs(u, v, 0.36, 0.36, 0.43, 0.025);
     };
     const table = (u, v, su, sv, m = 'wood', h = 0.74) => {
-        put(m, u, v, h - 0.04, su, sv, 0.04, true);
-        put('metal', u, v, 0, su * 0.8, sv * 0.85, h - 0.04);
+        set = r.id + out.length;
+        put(m, u, v, h - 0.04, su, sv, 0.04, true, 0, set);
+        legs(u, v, su - 0.1, sv - 0.1, h - 0.04, 0.04);
     };
     const grid = (u0, u1, du, v0, v1, dv, fn) => {
         for (let u = u0; u <= u1 + 1e-6; u += du) for (let v = v0; v <= v1 + 1e-6; v += dv) fn(u, v);
@@ -2875,6 +2875,55 @@ function windowBars([x, z, w, d], y0, y1) {
     return out;
 }
 
+// what the school's inside is made of: [colour, roughness, finish of js/interior.js]
+const SCHOOL = {
+    wall: [0xf0e4cf, 0.85, 'paint'], floor: [0xbfb299, 0.38, 'tile'], ceiling: [0xf3f1ec, 0.95, 'hung'], door: [0xffffff, 0.55, 'wood'], trim: [0xf4f4f1, 0.4, 'plastic'],
+    stair: [0xa3a19c, 0.6, 'stone'], handrail: [0x7a4320, 0.45, 'wood']
+};
+const SCHOOL_FURN = {                                            // the keys of FURN_COLORS
+    wood: [0xc2935c, 0.5, 'wood'], darkWood: [0x8a5e3c, 0.45, 'wood'], seat: [0x2d4f78, 0.6, 'plastic'], red: [0x9c3437, 0.9, 'cloth'], board: [0x274a3d, 0.7, 'plastic'],
+    white: [0xeeece6, 0.4, 'plastic'], metal: [0x83888c, 0.45, 'metal'], dark: [0x2b2d31, 0.5, 'plastic'], mat: [0x2f63a6, 0.75, 'cloth'], matIn: [0xd9b03c, 0.75, 'cloth'],
+    locker: [0x6f8c9c, 0.5, 'metal'], sofa: [0x5c7564, 0.95, 'cloth'], green: [0x55884f, 0.8, 'plastic'], tint: [0xffffff, 0.9, 'cloth']
+};
+const finish = (mat, kind) => (FX_OFF.includes('textures') ? mat : BILInterior.apply(mat, kind));
+let school = null;
+function schoolMats() {
+    if (school) return school;
+    const make = list => Object.fromEntries(Object.entries(list).map(([key, [color, roughness, kind]]) => [key, finish(new THREE.MeshStandardMaterial({ color, roughness }), kind)]));
+    BILInterior.on.value = FX_OFF.includes('roomlight') ? 0 : walk.on ? 1 : 0.75;         // the rooms view has the sun as well
+    BILInterior.setup(SHELLS.flatMap(k => Object.keys(BIL_FLOORS).filter(f => BIL_FLOORS[f][k]).map(f => {
+        const c = campusConfig[k];
+        return { k, f: +f, x0: c.posX - c.width / 2, z0: c.posZ - c.depth / 2, width: c.width, depth: c.depth, base: floorBase(k, +f), lid: ceilingH(k, +f), next: floorBase(k, +f + 1) };
+    })));
+    return (school = { ...make(SCHOOL), furn: make(SCHOOL_FURN), lamp: new THREE.MeshBasicMaterial({ map: lampTexture(), color: new THREE.Color(1.9, 1.86, 1.75) }) });
+}
+
+// a square ceiling lamp: white frame, four tubes behind a ribbed cover
+function lampTexture() {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = c.height = 128;
+    g.fillStyle = '#cfcfcb'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#f4f3ec'; g.fillRect(6, 6, 116, 116);
+    [20, 49, 78, 107].forEach(x => { const l = g.createLinearGradient(x - 14, 0, x + 14, 0); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(0.5, '#fff'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(x - 14, 6, 28, 116); });
+    g.fillStyle = 'rgba(120,120,112,.22)';
+    for (let y = 12; y < 122; y += 8) g.fillRect(6, y, 116, 1);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    return t;
+}
+
+// the light of a floor is counted again when its furniture changes; one floor per frame, the walker's own first
+const unlit = new Set();
+function lightRooms() {
+    if (!unlit.size) return;
+    const list = [...unlit], y = walk.on ? walk.feet : 1e3, g = list.sort((a, b) => Math.abs(a.userData.light.base - y) - Math.abs(b.userData.light.base - y))[0];
+    unlit.delete(g);
+    const { k, f, light: L } = g.userData, c = campusConfig[k], x0 = c.posX - c.width / 2, z0 = c.posZ - c.depth / 2;
+    const own = Object.values(walk.looks).filter(l => l.k === k && l.f === f).flatMap(l => l.feet).map(([x, z, w, d]) => [x - x0, z - z0, w, d]);
+    const here = ([x, z, ...more]) => [x + c.width / 2, z + c.depth / 2, ...more];
+    BILInterior.bake(k, f, { walls: L.walls.map(here), windows: L.windows.map(here), lamps: L.lamps.map(here), things: L.things.map(here).concat(own) });
+}
+
 // the outer cladding of one floor: dark, orange between the windows; top = where the dark part above them ends
 function facade(k, f, sill, winTop, top, doorTop, span) {
     const p = BIL_FLOORS[f][k], c = campusConfig[k], W = c.width, D = c.depth, T = 0.05, dark = [], orange = [];
@@ -2932,6 +2981,7 @@ function buildFloor(f, k, open, bare = []) {
     // the gym and the assembly hall have the tall windows seen on the front (createBlock1Group)
     const span = w => (k === 'block1' && f === 2 && w[4] === 'S' ? [0.4, 4.3] : [SILL, WIN_TOP]);
     const names = window.BIL_ROOM_NAMES || {};
+    const S = dorm ? null : schoolMats(), wallMat = S ? S.wall : mats.roomWall, trimMat = S ? S.trim : mats.whiteTrim;
     if (!mats.stair) mats.stair = new THREE.MeshStandardMaterial({ color: 0x8c939c, roughness: 0.9 });
     if (!mats.doorLeaf) mats.doorLeaf = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 });
     if (!mats.clearGlass) mats.clearGlass = new THREE.MeshStandardMaterial({ color: 0xcfe4f2, roughness: 0.1, transparent: true, opacity: 0.12, depthWrite: false });
@@ -2980,23 +3030,23 @@ function buildFloor(f, k, open, bare = []) {
         }
     });
     const parts = slabParts.filter(([x0, z0, x1, z1]) => x1 - x0 > 0.01 && z1 - z0 > 0.01);
-    g.add(boxes(parts, dorm ? mats.roomFloor : mats.schoolFloor, ([x0, z0, x1, z1]) => box((x0 + x1) / 2, base - 0.1, (z0 + z1) / 2, x1 - x0, 0.2, z1 - z0)));
+    g.add(boxes(parts, S ? S.floor : mats.roomFloor, ([x0, z0, x1, z1]) => box((x0 + x1) / 2, base - 0.1, (z0 + z1) / 2, x1 - x0, 0.2, z1 - z0)));
     // the ceiling of the floor below hangs under the slab, with the same holes for the stairs
-    const ceilings = (y0, y1, list) => g.add(boxes(list, dorm ? mats.ceiling : mats.schoolCeiling, ([x0, z0, x1, z1]) => box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0)));
+    const ceilings = (y0, y1, list) => g.add(boxes(list, S ? S.ceiling : mats.ceiling, ([x0, z0, x1, z1]) => box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0)));
     if (f > 1) ceilings(base - H + ceilingH(k, f - 1) - 0.01, base - 0.2, parts);
     if (top && !open) ceilings(base + WALL_H, base + H, [[-cfg.width / 2, -cfg.depth / 2, cfg.width / 2, cfg.depth / 2]]);
 
-    g.add(boxes(walls, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + WALL_H / 2, z + d / 2, w, WALL_H, d)));
+    g.add(boxes(walls, wallMat, ([x, z, w, d]) => box(x + w / 2, base + WALL_H / 2, z + d / 2, w, WALL_H, d)));
     // windows: wall below the sill, glass, wall above
     const openings = p.windows.map(w => [...w.slice(0, 4), ...span(w)]);
-    g.add(boxes(openings, mats.roomWall, ([x, z, w, d, s]) => box(x + w / 2, base + s / 2, z + d / 2, w, s, d)));
+    g.add(boxes(openings, wallMat, ([x, z, w, d, s]) => box(x + w / 2, base + s / 2, z + d / 2, w, s, d)));
     const panes = boxes(openings, mats.clearGlass, ([x, z, w, d, y0, y1]) => {
         const along = w > d;
         box(x + w / 2, base + (y0 + y1) / 2, z + d / 2, along ? w : 0.08, y1 - y0, along ? 0.08 : d);
     });
     g.add(panes);
     panes.castShadow = panes.receiveShadow = false;                 // daylight comes in
-    g.add(boxes(p.windows.flatMap(r => windowBars(r, ...span(r))), mats.whiteTrim, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
+    g.add(boxes(p.windows.flatMap(r => windowBars(r, ...span(r))), trimMat, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
     const skin = facade(k, f, SILL, WIN_TOP, H - 0.2, DOOR_H, span);
     const siding = dorm && (f === 1 ? mats.dormPlinth : mats.dormWall);
     g.add(boxes(skin.dark, siding || mats.panelBlack, ([x, y, z, w, h, d]) => box(x, base + y, z, w, h, d)));
@@ -3006,12 +3056,12 @@ function buildFloor(f, k, open, bare = []) {
         roof.position.y = base + H + 0.01;
         g.add(roof);
     }
-    if (WALL_H > WIN_TOP) g.add(boxes(openings, mats.roomWall, ([x, z, w, d, , y1]) => box(x + w / 2, base + (y1 + WALL_H) / 2, z + d / 2, w, WALL_H - y1, d)));
+    if (WALL_H > WIN_TOP) g.add(boxes(openings, wallMat, ([x, z, w, d, , y1]) => box(x + w / 2, base + (y1 + WALL_H) / 2, z + d / 2, w, WALL_H - y1, d)));
     // doors: lintel over the opening, leaf turning on its hinge; they stand open, in the walk they shut when nobody is near (updateDoors)
-    g.add(boxes(p.doors, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + (DOOR_H + WALL_H) / 2, z + d / 2, w, WALL_H - DOOR_H, d)));
+    g.add(boxes(p.doors, wallMat, ([x, z, w, d]) => box(x + w / 2, base + (DOOR_H + WALL_H) / 2, z + d / 2, w, WALL_H - DOOR_H, d)));
     const leaves = p.doors.map(([x, z, w, d]) => {
         const along = w > d, white = (k === 'block2' && f === 4) || (k === 'block1' && f === 1 && z > 6);       // 4th floor, entrance
-        return { along, len: Math.max(w, d) - 0.1, x: along ? x + 0.05 : x + w / 2, z: along ? z + d / 2 : z + 0.05, cx: x + w / 2, cz: z + d / 2, k: 1, tint: white ? 0xf4f6f8 : dorm ? 0x8a5a36 : 0x86400c,
+        return { along, len: Math.max(w, d) - 0.1, x: along ? x + 0.05 : x + w / 2, z: along ? z + d / 2 : z + 0.05, cx: x + w / 2, cz: z + d / 2, k: 1, tint: white ? 0xf4f6f8 : dorm ? 0x8a5a36 : 0xa8703c,
             turn: along && dorm && z < 0 ? -1.2 : 1.2 };                     // the dormitory's doors open into the rooms
     });
     const leaf = it => {                                                    // k = 0 shut .. 1 open
@@ -3020,20 +3070,21 @@ function buildFloor(f, k, open, bare = []) {
         m.compose(new THREE.Vector3(it.x + Math.cos(a) * it.len / 2, base + DOOR_H / 2, it.z + Math.sin(a) * it.len / 2), q, new THREE.Vector3(it.len, DOOR_H, 0.05));
         return m;
     };
-    const doorMesh = boxes(leaves, mats.doorLeaf, leaf, true);
+    const doorMesh = boxes(leaves, S ? S.door : mats.doorLeaf, leaf, true);
     g.add(doorMesh);
     if (!open && !dorm) g.userData.doors = { leaves, base, set: (it, i) => { doorMesh.setMatrixAt(i, leaf(it)); doorMesh.instanceMatrix.needsUpdate = true; } };
 
     // lamps: whole tiles of the hung ceiling, about 2.4 m apart in the rooms, then in what is left (corridors)
-    if (!open && !dorm) {
-        const lamps = [], tile = (v, o) => (Math.floor((v + o) / 0.6) + 0.5) * 0.6 - o, corners = [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]];
+    const lamps = [];
+    if (!dorm) {
+        const hidden = [], tile = (v, o) => (Math.floor((v + o) / 0.6) + 0.5) * 0.6 - o, corners = [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]];
         const grids = p.rooms.filter(r => r.g).map(roomGrid);
         grids.forEach((G, i) => {
-            if (p.rooms.filter(r => r.g)[i].id === 'T207') return;          // the gym has its own (js/room-looks.js)
+            const list = p.rooms.filter(r => r.g)[i].id === 'T207' ? hidden : lamps;          // the gym has its own (js/room-looks.js), here only their light
             const w = G.bx1 - G.bx0, d = G.bz1 - G.bz0, nx = Math.max(1, Math.round(w / 2.4)), nz = Math.max(1, Math.round(d / 2.4));
             for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
                 const x = tile(G.bx0 + (i + 0.5) * w / nx, cfg.posX), z = tile(G.bz0 + (j + 0.5) * d / nz, cfg.posZ);
-                if (corners.every(([a, b]) => G.has(x + a, z + b)) && !inStair(x, z)) lamps.push([x, z]);
+                if (corners.every(([a, b]) => G.has(x + a, z + b)) && !inStair(x, z)) list.push([x, z]);
             }
         });
         const rooms = lamps.length;
@@ -3042,9 +3093,12 @@ function buildFloor(f, k, open, bare = []) {
             if (walls.some(w => overlap(w, [x - 0.6, z - 0.6, 1.2, 1.2])) || lamps.some(([a, b], i) => i >= rooms && Math.max(Math.abs(a - x), Math.abs(b - z)) < 2.3)) continue;
             lamps.push([x, z]);
         }
-        const mesh = boxes(lamps, mats.ceilingLamp, ([x, z]) => box(x, base + WALL_H - 0.02, z, 0.57, 0.02, 0.57));
-        mesh.castShadow = false;
-        g.add(mesh);
+        if (!open) {
+            const mesh = boxes(lamps, S.lamp, ([x, z]) => box(x, base + WALL_H - 0.02, z, 0.57, 0.02, 0.57));
+            mesh.castShadow = false;
+            g.add(mesh);
+        }
+        lamps.push(...hidden);
     }
 
     const addLabel = (label, x, z) => {
@@ -3071,7 +3125,7 @@ function buildFloor(f, k, open, bare = []) {
             if (H / 2 <= cut) items.push([fr.L - LANDING / 2, fr.T / 2, LANDING, fr.T, H / 2]);
         }
         // steps are slabs, so there is head room on the flight below
-        g.add(boxes(items, mats.stair, ([u, t, su, st2, h]) => {
+        g.add(boxes(items, S ? S.stair : mats.stair, ([u, t, su, st2, h]) => {
             const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2), thick = Math.min(h, rise + 0.15);
             box(x, base + h - thick / 2, z, sx, thick, sz);
         }));
@@ -3080,20 +3134,20 @@ function buildFloor(f, k, open, bare = []) {
         if (top) div.push([STRIP, half / 2, 0.06, half]);
         // [height of the bottom, height]: a wall, or on the top floor three white rails
         const bars = top ? [[0.3, 0.04], [0.62, 0.04], [0.96, 0.05]] : [[0, H - 0.2]];
-        g.add(boxes(div.flatMap(r => bars.map(b => [...r, ...b])), top ? mats.whiteTrim : mats.roomWall, ([u, t, su, st2, y, h]) => {
+        g.add(boxes(div.flatMap(r => bars.map(b => [...r, ...b])), top ? trimMat : wallMat, ([u, t, su, st2, y, h]) => {
             const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
             box(x, base + y + h / 2, z, top ? Math.max(sx, 0.05) : sx, h, sz);
         }));
-        if (top && k === 'block1') g.add(boxes(div, mats.handrail, ([u, t, su, st2]) => {        // wooden handrail
+        if (top && k === 'block1') g.add(boxes(div, S.handrail, ([u, t, su, st2]) => {        // wooden handrail
             const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
             box(x, base + 1.02, z, Math.max(sx, 0.08), 0.06, Math.max(sz, 0.08));
         }));
-        if (top) g.add(boxes([[STRIP, 0.05], [STRIP, half], [STRIP + fr.run / 2, half], [STRIP + fr.run, half]], mats.whiteTrim, ([u, t]) => {
+        if (top) g.add(boxes([[STRIP, 0.05], [STRIP, half], [STRIP + fr.run / 2, half], [STRIP + fr.run, half]], trimMat, ([u, t]) => {
             const [x, z] = fr.toPlan(u, t);
             box(x, base + 0.5, z, 0.05, 1, 0.05);
         }));
         if (k === 'block2' && top && st[5] === 0) {                    // the painted wall by the hall of the 4th floor
-            if (!mats.mural) mats.mural = new THREE.MeshStandardMaterial({ map: muralTexture(), roughness: 0.9 });
+            if (!mats.mural) mats.mural = finish(new THREE.MeshStandardMaterial({ map: muralTexture(), roughness: 0.9 }), 'flat');
             const [x, z] = fr.toPlan(fr.L - 0.06, half), y0 = base - H / 2, y1 = base + WALL_H;
             const wall = new THREE.Mesh(new THREE.PlaneGeometry(fr.T, y1 - y0), mats.mural);
             wall.position.set(x, (y0 + y1) / 2, z);
@@ -3118,13 +3172,14 @@ function buildFloor(f, k, open, bare = []) {
     });
     // nothing stands in front of a door: long units are cut there, smaller things are left out
     const clear = p.doors.map(([x, z, w, d]) => (w > d ? [x, z - 0.8, w, d + 1.6] : [x - 0.8, z, w + 1.6, d]));
-    const placed = furn.flatMap(it => {
+    const small = it => Math.max(it.w, it.d) < 2.4, inWay = new Set(furn.filter(it => it.of && small(it) && clear.some(c => overlap([it.x - it.w / 2, it.z - it.d / 2, it.w, it.d], c))).map(it => it.of));
+    const placed = furn.filter(it => !inWay.has(it.of)).flatMap(it => {
         const r = [it.x - it.w / 2, it.z - it.d / 2, it.w, it.d], hits = clear.filter(c => overlap(r, c));
         if (!hits.length || it.m === 'mat' || it.m === 'matIn') return [it];
-        if (Math.max(it.w, it.d) < 2.4) return [];
+        if (small(it)) return [];
         return hits.reduce((list, c) => list.flatMap(b => cutBox(b, c)), [r]).map(([x, z, w, d]) => ({ ...it, x: x + w / 2, z: z + d / 2, w, d }));
     });
-    const fm = furnitureMats();
+    const fm = S ? S.furn : furnitureMats();
     const byMat = {};
     placed.forEach(it => (byMat[it.m] = byMat[it.m] || []).push(it));
     Object.entries(byMat).forEach(([key, list]) => {
@@ -3136,6 +3191,12 @@ function buildFloor(f, k, open, bare = []) {
     }
     placed.forEach(it => { if (it.solid) solids.push([it.x - it.w / 2, it.z - it.d / 2, it.w, it.d]); });
 
+    if (S) {
+        const out = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
+        g.userData.light = { base, lamps, walls: walls.concat(p.windows, p.doors).map(r => r.slice(0, 4)), windows: p.windows.map(w => [...w.slice(0, 4), span(w)[1] - span(w)[0], ...out[w[4]]]),
+            things: placed.filter(it => it.y - it.h / 2 < 0.8 && it.y + it.h / 2 > 0.3).map(it => [it.x - it.w / 2, it.z - it.d / 2, it.w, it.d]) };
+        unlit.add(g);
+    }
     g.position.set(cfg.posX, 0, cfg.posZ);
     // what the walk-through bumps into, in building coordinates
     g.userData.blocks = walls.concat(p.windows.map(w => w.slice(0, 4)), solids);
@@ -3145,6 +3206,7 @@ function buildFloor(f, k, open, bare = []) {
 }
 
 function disposeGroup(grp) {
+    unlit.delete(grp);
     grp.traverse(o => {
         if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); }
         else if (o.geometry) o.geometry.dispose();
@@ -3440,6 +3502,14 @@ function addWalkFloor(f, k) {
 }
 
 // ---- looks: colours and furniture of one place, made from pupils' photos (js/walk-look.js checks the data) ----
+// the finish is read from the colour: browns are wood, the grey of legs is metal, pale and bright ones are paint
+function lookMat(hex, inSchool) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), sat = hi ? (hi - lo) / hi : 0;
+    const hue = hi === r && hi > lo ? (g - b) / (hi - lo) * 60 : -1, wood = hue > 12 && hue < 45 && sat > 0.08 && !(sat > 0.35 && hi > 0.88), metal = hex === '#8d949c';
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: wood ? 0.5 : metal ? 0.45 : 0.7 });
+    return inSchool ? finish(mat, wood ? 'wood' : metal ? 'metal' : 'plastic') : mat;
+}
+
 // null goes back to the look the site comes with, or to none
 function applyLook(id, look) {
     const p = walkPlaces().find(q => q.id === id);
@@ -3451,18 +3521,18 @@ function applyLook(id, look) {
     if (look) {
         const own = look === (window.BIL_ROOM_LOOKS || {})[id];
         const L = BILLook.clean(look, p, own), group = new THREE.Group(), base = p.k ? floorBase(p.k, p.f) : 0;
-        const byColor = {};
+        const inSchool = p.k && !p.dorm, byColor = {};
         const add = (hex, x, y, z, w, h, d) => (byColor[hex] = byColor[hex] || []).push([x, y, z, w, h, d]);
         const open = p.k && p.f === roomsFloor, lid = open ? floorFaces(p).WALL_H : Infinity;
         if (open) L.ceiling = null;
         const parts = BILLook.parts(L.items).filter(it => it.y < lid - 0.15).map(it => (it.type === 'sign' ? it : { ...it, h: Math.min(it.h, lid - it.y) })).filter(it => own || !p.k || p.G.has(p.x0 + it.x - campusConfig[p.k].posX, p.z0 + it.z - campusConfig[p.k].posZ));
-        parts.filter(it => it.type === 'sign' && (it.flat || it.y + it.h < lid + 0.3)).forEach(it => group.add(wallPicture(it, p.x0 + it.x, base + it.y, p.z0 + it.z)));
+        parts.filter(it => it.type === 'sign' && (it.flat || it.y + it.h < lid + 0.3)).forEach(it => group.add(wallPicture(it, p.x0 + it.x, base + it.y, p.z0 + it.z, inSchool)));
         const panes = parts.filter(it => it.type === 'glass');
         parts.filter(it => !['sign', 'glass'].includes(it.type)).forEach(it => add(it.color, p.x0 + it.x, base + it.y + it.h / 2, p.z0 + it.z, it.w, it.h, it.d));
         if (p.k) paintRoom(p, L, base, add);
         const unit = new THREE.BoxGeometry(1, 1, 1), m = new THREE.Matrix4(), q = new THREE.Quaternion();
         Object.entries(byColor).forEach(([hex, list]) => {
-            const mesh = new THREE.InstancedMesh(unit, new THREE.MeshStandardMaterial({ color: new THREE.Color(hex).convertSRGBToLinear(), roughness: 0.8 }), list.length);
+            const mesh = new THREE.InstancedMesh(unit, lookMat(hex, inSchool), list.length);
             list.forEach(([x, y, z, w, h, d], i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, h, d))));
             mesh.castShadow = mesh.receiveShadow = true;
             mesh.frustumCulled = false;                         // r128 culls instances by the unit box
@@ -3475,7 +3545,8 @@ function applyLook(id, look) {
             group.add(mesh);
         }
         const solids = parts.filter(it => it.solid && it.y < 1.2 && it.y + it.h > 0.1).map(it => [p.x0 + it.x - it.w / 2, p.z0 + it.z - it.d / 2, it.w, it.d]);
-        walk.looks[id] = { f: p.f, dorm: p.dorm, group, solids, bare: !!p.k && !L.keep_furniture };
+        const feet = parts.filter(it => !['sign', 'glass'].includes(it.type) && it.y < 0.8 && it.y + it.h > 0.3 && it.h < 2.4).map(it => [p.x0 + it.x - it.w / 2, p.z0 + it.z - it.d / 2, it.w, it.d]);
+        walk.looks[id] = { k: p.k, feet, f: p.f, dorm: p.dorm, group, solids, bare: !!p.k && !L.keep_furniture };
         scene.add(group);
     }
     if (p.k && !!(old && old.bare) !== !!(look && walk.looks[id].bare)) {
@@ -3483,12 +3554,13 @@ function applyLook(id, look) {
         scene.remove(walk.floors[i]); disposeGroup(walk.floors[i]); walk.floors.splice(i, 1);
         addWalkFloor(p.f, p.k);
     }
+    if (p.k && !p.dorm) unlit.add(walk.floors.find(g => g.userData.k === p.k && g.userData.f === p.f));
     showSide();
     return true;
 }
 
 // a picture of js/room-art.js: turn 0 looks south, 90 east; flat ones lie on the floor
-function wallPicture(it, x, y, z) {
+function wallPicture(it, x, y, z, inSchool) {
     const w = it.w * 100, h = it.h * 100, s = Math.min(3, 1500 / Math.max(w, h)), c = document.createElement('canvas');
     c.width = Math.round(w * s); c.height = Math.round(h * s);
     const ctx = c.getContext('2d');
@@ -3497,6 +3569,7 @@ function wallPicture(it, x, y, z) {
     const map = new THREE.CanvasTexture(c);
     map.encoding = THREE.sRGBEncoding; map.anisotropy = 4;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(it.w, it.h), new THREE.MeshStandardMaterial({ map, roughness: 0.8, transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: it.back ? THREE.DoubleSide : THREE.FrontSide }));
+    if (inSchool) finish(mesh.material, 'flat');
     mesh.position.set(x, it.flat ? y : y + it.h / 2, z);
     mesh.rotation.set(it.flat ? -Math.PI / 2 : 0, it.flat ? 0 : it.turn * Math.PI / 180, 0);
     mesh.receiveShadow = true;
@@ -4040,6 +4113,21 @@ function updateLife(dt, t) {
 // =========================================================================
 // INIT & LOOP
 // =========================================================================
+// Inside the school the shadow picture covers only the 70 m round the walker, so the sun through a window has clear edges
+function focusSun() {
+    const near = walk.on && !!walk.inside, at = near ? [Math.round(camera.position.x / 6) * 6, Math.round(camera.position.z / 6) * 6] : [0, 0], key = near + at.join();
+    if (key === sunFocus) return;
+    if (sunFocus !== null) sunLight.position.sub(sunLight.target.position);
+    sunFocus = key;
+    moonLight.intensity = near ? 0 : moonLight.userData.full;            // it has no shadows and would shine through the walls
+    sunLight.target.position.set(at[0], 0, at[1]);
+    sunLight.position.add(sunLight.target.position);
+    sunLight.target.updateMatrixWorld();
+    const cam = sunLight.shadow.camera, d = near ? 35 : 115;
+    cam.left = cam.bottom = -d; cam.right = cam.top = d;
+    cam.updateProjectionMatrix();
+}
+
 function setupLighting() {
     hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.72);
     hemiLight.position.set(0, 70, 0);
@@ -4211,6 +4299,8 @@ function animate(t) {
     updateDrone(dt, t / 1000);
     scene.fog.density = fogDensity * Math.min(1, 85 / camera.position.y); // thinner from above, so the district stays visible
     if (skyDome) skyDome.material.uniforms.time.value = t / 1000;
+    lightRooms();
+    focusSun();
     updateHalos();
     renderMirror();
     renderer.render(scene, camera);
