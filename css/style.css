@@ -477,3 +477,81 @@ body.app { --header-h: 0px; background: #1b1e25; overflow: hidden; }
 .walk-hint button { flex: none; width: 44px; height: 44px; margin: -8px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; display: grid; place-items: center; }
 .look-bar { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); z-index: 4; width: max-content; max-width: min(640px, calc(100% - 24px)); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 24px; }
 .look-bar p { margin: 0; flex: 1 1 260px; }
+
+/* ---------- 3D journey (tour.html): the page scrolls over a fixed 3D stage, js/tour.js moves the camera ---------- */
+body.tour { overflow: visible; overflow-x: hidden; color: #fff; }
+.app .campus.tour-stage { position: fixed; inset: 0; height: 100lvh; }
+.tour-stage #campus-canvas canvas { touch-action: auto; }
+/* inside, the corners are dark like in a gallery */
+.tour-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .6s; background: radial-gradient(ellipse at center, rgba(9,13,26,0) 30%, rgba(9,13,26,.62) 100%); }
+.is-inside .tour-stage::after { opacity: 1; }
+.tour-veil { position: absolute; inset: 0; background: #fff3df; opacity: 0; pointer-events: none; }
+.tour-bar-top { position: fixed; z-index: 5; }
+.walk-bar .tour-now { margin: 0; gap: 12px; min-width: 0; }
+.tour-now span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stop { position: relative; z-index: 1; padding: 0 clamp(16px, 5vw, 80px); display: flex; pointer-events: none; }
+#start { padding-top: max(76px, 13svh); padding-bottom: 24px; justify-content: center; }
+#start .stop-card { width: min(1060px, 100%); padding: 0; text-shadow: 0 1px 12px rgba(8,12,22,.75); }
+.is-live #start:not(.is-on) .stop-card { pointer-events: none; }
+.tour-grid { list-style: none; margin: 22px 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tour .tour-grid a { height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 22px; color: #fff; text-decoration: none; text-shadow: none; transition: transform .25s ease, background .25s ease; }
+.tour-grid a > .i { flex: none; width: 56px; height: 56px; padding: 13px; border-radius: 18px; background: var(--amber); color: var(--on-amber); }
+.tour-grid span { min-width: 0; font-size: .9rem; line-height: 1.35; color: #d5dde8; }
+.tour-grid b { display: block; font-size: 1.1rem; }
+@media (hover: hover) { .tour .tour-grid a:hover { transform: translateY(-4px); background: rgba(15,20,32,.92); } }
+/* behind the icons the lyceum is a little darker */
+.tour-stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .6s; background: linear-gradient(to bottom, rgba(8,12,22,.5), rgba(8,12,22,.3)); }
+main:not(.is-gallery) .tour-stage::before { opacity: 0; }
+.stop.right { justify-content: flex-end; }
+.stop + .stop { margin-top: 24px; }
+.stop.is-last { padding-bottom: 40svh; }
+.stop-card { pointer-events: auto; width: min(430px, 100%); padding: 26px 28px; border-radius: 26px; }
+.stop-card > :last-child { margin-bottom: 0; }
+.stop-card h1, .stop-card h2, .stop-card h3 { color: #fff; text-wrap: balance; }
+.stop-card h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+.stop-card h2 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
+.stop-card h3 { font-size: 1.1rem; margin-top: 1.1em; margin-bottom: .3em; }
+.stop-card p { color: #e2e8f0; }
+.stop-card b { color: #fff; }
+.stop-card a:not(.btn) { color: var(--amber); }
+.stop-card .stop-place { display: flex; align-items: center; gap: 8px; color: var(--amber); font-size: .9rem; font-weight: 600; margin-bottom: .7em; }
+.stop-card .small { font-size: .86rem; color: #b8c2d0; }
+.stop-card .facts th, .stop-card .facts td { padding: 8px 0; border-color: rgba(255,255,255,.16); color: #fff; }
+.stop-links { margin-top: 1.1em; display: flex; flex-wrap: wrap; gap: 10px; }
+.tour-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 0 0 1em; }
+.tour-numbers dt { font-size: 1.9rem; font-weight: 800; color: var(--amber); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tour-numbers dd { margin: 4px 0 0; font-size: .92rem; line-height: 1.4; color: #e2e8f0; }
+/* the card comes in piece by piece once the camera has arrived */
+.is-live .stop-card { opacity: .0; transform: translateY(28px); transition: opacity .5s ease, transform .7s cubic-bezier(.16,.8,.3,1); }
+.is-live .is-on .stop-card, .is-live .stop-card:focus-within { opacity: 1; transform: none; }
+.is-live .stop-card > * { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .6s cubic-bezier(.16,.8,.3,1); }
+.is-live .is-on .stop-card > *, .is-live .stop-card:focus-within > * { opacity: 1; transform: none; }
+.is-live .is-on .stop-card > :nth-child(2) { transition-delay: .1s; }
+.is-live .is-on .stop-card > :nth-child(3) { transition-delay: .2s; }
+.is-live .is-on .stop-card > :nth-child(n+4) { transition-delay: .3s; }
+main:not(.is-live) .only-live, main:not(.is-live) .tour-dock, .is-gallery .tour-dock { display: none; }
+.tour-dock { position: fixed; z-index: 5; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px; padding: 6px; border-radius: 32px; overflow: hidden; }
+.tour-dock :is(a, button) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0 14px; border: 0; border-radius: 24px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.tour-dock button:disabled { opacity: .35; cursor: default; }
+@media (hover: hover) { .tour-dock :is(a, button:not(:disabled)):hover { background: rgba(255,255,255,.18); } }
+#tour-play { background: var(--amber); color: var(--on-amber); }
+#tour-play .on, #tour-play[aria-pressed="true"] .off { display: none; }
+#tour-play[aria-pressed="true"] .on { display: inline-flex; }
+#tour-play span { display: inline-flex; }
+.tour-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.14); }
+.tour-bar i { display: block; height: 100%; background: var(--amber); transform: scaleX(0); transform-origin: left; }
+@media (max-width: 900px) {
+  .stop { padding: 0 12px; }
+  .tour-grid { gap: 8px; margin: 14px 0; }
+  .tour .tour-grid a { padding: 12px; gap: 12px; }
+  .tour-grid a > .i { width: 46px; height: 46px; padding: 11px; border-radius: 15px; }
+  .stop.right { justify-content: center; }
+  .stop-card { padding: 20px 20px; border-radius: 22px; margin-inline: auto; width: min(560px, 100%); }
+  .stop-card p, .stop-card .facts { font-size: .96rem; line-height: 1.5; }
+  .tour-bar-top .tour-now { font-size: .88rem; padding: 0 14px; }
+  .tour-dock a span { display: none; }
+}
+@media (max-width: 760px) { .tour-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .is-live .stop-card, .is-live .stop-card > * { transition: none; transform: none; } }
+.tour main:has(.no-webgl) .no-webgl-msg { display: block; }
+.tour main:has(.no-webgl) .stop:last-of-type { padding-bottom: 60px; }

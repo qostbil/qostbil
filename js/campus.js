@@ -2013,7 +2013,8 @@ const state = {
     weather: null,          // { temp, code, cloud, snowDepth } from Open-Meteo, or null
     snowing: false,
     rainOverride: null,     // true|false or null = real weather
-    raining: false
+    raining: false,
+    date: null              // a fixed moment for the 3D gallery (js/tour.js), no real weather then
 };
 
 const COLORS = {
@@ -2059,6 +2060,7 @@ function applySeasonLook(look, leaves) {
 
 let fogDensity = 0.0026;
 function computeEnvironment(now) {
+    now = state.date || now;
     const p = qostanayParts(now);
     let date = now;
     if (state.hourOverride != null) {
@@ -2074,7 +2076,7 @@ function computeEnvironment(now) {
         snowCover = season === 'winter';
         leaves = season !== 'winter';
     } else {
-        const w = state.weather;
+        const w = state.date ? null : state.weather;
         snowCover = w && w.snowDepth != null ? w.snowDepth > 0.02
             : season === 'winter' || (lp.m === 3 && lp.d < 25) || (lp.m === 11 && lp.d > 10);
         leaves = !(season === 'winter' || lp.m === 3 || lp.m === 11 || (lp.m === 4 && lp.d < 20));
@@ -2090,7 +2092,7 @@ function applyEnvironment() {
     const lookKey = env.look + env.leaves;
     if (lookKey !== lastLookKey) { applySeasonLook(env.look, env.leaves); lastLookKey = lookKey; }
 
-    const w = state.seasonOverride || state.hourOverride != null ? null : state.weather;
+    const w = state.date || state.seasonOverride || state.hourOverride != null ? null : state.weather;
     state.raining = state.rainOverride != null ? state.rainOverride : !!w && isRainCode(w.code);
     const cloud = state.raining ? 1 : w && w.cloud != null ? w.cloud / 100 : 0.15;
     const elev = env.sun.alt;
@@ -3466,7 +3468,7 @@ function startWalk() {
     Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).filter(k => k !== 'dormitory').forEach(k => addWalkFloor(+f, k)));
     Object.keys(window.BIL_ROOM_LOOKS || {}).forEach(id => applyLook(id, null));
     walkTo('Y-entrance');
-    setupWalkControls();
+    if (!walk.drive) setupWalkControls();
 }
 
 function setupWalkControls() {
@@ -3982,6 +3984,8 @@ function webglAvailable() {
 let visible = true, lastT = 0;
 function init(el, opts = {}) {
     container = el;
+    state.date = opts.date || null;
+    walk.drive = opts.drive;                    // the guided journey moves the camera itself (js/tour.js)
     if (!webglAvailable()) { container.classList.add('no-webgl'); return; }
 
     scene = new THREE.Scene();
@@ -4062,7 +4066,7 @@ function animate(t) {
     lastT = t;
     if (!visible) return;
 
-    if (walk.on) updateWalk(dt);
+    if (walk.on) (walk.drive || updateWalk)(dt);
     else if (intro && !flying) updateIntro(dt);
     else if (flying) {
         intro = 0;
@@ -4229,7 +4233,7 @@ function updateHalos() {
 // computers; it turns itself off for good when frames get slow, and puddles go back to mirroring the sky colour.
 const mirror = { cam: null, target: null, allowed: false, slow: 0, last: 0, keep: false };
 function setupMirror() {
-    mirror.allowed = !FX_OFF.includes('reflections') && !FX_OFF.includes('puddles') && window.innerWidth >= 768 && !window.matchMedia('(pointer: coarse)').matches;
+    mirror.allowed = !walk.drive && !FX_OFF.includes('reflections') && !FX_OFF.includes('puddles') && window.innerWidth >= 768 && !window.matchMedia('(pointer: coarse)').matches;
     if (!mirror.allowed) return;
     mirror.cam = new THREE.PerspectiveCamera();
     mirror.cam.matrixAutoUpdate = false;
@@ -4392,6 +4396,7 @@ window.BILCampus = {
     showFloor,
     walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry, snapshot: walkSnapshot },
     _walk: () => ({ walk, groundAt, blocked }),
+    stage: () => ({ scene, camera, walk, buildingAt, showSide, buildDormFloors, trunks, shells: [...SHELLS, 'entrance', 'dormitory'].map(k => objectGroups[k]) }),      // for js/tour.js
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
     VIEWS, START_VIEW,

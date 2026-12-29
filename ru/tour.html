@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Жизнь лицея — Костанайский лицей «Білім-Инновация»</title>
+  <meta name="description" content="3D-галерея лицея: история, учёба, олимпиады, питание, кружки, спорт, общежитие и поддержка. Выберите раздел и загляните внутрь.">
+  <meta property="og:title" content="Жизнь лицея — Костанайский лицей «Білім-Инновация»">
+  <meta property="og:description" content="3D-галерея лицея: история, учёба, олимпиады, питание, кружки, спорт, общежитие и поддержка. Выберите раздел и загляните внутрь.">
+  <meta property="og:image" content="../images/gallery/school.jpg">
+  <meta name="theme-color" content="#1b1e25">
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="stylesheet" href="../css/style.css?v=75d87bc4">
+</head>
+<body class="app tour">
+<main id="main">
+<section class="campus walk tour-stage" aria-label="3D-вид лицея">
+  <div id="campus-canvas"></div>
+  <div class="campus-start"><img alt="" onload="this.classList.add('is-shown')"><i></i><b></b><script>
+    (function (box) {
+      var t = new Date(Date.now() + 5 * 36e5), m = 6, d = t.getUTCDate(), h = 18;
+      var season = m === 12 || m < 3 || (m === 3 && d < 25) || (m === 11 && d > 10) ? 'winter' : m < 6 ? 'spring' : m < 9 ? 'summer' : 'autumn';
+      var tilt = -0.409 * Math.cos(2 * Math.PI / 365 * ((m - 1) * 30.4 + d + 10));      // of the sun
+      var half = Math.acos(-1.3376 * Math.tan(tilt)) * 12 / Math.PI;                    // half the day, hours; tan of latitude 53.22
+      var name = season + (Math.abs(h - 12.76) < half ? '-day' : '-night') + (innerWidth / innerHeight < 0.75 ? '-tall' : '-wide');
+      if (season === 'winter') box.classList.add('is-winter');
+      box.firstChild.src = (document.documentElement.lang === 'kk' ? '' : '../') + 'images/start/' + name + '.webp';
+    })(document.currentScript.parentNode);
+  </script></div>
+  <div class="tour-veil"></div>
+</section>
+<div class="walk-bar tour-bar-top">
+  <a class="glass" href="index.html" aria-label="Вернуться на главную"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg><span>Главная</span></a>
+  <p class="glass tour-now"><span id="tour-place" aria-live="polite">Территория лицея</span></p>
+  <details class="lang"><summary aria-label="Язык: Русский"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span>Рус</span></summary><ul class="glass"><li><a href="../tour.html" lang="kk" hreflang="kk">Қазақша</a></li><li><a href="../ru/tour.html" lang="ru" hreflang="ru" aria-current=true>Русский</a></li><li><a href="../en/tour.html" lang="en" hreflang="en">English</a></li></ul></details>
+</div>
+<section class="stop" id="start">
+  <div class="stop-card">
+    <p class="stop-place" hidden>Территория лицея</p>
+    <h1>Жизнь лицея</h1>
+    <p>О чём вы хотите узнать? Выберите раздел, и камера перенесёт вас туда.</p>
+    <p class="no-webgl-msg">Ваш браузер не поддерживает 3D, но весь текст путешествия можно прочитать здесь.</p>
+    <ul class="tour-grid">
+      <li><a class="glass" href="#history"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg><span><b>История лицея</b>Здание строится у вас на глазах</span></a></li>
+      <li><a class="glass" href="#mission"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg><span><b>Миссия и ценности</b>Для чего создан лицей</span></a></li>
+      <li><a class="glass" href="#languages"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg><span><b>Учёба</b>Языки, учителя, расписание</span></a></li>
+      <li><a class="glass" href="#olympiad"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg><span><b>Олимпиады</b>Подготовка и достижения</span></a></li>
+      <li><a class="glass" href="#food"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></svg><span><b>Питание</b>Шесть раз в день, часы столовой</span></a></li>
+      <li><a class="glass" href="#robots"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></svg><span><b>Кружки</b>Робототехника, искусство, TED, дебаты</span></a></li>
+      <li><a class="glass" href="#sport"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></svg><span><b>Спорт</b>Секции, площадки, сборная</span></a></li>
+      <li><a class="glass" href="#dorm"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg><span><b>Общежитие</b>Комнаты и вечерняя жизнь</span></a></li>
+      <li><a class="glass" href="#support"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" /><path d="m2 15 6 6" /><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" /></svg><span><b>Поддержка</b>Психолог, наставник, медпункт</span></a></li>
+    </ul>
+    <p class="stop-links"><a class="btn btn-light" href="walk.html"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" /><path d="M16 17h4" /><path d="M4 13h4" /></svg> Пройтись самому</a><a class="btn btn-light" href="admission.html">О поступлении <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></p>
+  </div>
+</section>
+<section class="stop" id="history">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg>Территория лицея</p>
+    <h2>Основание</h2><p>Сеть лицеев создана в 1992 году. Раньше они назывались казахско-турецкими лицеями (КТЛ).</p>
+  </div>
+</section>
+<section class="stop right" id="growth">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 10h.01" /><path d="M12 14h.01" /><path d="M12 6h.01" /><path d="M16 10h.01" /><path d="M16 14h.01" /><path d="M16 6h.01" /><path d="M8 10h.01" /><path d="M8 14h.01" /><path d="M8 6h.01" /><path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" /><rect x="4" y="2" width="16" height="20" rx="2" /></svg>Идёт строительство</p>
+    <h2>Рост и развитие</h2><p>Многолетнее развитие и применение лучших практик повысили качество образования и сделали сеть одной из самых успешных школьных сетей Казахстана.</p>
+  </div>
+</section>
+<section class="stop" id="today">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></svg>Территория лицея</p>
+    <h2>Сегодня</h2><p>Сегодня в сети 35 лицеев по всему Казахстану. Их работу координирует международный общественный фонд «Білім-Инновация».</p>
+  </div>
+</section>
+<section class="stop right" id="numbers">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 21v-6" /><path d="M12 21V3" /><path d="M19 21V9" /></svg>Территория лицея</p>
+    <h2>Сеть лицеев в цифрах</h2><dl class="tour-numbers"><div><dt>35</dt><dd>лицеев по Казахстану</dd></div><div><dt>4 558</dt><dd>медалей международных олимпиад</dd></div><div><dt>1 221</dt><dd>выпускник получил государственный грант в 2025 году</dd></div><div><dt>179</dt><dd>выпускников поступили в Назарбаев Университет в 2025 году</dd></div></dl><p class="small">Данные по всей сети лицеев. Источник: <a href="https://bil.edu.kz" target="_blank" rel="noopener">bil.edu.kz</a></p>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="#mission"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg> Миссия и ценности</a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<section class="stop" id="mission">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg>Главный вход, 1 этаж</p>
+    <h2>Ради общего светлого будущего</h2><p>Костанайский лицей «Білім-Инновация» входит в сеть специализированных школ международного общественного фонда «Білім-Инновация». Мы создаём среду, в которой каждый ученик может раскрыть свой потенциал.</p><p>Наша миссия — формировать всесторонне развитую личность через качественное образование, многоязычие, олимпиадное движение и воспитание, основанное на ценностях.</p><p><b>Обучение в лицее полностью бесплатное, а общежитие предоставляется каждому ученику.</b></p>
+  </div>
+</section>
+<section class="stop right" id="values">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg>106 · Библиотека</p>
+    <h2>Обучение, основанное на ценностях</h2><p>Общечеловеческие ценности — часть учебной среды лицея.</p><h3>Свободная среда</h3><p>Отношения, построенные на доверии: каждый свободно высказывает своё мнение и участвует в жизни школы.</p>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="#languages"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg> Учёба</a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<section class="stop" id="languages">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></svg>112 · Кабинет английского</p>
+    <h2>Многоязычие</h2><p>Уроки идут на казахском, русском, английском и турецком языках.</p>
+  </div>
+</section>
+<section class="stop right" id="teachers">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg>Учительская, 2 этаж</p>
+    <h2>Преданные делу учителя</h2><p>Наши педагоги искренне верят в каждого ученика и поддерживают его на всём пути обучения.</p><p><a class="btn btn-light" href="teachers.html">Познакомиться с учителями <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></p>
+  </div>
+</section>
+<section class="stop" id="day">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>Холл, 4 этаж</p>
+    <h2>Один день в лицее</h2><p>С понедельника по пятницу каждый день 9 уроков по 45 минут.</p><table class="facts"><tr><th scope="row">Регистрация</th><td>08:20–08:30</td></tr><tr><th scope="row">1–2-й уроки</th><td>08:30–10:05</td></tr><tr><th scope="row">Большая перемена</th><td>10:05–10:35</td></tr><tr><th scope="row">3–4-й уроки</th><td>10:35–12:10</td></tr><tr><th scope="row">5-й урок и обед</th><td>12:15–13:45</td></tr><tr><th scope="row">6–9-й уроки</th><td>13:50–17:05</td></tr><tr><th scope="row">Первый этюд</th><td>19:00–19:45</td></tr><tr><th scope="row">Второй этюд</th><td>20:00–20:45</td></tr></table>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="#olympiad"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg> Олимпиады</a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<section class="stop right" id="olympiad">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg>301 · Олимпиадная комната</p>
+    <h2>Олимпиадное движение</h2><p>Богатая традиция подготовки к олимпиадам от областных до международных.</p><p>Наши ученики ежегодно занимают призовые места на областных, республиканских и международных олимпиадах. Более 100 учеников наших учителей стали призёрами олимпиад.</p><p><a class="btn btn-light" href="achievements.html">Медали и награды <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></p>
+  </div>
+</section>
+<section class="stop" id="prep">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>17 · Олимпиадная комната</p>
+    <h2>Подготовка к олимпиадам</h2><p>Выбираешь любимый предмет и готовишься к олимпиадам вместе с друзьями, которым он тоже интересен.</p><h3>Вечерняя подготовка</h3><p>Вечерняя самоподготовка (этюд) проходит с понедельника по четверг.</p><table class="facts"><tr><th scope="row">Первый этюд</th><td>19:00–19:45</td></tr><tr><th scope="row">Второй этюд</th><td>20:00–20:45</td></tr></table>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="#food"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></svg> Питание</a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<section class="stop right" id="food">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></svg>Столовая для учеников</p>
+    <h2>Полноценное питание</h2><p>Ученики питаются шесть раз в день по меню нутрициолога, которое отвечает всем нормам.</p>
+  </div>
+</section>
+<section class="stop" id="lunch">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>Столовая для учеников</p>
+    <h2>Часы столовой</h2><p>Обед проходит в две смены: в 12:15 и 13:00.</p><table class="facts"><tr><th scope="row">Большая перемена</th><td>10:05–10:35</td></tr><tr><th scope="row">5-й урок и обед</th><td>12:15–13:45</td></tr></table>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="#robots"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></svg> Кружки</a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<section class="stop right" id="robots">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg>203 · Лаборатория STEM</p>
+    <h2>Робототехника</h2><p>Учишься программировать и собирать роботов, участвуешь в соревнованиях.</p><h3>Творческий клуб</h3><p>В Art Club ты развиваешь навыки рисования и творческое мышление.</p>
+  </div>
+</section>
+<section class="stop" id="stage">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg>Актовый зал, 2 этаж</p>
+    <h2>TED Talks</h2><p>Совершенствуешь навык публичных выступлений, делишься идеями и развиваешь язык.</p><h3>Дебатный клуб</h3><p>Развиваешь ораторское искусство и критическое мышление.</p>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="#sport"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></svg> Спорт</a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<section class="stop right" id="sport">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></svg>Спортзал, 2 этаж</p>
+    <h2>Спортивные секции</h2><p>Развиваешь физические навыки и выступаешь на соревнованиях за сборную лицея.</p>
+  </div>
+</section>
+<section class="stop" id="team">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 13V2l8 4-8 4" /><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29" /><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02" /></svg>Футбольное поле</p>
+    <h2>Сборная лицея</h2><p>На территории лицея есть футбольное, баскетбольное и волейбольное поля, уличная зона тренажёров и спортзал.</p><p>В спортивных секциях ученики развивают физические навыки и выступают за лицей на городских и областных соревнованиях.</p>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="#dorm"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg> Общежитие</a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<section class="stop right" id="dorm">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg>Общежитие, 1 этаж</p>
+    <h2>Общежитие</h2><p>Регулярное питание, медработники и воспитатели, которые следят за порядком, — комфортная среда для иногородних детей.</p><p>Общежитие предоставляется каждому ученику лицея. Проживание в нём — неотъемлемая часть жизни и учёбы в лицее.</p>
+  </div>
+</section>
+<section class="stop" id="family">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>Чайная комната, 2 этаж</p>
+    <h2>Одна семья</h2><p>В лицее царит атмосфера дружбы и взаимопомощи. Старшеклассники помогают младшим, учителя всегда готовы поддержать.</p>
+  </div>
+</section>
+<section class="stop right" id="night">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg>Жилая комната, 2 этаж</p>
+    <h2>Жилая комната</h2><p>В одной комнате живут четыре ученика. У каждого своя кровать, шкаф и тумбочка.</p>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="#support"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" /><path d="m2 15 6 6" /><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" /></svg> Поддержка</a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<section class="stop" id="support">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg>205 · Кабинет психолога</p>
+    <h2>Психологическая поддержка</h2><p>В лицее есть психолог: каждый ученик может обратиться к нему в любое время.</p><h3>Наставник</h3><p>Опытные учителя, воспитавшие не одно поколение олимпиадников, направляют ученика к победе.</p>
+  </div>
+</section>
+<section class="stop right" id="parents">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg>Холл учебного корпуса, 1 этаж</p>
+    <h2>Родители — часть нашей команды</h2><p>В Костанайском лицее «Білім-Инновация» родители — полноправные партнёры образовательного процесса и играют важную роль в жизни школы. Они активно участвуют в родительском совете и общественной жизни.</p>
+  </div>
+</section>
+<section class="stop" id="health">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></svg>3 · Медпункт</p>
+    <h2>Медицина и здоровье</h2><p>Медпункт работает с понедельника по пятницу с 09:00 до 17:00.</p>
+    <p class="stop-links only-live"><a class="btn btn-primary" href="admission.html">О поступлении <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a><a class="btn btn-light" href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg> Галерея</a></p>
+  </div>
+</section>
+<div class="tour-dock glass" role="group" aria-label="Управление путешествием">
+  <a href="#start"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg><span>Галерея</span></a>
+  <button type="button" id="tour-prev" aria-label="Предыдущая остановка"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m18 15-6-6-6 6" /></svg></button>
+  <button type="button" id="tour-play" aria-pressed="false" aria-label="Автоматический показ"><span class="off"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></span><span class="on"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg></span></button>
+  <button type="button" id="tour-next" aria-label="Следующая остановка"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m6 9 6 6 6-6" /></svg></button>
+  <span class="tour-bar" aria-hidden="true"><i></i></span>
+</div>
+</main>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/OrbitControls.js"></script>
+<script src="../js/floors.js?v=c9b5f01b"></script>
+<script src="../js/room-names.js?v=25d14c3e"></script>
+<script src="../js/dormitory.js?v=fe83ae02"></script>
+<script src="../js/neighbours.js?v=4af902bf"></script>
+<script src="../js/student.js?v=8cc95bf9"></script>
+<script src="../js/surfaces.js?v=9cc832dc"></script>
+<script src="../js/vehicles.js?v=4b3c5f8c"></script>
+<script src="../js/walk-look.js?v=3feabce2"></script>
+<script src="../js/room-looks.js?v=e1ebbf63"></script>
+<script src="../js/letters.js?v=5f5c0987"></script>
+<script src="../js/i18n.js?v=e8568793"></script>
+<script src="../js/campus.js?v=bbc54125"></script>
+<script src="../js/main.js?v=9b7c9a31"></script>
+<script src="../js/tour-path.js?v=c778248a"></script>
+<script src="../js/tour.js?v=947cfeab"></script>
+</body>
+</html>
