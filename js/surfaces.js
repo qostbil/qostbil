@@ -103,6 +103,8 @@ const KINDS = {
     panel:    { grain: 0.06, stain: 0.2, joint: [1, 0.3, 0.014] },  // facade cassettes, measured on images/gallery/school.jpg
     siding:   { grain: 0.05, stain: 0.18, joint: [6, 0.17, 0.01] },  // long horizontal boards of the dormitory
     ribbed:   { grain: 0.05, stain: 0.15, joint: [0.2, 6, 0.012] },  // upright ribs of its porch
+    boards:   { flat: true, grain: 0.1, stain: 0.12, joint: [0.2, 1.8, 0.004] },  // light laminate of the lyceum's rooms
+    tiles:    { flat: true, grain: 0.04, stain: 0.04, joint: [0.6, 0.6, 0.014] },  // hung ceiling
     plaster:  { grain: 0.12, stain: 0.4, crack: 0.06 }
 };
 

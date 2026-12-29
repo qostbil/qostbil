@@ -17,6 +17,8 @@ RES = 10                        # grid cells per metre
 PX = 20                         # straightened photo, pixels per metre
 OUTER = {'block1': 0.6, 'addition': 0.5, 'block2': 0.6}
 WINDOW_W = 2.0      # block2, measured on the facade photo against the 12.75 m height of its four floors
+# the assembly hall's windows are missing on the plan: left edges from the middle of block 1, as on the front (createBlock1Group)
+HALL_WINDOWS = [0.8, 5.4, 10.0, 14.6]
 # block2's west side behind the connecting block on floors 1-2 (metres from its top): no windows there
 HIDDEN_W = (S.ORIGIN['addition'][1] - S.ORIGIN['block2'][1], S.ORIGIN['addition'][1] - S.ORIGIN['block2'][1] + S.SIZE['addition'][1])
 
@@ -157,6 +159,7 @@ def build(f, k):
         found = [g for g in gaps(pres, step, 0.5, 4.5, close=0.1) if g[0] >= 0.4 and g[1] <= L - 0.4]
         if k == 'block2' and side == 'W' and f <= 2: found = [g for g in found if not HIDDEN_W[0] - 0.5 < g[0] < HIDDEN_W[1]]
         if k == 'block2': found = widen(found, [rc for _, rc in rects], W, side)
+        if (f, k, side) == (2, 'block1', 'S'): found += [(W / 2 + x, W / 2 + x + 4.0) for x in HALL_WINDOWS]
         for a0, a1 in found:
             if side == 'N': r = [a0, 0, a1 - a0, t]
             elif side == 'S': r = [a0, D - t, a1 - a0, t]

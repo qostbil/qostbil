@@ -1,4 +1,5 @@
 // Looks of rooms made by hand from the school's photos, in the form js/walk-look.js draws.
+// Floor, ceiling and lamps are the same in the whole school (buildFloor in js/campus.js).
 // x, z are metres from the room's north-west corner, y from its floor. A look published by the staff replaces these.
 window.BIL_ROOM_LOOKS = (() => {
     const box = (x, y, z, w, h, d, color) => ({ type: 'box', x, y, z, w, h, d, color });
@@ -36,15 +37,10 @@ window.BIL_ROOM_LOOKS = (() => {
             ...row(2, i => [
                 { type: 'chair', x: 0.8, z: 1.35 + i * 0.7, y: 0, w: 0.4, d: 0.4, h: 0.85, turn: 90, color: PLY },
                 { type: 'chair', x: 2.1, z: 1.35 + i * 0.7, y: 0, w: 0.4, d: 0.4, h: 0.85, turn: 270, color: PLY }]),
-            // light floor boards, ceiling tiles of 0.6 m and six lamps
-            ...row(14, i => box(0.3 + i * 0.4, 0, D / 2, 0.2, 0.016, 8.6, i % 3 ? '#cfc8bb' : '#c9c1b3')),
-            ...row(9, i => box(0.45 + i * 0.6, H - 0.02, D / 2, 0.025, 0.01, 8.6, '#aaa8a4')),
-            ...row(14, i => box(L / 2 + 0.05, H - 0.02, 0.45 + i * 0.6, 5.6, 0.01, 0.025, '#aaa8a4')),
-            ...row(2, a => row(3, b => box(1.95 + a * 1.8, H - 0.03, 1.95 + b * 2.4, 0.57, 0.015, 0.57, '#ffffff'))),
             // blinds: dark stripes with gaps, so the yard still shows between them
             ...[1.65, 4.2, 7.0].flatMap(z => [box(0.14, H - 0.12, z, 0.08, 0.08, 2.2, '#565a64'), ...row(13, i => box(0.13, 0.86 + i * 0.155, z, 0.012, 0.075, 2.2, '#565a64'))])
         ];
-        return { wall: '#e8e6e3', floor: '#d3ccbf', ceiling: '#dedbd6', keep_furniture: false, items };
+        return { wall: '#e8e6e3', keep_furniture: false, items };
     }
 
     // hall of the 4th floor (photo of Dec 28): white walls, yellow piers and a yellow portal to the stairs, grey boards
@@ -73,15 +69,9 @@ window.BIL_ROOM_LOOKS = (() => {
             ...row(9, i => box(0.5, 0.45, Z + 5.29 + i * 0.14, 0.025, 0.42, 0.025, METAL)),
             ...row(2, i => [box(0.55, 0, Z + 5.25 + i * 1.2, 0.04, 0.42, 0.04, METAL), box(0.96, 0, Z + 5.25 + i * 1.2, 0.04, 0.64, 0.04, METAL), box(0.75, 0.62, Z + 5.25 + i * 1.2, 0.46, 0.04, 0.05, METAL)]),
             box(1.0, 0.73, Z + 3.0, 1.4, 0.03, 0.7, GREY), box(0.32, 0, Z + 3.0, 0.03, 0.73, 0.68, GREY), box(1.68, 0, Z + 3.0, 0.03, 0.73, 0.68, GREY),
-            box(1.0, 0.3, Z + 3.3, 1.34, 0.85, 0.02, GREY),
-            // boards of the floor, ceiling tiles of 0.6 m with a few lamps
-            box(2.85, 0, Z - 0.2, 5.7, 0.012, 17.9, '#bfbab4'),
-            ...row(14, i => box(0.3 + i * 0.4, 0, Z - 0.2, 0.2, 0.016, 17.8, i % 3 ? '#b9b3ac' : '#c6c1bb')),
-            ...row(9, i => box(0.45 + i * 0.6, H - 0.02, Z - 0.2, 0.025, 0.01, 17.8, '#b4b2ae')),
-            ...row(30, i => box(2.85, H - 0.02, Z - 8.9 + i * 0.6, 5.5, 0.01, 0.025, '#b4b2ae')),
-            ...row(2, a => row(5, b => box(1.35 + a * 2.4, H - 0.03, Z - 7.4 + b * 3.6, 0.57, 0.015, 0.57, '#ffffff')))
+            box(1.0, 0.3, Z + 3.3, 1.34, 0.85, 0.02, GREY)
         ];
-        return { wall: WHITE, floor: '#bfbab4', ceiling: '#e6e4e0', keep_furniture: false, items };
+        return { wall: WHITE, keep_furniture: false, items };
     }
 
     return { T406: hall4(), T413: computers() };
