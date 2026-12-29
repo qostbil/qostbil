@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from translations import TEXTS
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
-NAV = [('index.html', 'Басты бет'), ('about.html', 'Лицей туралы'), ('life.html', 'Мектеп өмірі'),
+NAV = [('index.html', 'Басты бет'), ('about.html', 'Лицей туралы'), ('tour.html', 'Лицей өмірі'),
        ('teachers.html', 'Ұстаздар'), ('gallery.html', 'Галерея'), ('contacts.html', 'Байланыс')]
 
 PHONE = '+7 706 600 45 46'
@@ -72,6 +72,7 @@ FOOT = f'''
         <h4>Сайт</h4>
         <ul>
           <li><a href="about.html">Лицей туралы</a></li>
+          <li><a href="tour.html">Лицей өмірі</a></li>
           <li><a href="life.html">Мектеп өмірі</a></li>
           <li><a href="achievements.html">Жетістіктер</a></li>
           <li><a href="teachers.html">Ұстаздар</a></li>
@@ -371,7 +372,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
     <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды — суретте лицейдің басты кіреберісі.</p>
     <div class="actions">
       <a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
-      <a class="btn btn-light" href="tour.html">3D саяхат</a>
+      <a class="btn btn-light" href="life.html">Мектеп өмірі</a>
     </div>
   </div>
   <div class="campus-hint">Тышқанмен айналдырыңыз · ғимаратты басып, ол туралы біліңіз</div>
@@ -908,7 +909,7 @@ tour_body = f'''<section class="campus walk tour-stage" aria-label="Лицейд
 <section class="stop" id="start">
   <div class="stop-card">
     <p class="stop-place" hidden>Лицей аумағы</p>
-    <h1>Лицейге 3D саяхат</h1>
+    <h1>Лицей өмірі</h1>
     <p>Не туралы білгіңіз келеді? Бөлімді таңдаңыз, камера сізді сол жерге апарады.</p>
     <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды, бірақ саяхаттың мәтінін осы жерден оқи аласыз.</p>
     <ul class="tour-grid">
@@ -930,7 +931,7 @@ tour_body = f'''<section class="campus walk tour-stage" aria-label="Лицейд
   <span class="tour-bar" aria-hidden="true"><i></i></span>
 </div>
 '''
-write('tour.html', tour_body, 'Лицейге 3D саяхат — Қостанай Білім-Инновация лицейі',
+write('tour.html', tour_body, 'Лицей өмірі — Қостанай Білім-Инновация лицейі',
       'Лицейдің 3D галереясы: тарихы, оқу, олимпиада, тамақтану, үйірмелер, спорт, жатақхана және қолдау. Керек бөлімді таңдап, ішін аралаңыз.', app='app tour',
       scripts=''.join(f'<script src="{s}"></script>\n' for s in ['vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'dormitory', 'neighbours', 'student', 'surfaces', 'vehicles', 'walk-look', 'room-looks', 'letters', 'i18n', 'campus', 'main', 'tour-path', 'tour'])]))
 
