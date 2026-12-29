@@ -275,8 +275,9 @@ function createMaterials() {
 
     // Vehicles
     mats.roomWall = new THREE.MeshStandardMaterial({ color: 0xe9e3d6, roughness: 0.8 });
-    mats.schoolFloor = new THREE.MeshStandardMaterial({ color: 0xa89c8a, roughness: 0.6 });
+    mats.schoolFloor = new THREE.MeshStandardMaterial({ color: 0xb3a68e, roughness: 0.35 });
     mats.schoolCeiling = new THREE.MeshStandardMaterial({ color: 0xeeece7, roughness: 0.9 });
+    mats.handrail = new THREE.MeshStandardMaterial({ color: 0x6b3512, roughness: 0.6 });
     mats.ceilingLamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
     mats.roomFloor = new THREE.MeshStandardMaterial({ color: 0xd9c4a0, roughness: 0.7 });
     mats.carSilver = new THREE.MeshStandardMaterial({ color: 0xc0c4ca, metalness: 0.7, roughness: 0.3 });
@@ -305,7 +306,7 @@ const SURFACES = {
     panel: ['panelBlack', 'panelOrange', 'panelGrey'],
     siding: ['dormWall', 'dormPlinth'],
     ribbed: ['porchBand'],
-    boards: ['schoolFloor'],
+    ceramic: ['schoolFloor'],
     tiles: ['schoolCeiling'],
     plaster: ['warehouseWall']
 };
@@ -2605,10 +2606,10 @@ function stairFrame(st) {
 }
 
 // the stage of the assembly hall (block 1, floor 2), metres from the building's middle: [x, z, width, depth, height];
-// three steps come up from the corridor door and three from the gym's door
-const STAGE = [[0.97, -1.6, 2, 10.15, 0.8], [-0.03, -1.6, 1, 7.9, 0.8], [-0.03, 7.6, 1, 0.95, 0.8],
+// three steps come up from the hall, from the corridor door and from the gym's door
+const STAGE = [...[1, 2, 3].map(i => [3.95 - i * 0.33, -1.6, 0.33, 1.8, i * 0.2]), [0.97, -1.6, 2, 10.15, 0.8], [-0.03, -1.6, 1, 7.9, 0.8], [-0.03, 7.6, 1, 0.95, 0.8],
     ...[1, 2, 3].flatMap(i => [[0.9, -3 + i * 0.35, 1.7, 0.35, i * 0.2], [-0.36 + i * 0.33, 6.3, 0.34, 1.3, i * 0.2]])];
-const STAGE_EDGE = [[2.94, -1.6, 0.03, 10.15], [-0.03, -1.63, 0.93, 0.03], [2.6, -1.63, 0.37, 0.03]];      // nobody climbs up from the hall
+const STAGE_EDGE = [[2.94, 0.2, 0.03, 8.35], [-0.03, -1.63, 0.93, 0.03], [2.6, -1.63, 0.37, 0.03]];      // nobody climbs up from the hall
 const stageAt = (x, z) => (STAGE.find(([a, b, w, d]) => x >= a && x < a + w && z >= b && z < b + d) || [])[4] || 0;
 
 // heights (above the floor) of the walkable stair surfaces at u, t of one floor's stairwell, or [] if none
@@ -2825,7 +2826,7 @@ function furnishRoom(r, name, k) {
     case 'hall':
         grid(-L / 2 + 0.8, L / 2 - 4, 0.95, -W / 2 + 0.7, W / 2 - 0.7, 0.55, (u, v) => {
             if (Math.abs(v) < 0.7 || !fits(u, v, 0.5, 0.5)) return;
-            put('red', u, v, 0.42, 0.45, 0.45, 0.06); put('red', u - 0.2, v, 0.45, 0.06, 0.45, 0.5); put('dark', u, v, 0, 0.3, 0.3, 0.42);
+            put('red', u, v, 0.42, 0.45, 0.45, 0.06); put('red', u - 0.2, v, 0.45, 0.06, 0.45, 0.5); put('white', u - 0.2, v, 0.66, 0.08, 0.47, 0.31); put('dark', u, v, 0, 0.3, 0.3, 0.42);
         });
         break;
     case 'cloak':
@@ -3009,8 +3010,8 @@ function buildFloor(f, k, open, bare = []) {
     // doors: lintel over the opening, leaf turning on its hinge; they stand open, in the walk they shut when nobody is near (updateDoors)
     g.add(boxes(p.doors, mats.roomWall, ([x, z, w, d]) => box(x + w / 2, base + (DOOR_H + WALL_H) / 2, z + d / 2, w, WALL_H - DOOR_H, d)));
     const leaves = p.doors.map(([x, z, w, d]) => {
-        const along = w > d, white = (k === 'block2' && f === 4) || (k === 'block1' && f === 1 && z > 8);       // 4th floor, main entrance
-        return { along, len: Math.max(w, d) - 0.1, x: along ? x + 0.05 : x + w / 2, z: along ? z + d / 2 : z + 0.05, cx: x + w / 2, cz: z + d / 2, k: 1, tint: white ? 0xf4f6f8 : 0x8a5a36,
+        const along = w > d, white = (k === 'block2' && f === 4) || (k === 'block1' && f === 1 && z > 6);       // 4th floor, entrance
+        return { along, len: Math.max(w, d) - 0.1, x: along ? x + 0.05 : x + w / 2, z: along ? z + d / 2 : z + 0.05, cx: x + w / 2, cz: z + d / 2, k: 1, tint: white ? 0xf4f6f8 : dorm ? 0x8a5a36 : 0x86400c,
             turn: along && dorm && z < 0 ? -1.2 : 1.2 };                     // the dormitory's doors open into the rooms
     });
     const leaf = it => {                                                    // k = 0 shut .. 1 open
@@ -3027,7 +3028,8 @@ function buildFloor(f, k, open, bare = []) {
     if (!open && !dorm) {
         const lamps = [], tile = (v, o) => (Math.floor((v + o) / 0.6) + 0.5) * 0.6 - o, corners = [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]];
         const grids = p.rooms.filter(r => r.g).map(roomGrid);
-        grids.forEach(G => {
+        grids.forEach((G, i) => {
+            if (p.rooms.filter(r => r.g)[i].id === 'T207') return;          // the gym has its own (js/room-looks.js)
             const w = G.bx1 - G.bx0, d = G.bz1 - G.bz0, nx = Math.max(1, Math.round(w / 2.4)), nz = Math.max(1, Math.round(d / 2.4));
             for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
                 const x = tile(G.bx0 + (i + 0.5) * w / nx, cfg.posX), z = tile(G.bz0 + (j + 0.5) * d / nz, cfg.posZ);
@@ -3081,6 +3083,10 @@ function buildFloor(f, k, open, bare = []) {
         g.add(boxes(div.flatMap(r => bars.map(b => [...r, ...b])), top ? mats.whiteTrim : mats.roomWall, ([u, t, su, st2, y, h]) => {
             const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
             box(x, base + y + h / 2, z, top ? Math.max(sx, 0.05) : sx, h, sz);
+        }));
+        if (top && k === 'block1') g.add(boxes(div, mats.handrail, ([u, t, su, st2]) => {        // wooden handrail
+            const [x, z] = fr.toPlan(u, t), [sx, sz] = fr.size(su, st2);
+            box(x, base + 1.02, z, Math.max(sx, 0.08), 0.06, Math.max(sz, 0.08));
         }));
         if (top) g.add(boxes([[STRIP, 0.05], [STRIP, half], [STRIP + fr.run / 2, half], [STRIP + fr.run, half]], mats.whiteTrim, ([u, t]) => {
             const [x, z] = fr.toPlan(u, t);
@@ -3142,6 +3148,7 @@ function disposeGroup(grp) {
     grp.traverse(o => {
         if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); }
         else if (o.geometry) o.geometry.dispose();
+        if (o.userData.picture) { o.material.map.dispose(); o.material.dispose(); }
         if (o.isInstancedMesh) o.dispose();
     });
 }
@@ -3442,13 +3449,16 @@ function applyLook(id, look) {
     const old = walk.looks[id];
     if (old) { scene.remove(old.group); disposeGroup(old.group); delete walk.looks[id]; }
     if (look) {
-        const L = BILLook.clean(look, p), group = new THREE.Group(), base = p.k ? floorBase(p.k, p.f) : 0;
+        const own = look === (window.BIL_ROOM_LOOKS || {})[id];
+        const L = BILLook.clean(look, p, own), group = new THREE.Group(), base = p.k ? floorBase(p.k, p.f) : 0;
         const byColor = {};
         const add = (hex, x, y, z, w, h, d) => (byColor[hex] = byColor[hex] || []).push([x, y, z, w, h, d]);
         const open = p.k && p.f === roomsFloor, lid = open ? floorFaces(p).WALL_H : Infinity;
         if (open) L.ceiling = null;
-        const parts = BILLook.parts(L.items).filter(it => it.y < lid - 0.15).map(it => ({ ...it, h: Math.min(it.h, lid - it.y) })).filter(it => !p.k || p.G.has(p.x0 + it.x - campusConfig[p.k].posX, p.z0 + it.z - campusConfig[p.k].posZ));
-        parts.forEach(it => add(it.color, p.x0 + it.x, base + it.y + it.h / 2, p.z0 + it.z, it.w, it.h, it.d));
+        const parts = BILLook.parts(L.items).filter(it => it.y < lid - 0.15).map(it => (it.type === 'sign' ? it : { ...it, h: Math.min(it.h, lid - it.y) })).filter(it => own || !p.k || p.G.has(p.x0 + it.x - campusConfig[p.k].posX, p.z0 + it.z - campusConfig[p.k].posZ));
+        parts.filter(it => it.type === 'sign' && (it.flat || it.y + it.h < lid + 0.3)).forEach(it => group.add(wallPicture(it, p.x0 + it.x, base + it.y, p.z0 + it.z)));
+        const panes = parts.filter(it => it.type === 'glass');
+        parts.filter(it => !['sign', 'glass'].includes(it.type)).forEach(it => add(it.color, p.x0 + it.x, base + it.y + it.h / 2, p.z0 + it.z, it.w, it.h, it.d));
         if (p.k) paintRoom(p, L, base, add);
         const unit = new THREE.BoxGeometry(1, 1, 1), m = new THREE.Matrix4(), q = new THREE.Quaternion();
         Object.entries(byColor).forEach(([hex, list]) => {
@@ -3458,6 +3468,12 @@ function applyLook(id, look) {
             mesh.frustumCulled = false;                         // r128 culls instances by the unit box
             group.add(mesh);
         });
+        if (panes.length) {
+            const mesh = new THREE.InstancedMesh(unit, mats.clearGlass, panes.length);
+            panes.forEach((it, i) => mesh.setMatrixAt(i, m.compose(new THREE.Vector3(p.x0 + it.x, base + it.y + it.h / 2, p.z0 + it.z), q, new THREE.Vector3(it.w, it.h, it.d))));
+            mesh.frustumCulled = false;
+            group.add(mesh);
+        }
         const solids = parts.filter(it => it.solid && it.y < 1.2 && it.y + it.h > 0.1).map(it => [p.x0 + it.x - it.w / 2, p.z0 + it.z - it.d / 2, it.w, it.d]);
         walk.looks[id] = { f: p.f, dorm: p.dorm, group, solids, bare: !!p.k && !L.keep_furniture };
         scene.add(group);
@@ -3469,6 +3485,23 @@ function applyLook(id, look) {
     }
     showSide();
     return true;
+}
+
+// a picture of js/room-art.js: turn 0 looks south, 90 east; flat ones lie on the floor
+function wallPicture(it, x, y, z) {
+    const w = it.w * 100, h = it.h * 100, s = Math.min(3, 1500 / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * s); c.height = Math.round(h * s);
+    const ctx = c.getContext('2d');
+    ctx.scale(s, s);
+    window.BIL_ROOM_ART[it.art](ctx, w, h);
+    const map = new THREE.CanvasTexture(c);
+    map.encoding = THREE.sRGBEncoding; map.anisotropy = 4;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(it.w, it.h), new THREE.MeshStandardMaterial({ map, roughness: 0.8, transparent: true, alphaTest: 0.05, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: it.back ? THREE.DoubleSide : THREE.FrontSide }));
+    mesh.position.set(x, it.flat ? y : y + it.h / 2, z);
+    mesh.rotation.set(it.flat ? -Math.PI / 2 : 0, it.flat ? 0 : it.turn * Math.PI / 180, 0);
+    mesh.receiveShadow = true;
+    mesh.userData.picture = true;
+    return mesh;
 }
 
 const floorFaces = p => walk.floors.find(g => g.userData.k === p.k && g.userData.f === p.f).userData.faces;
