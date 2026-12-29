@@ -3466,7 +3466,7 @@ function startWalk() {
     Object.keys(BIL_FLOORS).forEach(f => Object.keys(BIL_FLOORS[f]).filter(k => k !== 'dormitory').forEach(k => addWalkFloor(+f, k)));
     Object.keys(window.BIL_ROOM_LOOKS || {}).forEach(id => applyLook(id, null));
     walkTo('Y-entrance');
-    setupWalkControls();
+    if (!walk.drive) setupWalkControls();
 }
 
 function setupWalkControls() {
@@ -3982,6 +3982,7 @@ function webglAvailable() {
 let visible = true, lastT = 0;
 function init(el, opts = {}) {
     container = el;
+    walk.drive = opts.drive;                    // the guided journey moves the camera itself (js/tour.js)
     if (!webglAvailable()) { container.classList.add('no-webgl'); return; }
 
     scene = new THREE.Scene();
@@ -4062,7 +4063,7 @@ function animate(t) {
     lastT = t;
     if (!visible) return;
 
-    if (walk.on) updateWalk(dt);
+    if (walk.on) (walk.drive || updateWalk)(dt);
     else if (intro && !flying) updateIntro(dt);
     else if (flying) {
         intro = 0;
@@ -4229,7 +4230,7 @@ function updateHalos() {
 // computers; it turns itself off for good when frames get slow, and puddles go back to mirroring the sky colour.
 const mirror = { cam: null, target: null, allowed: false, slow: 0, last: 0, keep: false };
 function setupMirror() {
-    mirror.allowed = !FX_OFF.includes('reflections') && !FX_OFF.includes('puddles') && window.innerWidth >= 768 && !window.matchMedia('(pointer: coarse)').matches;
+    mirror.allowed = !walk.drive && !FX_OFF.includes('reflections') && !FX_OFF.includes('puddles') && window.innerWidth >= 768 && !window.matchMedia('(pointer: coarse)').matches;
     if (!mirror.allowed) return;
     mirror.cam = new THREE.PerspectiveCamera();
     mirror.cam.matrixAutoUpdate = false;
@@ -4392,6 +4393,7 @@ window.BILCampus = {
     showFloor,
     walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry, snapshot: walkSnapshot },
     _walk: () => ({ walk, groundAt, blocked }),
+    stage: () => ({ scene, camera, walk, buildingAt, showSide, buildDormFloors, trunks, shells: [...SHELLS, 'entrance', 'dormitory'].map(k => objectGroups[k]) }),      // for js/tour.js
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
     VIEWS, START_VIEW,

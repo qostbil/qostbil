@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D tour of the lyceum — Kostanay Bilim-Innovation Lyceum</title>
+  <meta name="description" content="A day at the lyceum in 3D: classrooms, canteen, gym, dormitory. Everything about the lyceum in one tour.">
+  <meta property="og:title" content="3D tour of the lyceum — Kostanay Bilim-Innovation Lyceum">
+  <meta property="og:description" content="A day at the lyceum in 3D: classrooms, canteen, gym, dormitory. Everything about the lyceum in one tour.">
+  <meta property="og:image" content="../images/gallery/school.jpg">
+  <meta name="theme-color" content="#1b1e25">
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="stylesheet" href="../css/style.css?v=a5d6ff58">
+</head>
+<body class="app tour">
+<main id="main">
+<section class="campus walk tour-stage" aria-label="3D view of the lyceum">
+  <div id="campus-canvas"></div>
+  <div class="campus-start"><img alt="" onload="this.classList.add('is-shown')"><i></i><b></b><script>
+    (function (box) {
+      var t = new Date(Date.now() + 5 * 36e5), m = t.getUTCMonth() + 1, d = t.getUTCDate(), h = t.getUTCHours() + t.getUTCMinutes() / 60;
+      var season = m === 12 || m < 3 || (m === 3 && d < 25) || (m === 11 && d > 10) ? 'winter' : m < 6 ? 'spring' : m < 9 ? 'summer' : 'autumn';
+      var tilt = -0.409 * Math.cos(2 * Math.PI / 365 * ((m - 1) * 30.4 + d + 10));      // of the sun
+      var half = Math.acos(-1.3376 * Math.tan(tilt)) * 12 / Math.PI;                    // half the day, hours; tan of latitude 53.22
+      var name = season + (Math.abs(h - 12.76) < half ? '-day' : '-night') + (innerWidth / innerHeight < 0.75 ? '-tall' : '-wide');
+      if (season === 'winter') box.classList.add('is-winter');
+      box.firstChild.src = (document.documentElement.lang === 'kk' ? '' : '../') + 'images/start/' + name + '.webp';
+    })(document.currentScript.parentNode);
+  </script></div>
+  <div class="tour-veil"></div>
+</section>
+<div class="walk-bar tour-bar-top">
+  <a class="glass" href="index.html" aria-label="Back to the home page"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg><span>Home</span></a>
+  <p class="glass tour-now"><time id="tour-time">08:00</time><span id="tour-place" aria-live="polite">Lyceum grounds</span></p>
+  <details class="lang"><summary aria-label="Language: English"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span>Eng</span></summary><ul class="glass"><li><a href="../tour.html" lang="kk" hreflang="kk">Қазақша</a></li><li><a href="../ru/tour.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../en/tour.html" lang="en" hreflang="en" aria-current=true>English</a></li></ul></details>
+</div>
+<section class="stop" id="start">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></svg>Lyceum grounds</p>
+    <h1>3D tour of the lyceum</h1><p>Spend a day with one of our pupils, from the front door in the morning to the dormitory window at night. You will learn all about the lyceum on the way.</p><p class="no-webgl-msg">Your browser does not support 3D, but you can read the whole tour here.</p><p class="only-live"><button type="button" class="btn btn-primary" data-tour-go><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> Start the tour</button></p><p class="small only-live">Or scroll the page yourself and the camera will follow.</p>
+  </div>
+</section>
+<section class="stop right" id="mission">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg>Main entrance, floor 1</p>
+    <h2>For a bright shared future</h2><p>Kostanay Bilim-Innovation Lyceum is part of the network of specialised schools of the Bilim-Innovation International Public Foundation. We create an environment where every student can reach their potential.</p><p>Our mission is to raise well-rounded people through quality education, multilingualism, academic olympiads and an upbringing based on values.</p><p><b>Tuition is completely free, and every pupil gets a place in the dormitory.</b></p>
+  </div>
+</section>
+<section class="stop" id="history">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg>Classroom block hall, floor 1</p>
+    <h2>Our path</h2><h3>Foundation</h3><p>The lyceum network was founded in 1992. The schools used to be called Kazakh-Turkish lyceums (KTL).</p><h3>Growth</h3><p>Years of development and good practice raised the quality of education and made the network one of the most successful in Kazakhstan.</p><h3>Today</h3><p>Today the network has 35 lyceums across Kazakhstan, coordinated by the Bilim-Innovation International Public Foundation.</p>
+  </div>
+</section>
+<section class="stop right" id="numbers">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 21v-6" /><path d="M12 21V3" /><path d="M19 21V9" /></svg>Classroom block hall, floor 1</p>
+    <h2>The network in numbers</h2><dl class="tour-numbers"><div><dt>35</dt><dd>lyceums across Kazakhstan</dd></div><div><dt>4 558</dt><dd>international olympiad medals</dd></div><div><dt>1 221</dt><dd>graduates won state grants in 2025</dd></div><div><dt>179</dt><dd>graduates entered Nazarbayev University in 2025</dd></div></dl><p class="small">Figures for the whole network. Source: <a href="https://bil.edu.kz" target="_blank" rel="noopener">bil.edu.kz</a></p>
+  </div>
+</section>
+<section class="stop" id="languages">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></svg>112 · English classroom</p>
+    <h2>Multilingualism</h2><p>Lessons are taught in Kazakh, Russian, English and Turkish.</p>
+  </div>
+</section>
+<section class="stop right" id="values">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg>106 · Library</p>
+    <h2>Teaching based on values</h2><p>Universal human values are part of the learning environment.</p><h3>An open environment</h3><p>Relationships built on trust: everyone speaks freely and takes part in school life.</p>
+  </div>
+</section>
+<section class="stop" id="teachers">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg>Teachers' room, floor 2</p>
+    <h2>Dedicated teachers</h2><p>Our teachers truly believe in every student and support them all the way through their studies.</p><h3>Mentor</h3><p>Experienced teachers who have trained several generations of olympiad winners guide students to success.</p><p><a class="btn btn-light" href="teachers.html">Meet the teachers <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></p>
+  </div>
+</section>
+<section class="stop right" id="support">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg>205 · Psychologist's room</p>
+    <h2>Psychological support</h2><p>The lyceum has a psychologist any student can turn to at any time.</p>
+  </div>
+</section>
+<section class="stop" id="robots">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg>203 · STEM lab</p>
+    <h2>Robotics</h2><p>You learn to program and build robots, and take part in competitions.</p><h3>Art club</h3><p>In the Art Club you develop drawing skills and creative thinking.</p>
+  </div>
+</section>
+<section class="stop right" id="olympiad">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg>301 · Olympiad room</p>
+    <h2>Academic olympiads</h2><p>A rich tradition of preparing for olympiads, from regional to international.</p><p>Every year our pupils win prizes at regional, national and international olympiads. More than 100 pupils of our teachers have become prize winners.</p><p><a class="btn btn-light" href="achievements.html">Medals and awards <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></p>
+  </div>
+</section>
+<section class="stop" id="day">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>Hall, floor 4</p>
+    <h2>A day at the lyceum</h2><p>Monday to Friday there are nine 45-minute lessons a day.</p><table class="facts"><tr><th scope="row">Registration</th><td>08:20–08:30</td></tr><tr><th scope="row">Lessons 1–2</th><td>08:30–10:05</td></tr><tr><th scope="row">Long break</th><td>10:05–10:35</td></tr><tr><th scope="row">Lessons 3–4</th><td>10:35–12:10</td></tr><tr><th scope="row">Lesson 5 and lunch</th><td>12:15–13:45</td></tr><tr><th scope="row">Lessons 6–9</th><td>13:50–17:05</td></tr></table>
+  </div>
+</section>
+<section class="stop right" id="food">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></svg>Pupils' canteen</p>
+    <h2>Balanced meals</h2><p>Students eat six times a day from a menu made by a nutritionist to all the standards.</p><p>Lunch is served in two shifts, at 12:15 and 13:00.</p>
+  </div>
+</section>
+<section class="stop" id="stage">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg>Assembly hall, floor 2</p>
+    <h2>TED Talks</h2><p>You practise speaking in public, share your ideas and improve your language.</p><h3>Debate club</h3><p>You develop public speaking and critical thinking.</p>
+  </div>
+</section>
+<section class="stop right" id="sport">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></svg>Gym, floor 2</p>
+    <h2>Sports sections</h2><p>You build your fitness and play for the lyceum team in competitions.</p>
+  </div>
+</section>
+<section class="stop" id="team">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 13V2l8 4-8 4" /><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29" /><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02" /></svg>Football pitch</p>
+    <h2>The lyceum team</h2><p>The campus has football, basketball and volleyball grounds, an outdoor workout area and a gym.</p><p>In the sports sections students build their fitness and play for the lyceum in city and regional competitions.</p>
+  </div>
+</section>
+<section class="stop right" id="dorm">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg>Dormitory, floor 1</p>
+    <h2>Dormitory</h2><p>Regular meals, medical staff and tutors who keep order make it a comfortable home for children from other towns.</p><p>Every student of the lyceum gets a place in the dormitory. Living there is an essential part of life and study at the lyceum.</p>
+  </div>
+</section>
+<section class="stop" id="health">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></svg>3 · Medical room</p>
+    <h2>Health care</h2><p>The medical room is open Monday to Friday, 09:00–17:00.</p>
+  </div>
+</section>
+<section class="stop right" id="study">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>17 · Olympiad room</p>
+    <h2>Evening study</h2><p>Evening study sessions (etudes) run from Monday to Thursday.</p><table class="facts"><tr><th scope="row">First study session</th><td>19:00–19:45</td></tr><tr><th scope="row">Second study session</th><td>20:00–20:45</td></tr></table><h3>Olympiad training</h3><p>Choose your favourite subject and prepare for olympiads with friends who share your interest.</p>
+  </div>
+</section>
+<section class="stop" id="family">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>Tea room, floor 2</p>
+    <h2>One family</h2><p>The lyceum is a place of friendship and mutual help. Older students help the younger ones, and teachers are always ready to support.</p><h3>Parents are part of our team</h3><p>At Kostanay Bilim-Innovation Lyceum parents are full partners in education and play an important role in school life. They take an active part in the parents’ council and the community.</p>
+  </div>
+</section>
+<section class="stop right" id="night">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg>Bedroom, floor 2</p>
+    <h2>The day is over</h2><p>Four pupils share a room. Each has his own bed, wardrobe and nightstand.</p>
+  </div>
+</section>
+<section class="stop" id="finish">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>Lyceum grounds</p>
+    <h2>Would you like to join our family?</h2><p>Everything about the entrance exam, documents and dates.</p><p class="stop-links"><a class="btn btn-primary" href="admission.html">How to apply <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a><a class="btn btn-light" href="walk.html"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" /><path d="M16 17h4" /><path d="M4 13h4" /></svg> Walk around myself</a></p>
+  </div>
+</section>
+<div class="tour-dock glass" role="group" aria-label="Tour controls">
+  <button type="button" id="tour-menu"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg><span>Stops</span></button>
+  <button type="button" id="tour-prev" aria-label="Previous stop"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m18 15-6-6-6 6" /></svg></button>
+  <button type="button" id="tour-play" aria-pressed="false" aria-label="Play automatically"><span class="off"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></span><span class="on"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg></span></button>
+  <button type="button" id="tour-next" aria-label="Next stop"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m6 9 6 6 6-6" /></svg></button>
+  <span class="tour-bar" aria-hidden="true"><i></i></span>
+</div>
+  <dialog class="walk-dialog glass" id="tour-list" aria-labelledby="tour-list-h">
+    <header><h2 id="tour-list-h">Stops of the tour</h2><button type="button" data-close aria-label="Close"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></header>
+    <h3>About</h3>
+    <ol>
+      <li><a href="#start" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></svg><span>3D tour of the lyceum<small>Lyceum grounds</small></span></a></li>
+      <li><a href="#mission" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg><span>For a bright shared future<small>Main entrance, floor 1</small></span></a></li>
+      <li><a href="#history" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg><span>Our path<small>Classroom block hall, floor 1</small></span></a></li>
+      <li><a href="#numbers" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 21v-6" /><path d="M12 21V3" /><path d="M19 21V9" /></svg><span>The network in numbers<small>Classroom block hall, floor 1</small></span></a></li>
+      <li><a href="#languages" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></svg><span>Multilingualism<small>112 · English classroom</small></span></a></li>
+      <li><a href="#values" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg><span>Teaching based on values<small>106 · Library</small></span></a></li>
+    </ol>
+    <h3>The school day</h3>
+    <ol>
+      <li><a href="#teachers" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg><span>Dedicated teachers<small>Teachers' room, floor 2</small></span></a></li>
+      <li><a href="#support" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg><span>Psychological support<small>205 · Psychologist's room</small></span></a></li>
+      <li><a href="#robots" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg><span>Robotics<small>203 · STEM lab</small></span></a></li>
+      <li><a href="#olympiad" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg><span>Academic olympiads<small>301 · Olympiad room</small></span></a></li>
+      <li><a href="#day" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg><span>A day at the lyceum<small>Hall, floor 4</small></span></a></li>
+      <li><a href="#food" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></svg><span>Balanced meals<small>Pupils' canteen</small></span></a></li>
+    </ol>
+    <h3>Arts and sport</h3>
+    <ol>
+      <li><a href="#stage" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg><span>TED Talks<small>Assembly hall, floor 2</small></span></a></li>
+      <li><a href="#sport" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></svg><span>Sports sections<small>Gym, floor 2</small></span></a></li>
+      <li><a href="#team" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 13V2l8 4-8 4" /><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29" /><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02" /></svg><span>The lyceum team<small>Football pitch</small></span></a></li>
+    </ol>
+    <h3>Dormitory</h3>
+    <ol>
+      <li><a href="#dorm" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg><span>Dormitory<small>Dormitory, floor 1</small></span></a></li>
+      <li><a href="#health" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></svg><span>Health care<small>3 · Medical room</small></span></a></li>
+      <li><a href="#study" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg><span>Evening study<small>17 · Olympiad room</small></span></a></li>
+      <li><a href="#family" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span>One family<small>Tea room, floor 2</small></span></a></li>
+      <li><a href="#night" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg><span>The day is over<small>Bedroom, floor 2</small></span></a></li>
+      <li><a href="#finish" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg><span>Would you like to join our family?<small>Lyceum grounds</small></span></a></li>
+    </ol>
+
+  </dialog>
+</main>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/OrbitControls.js"></script>
+<script src="../js/floors.js?v=c9b5f01b"></script>
+<script src="../js/room-names.js?v=25d14c3e"></script>
+<script src="../js/dormitory.js?v=fe83ae02"></script>
+<script src="../js/neighbours.js?v=4af902bf"></script>
+<script src="../js/student.js?v=8cc95bf9"></script>
+<script src="../js/surfaces.js?v=9cc832dc"></script>
+<script src="../js/vehicles.js?v=4b3c5f8c"></script>
+<script src="../js/walk-look.js?v=3feabce2"></script>
+<script src="../js/room-looks.js?v=e1ebbf63"></script>
+<script src="../js/letters.js?v=5f5c0987"></script>
+<script src="../js/i18n.js?v=e8568793"></script>
+<script src="../js/campus.js?v=b909ba98"></script>
+<script src="../js/main.js?v=9b7c9a31"></script>
+<script src="../js/tour-path.js?v=c4bbfda1"></script>
+<script src="../js/tour.js?v=e5673cc3"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лицейге 3D саяхат — Қостанай Білім-Инновация лицейі</title>
+  <meta name="description" content="Лицейдің бір күні 3D көріністе: оқу корпустары, асхана, спортзал, жатақхана. Лицей туралы барлық ақпарат бір саяхатта.">
+  <meta property="og:title" content="Лицейге 3D саяхат — Қостанай Білім-Инновация лицейі">
+  <meta property="og:description" content="Лицейдің бір күні 3D көріністе: оқу корпустары, асхана, спортзал, жатақхана. Лицей туралы барлық ақпарат бір саяхатта.">
+  <meta property="og:image" content="images/gallery/school.jpg">
+  <meta name="theme-color" content="#1b1e25">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="css/style.css?v=a5d6ff58">
+</head>
+<body class="app tour">
+<main id="main">
+<section class="campus walk tour-stage" aria-label="Лицейдің 3D көрінісі">
+  <div id="campus-canvas"></div>
+  <div class="campus-start"><img alt="" onload="this.classList.add('is-shown')"><i></i><b></b><script>
+    (function (box) {
+      var t = new Date(Date.now() + 5 * 36e5), m = t.getUTCMonth() + 1, d = t.getUTCDate(), h = t.getUTCHours() + t.getUTCMinutes() / 60;
+      var season = m === 12 || m < 3 || (m === 3 && d < 25) || (m === 11 && d > 10) ? 'winter' : m < 6 ? 'spring' : m < 9 ? 'summer' : 'autumn';
+      var tilt = -0.409 * Math.cos(2 * Math.PI / 365 * ((m - 1) * 30.4 + d + 10));      // of the sun
+      var half = Math.acos(-1.3376 * Math.tan(tilt)) * 12 / Math.PI;                    // half the day, hours; tan of latitude 53.22
+      var name = season + (Math.abs(h - 12.76) < half ? '-day' : '-night') + (innerWidth / innerHeight < 0.75 ? '-tall' : '-wide');
+      if (season === 'winter') box.classList.add('is-winter');
+      box.firstChild.src = (document.documentElement.lang === 'kk' ? '' : '../') + 'images/start/' + name + '.webp';
+    })(document.currentScript.parentNode);
+  </script></div>
+  <div class="tour-veil"></div>
+</section>
+<div class="walk-bar tour-bar-top">
+  <a class="glass" href="index.html" aria-label="Басты бетке оралу"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg><span>Басты бет</span></a>
+  <p class="glass tour-now"><time id="tour-time">08:00</time><span id="tour-place" aria-live="polite">Лицей аумағы</span></p>
+  <details class="lang"><summary aria-label="Тіл: Қазақша"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span>Қаз</span></summary><ul class="glass"><li><a href="tour.html" lang="kk" hreflang="kk" aria-current=true>Қазақша</a></li><li><a href="ru/tour.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="en/tour.html" lang="en" hreflang="en">English</a></li></ul></details>
+</div>
+<section class="stop" id="start">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></svg>Лицей аумағы</p>
+    <h1>Лицейге 3D саяхат</h1><p>Оқушының бір күнін бірге өткізейік: таңғы кіреберістен жатақхананың кешкі терезесіне дейін. Жолда лицей туралы бәрін білесіз.</p><p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды, бірақ саяхаттың мәтінін осы жерден оқи аласыз.</p><p class="only-live"><button type="button" class="btn btn-primary" data-tour-go><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> Саяхатты бастау</button></p><p class="small only-live">Немесе бетті өзіңіз айналдырыңыз, камера сізбен бірге жүреді.</p>
+  </div>
+</section>
+<section class="stop right" id="mission">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg>Басты кіреберіс, 1-қабат</p>
+    <h2>Ортақ жарқын болашақ үшін</h2><p>Қостанай Білім-Инновация лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p><p>Миссиямыз — сапалы білім, көптілділік, олимпиадалық қозғалыс және құндылыққа негізделген тәрбие арқылы жан-жақты дамыған тұлға қалыптастыру.</p><p><b>Лицейде оқу толығымен тегін, ал жатақхана әр оқушыға беріледі.</b></p>
+  </div>
+</section>
+<section class="stop" id="history">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg>Оқу корпусының холлы, 1-қабат</p>
+    <h2>Біздің жол</h2><h3>Негізі қаланды</h3><p>Лицейлер желісі 1992 жылы құрылды. Бұрын олар қазақ-түрік лицейлері (КТЛ) деп аталған.</p><h3>Өсу мен даму</h3><p>Ұзақ жылғы даму және үздік тәжірибелерді қолдану білім сапасын арттырып, желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.</p><h3>Бүгін</h3><p>Бүгінде желіде Қазақстан бойынша 35 лицей бар. Олардың жұмысын «Білім-Инновация» халықаралық қоғамдық қоры үйлестіреді.</p>
+  </div>
+</section>
+<section class="stop right" id="numbers">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 21v-6" /><path d="M12 21V3" /><path d="M19 21V9" /></svg>Оқу корпусының холлы, 1-қабат</p>
+    <h2>Желі сандармен</h2><dl class="tour-numbers"><div><dt>35</dt><dd>лицей Қазақстан бойынша</dd></div><div><dt>4 558</dt><dd>халықаралық олимпиада медалі</dd></div><div><dt>1 221</dt><dd>түлек 2025 жылы мемлекеттік грант алды</dd></div><div><dt>179</dt><dd>түлек 2025 жылы Назарбаев Университетіне түсті</dd></div></dl><p class="small">Бүкіл желінің көрсеткіштері. Дереккөз: <a href="https://bil.edu.kz" target="_blank" rel="noopener">bil.edu.kz</a></p>
+  </div>
+</section>
+<section class="stop" id="languages">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></svg>112 · Ағылшын кабинеті</p>
+    <h2>Көптілділік</h2><p>Сабақтар қазақ, орыс, ағылшын және түрік тілдерінде өтеді.</p>
+  </div>
+</section>
+<section class="stop right" id="values">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg>106 · Кітапхана</p>
+    <h2>Құндылыққа негізделген оқыту</h2><p>Жалпыадамзаттық құндылықтар лицейдің оқу ортасына енгізілген.</p><h3>Еркін орта</h3><p>Сенімге негізделген қарым-қатынас: әркім ойын еркін айтып, мектеп өміріне қатысады.</p>
+  </div>
+</section>
+<section class="stop" id="teachers">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg>Мұғалімдер бөлмесі, 2-қабат</p>
+    <h2>Берілген ұстаздар</h2><p>Педагогтарымыз әр оқушыға шын сенеді және оқудың бүкіл жолында қолдау көрсетеді.</p><h3>Тәлімгер</h3><p>Бір емес, бірнеше буын олимпиадашыларды тәрбиелеген тәжірибелі ұстаздар оқушыға жеңіске бағыт береді.</p><p><a class="btn btn-light" href="teachers.html">Ұстаздармен танысу <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></p>
+  </div>
+</section>
+<section class="stop right" id="support">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg>205 · Психолог бөлмесі</p>
+    <h2>Психологиялық қолдау</h2><p>Лицейде психолог бар: әр оқушы оған кез келген уақытта жүгіне алады.</p>
+  </div>
+</section>
+<section class="stop" id="robots">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg>203 · STEM зертханасы</p>
+    <h2>Робототехника</h2><p>Бағдарламалауды және робот құрастыруды үйреніп, жарыстарға қатысасың.</p><h3>Шығармашылық клуб</h3><p>Art Club үйірмесінде сурет салу дағдысын және шығармашылық ойлауды дамытасың.</p>
+  </div>
+</section>
+<section class="stop right" id="olympiad">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg>301 · Олимпиада бөлмесі</p>
+    <h2>Олимпиадалық қозғалыс</h2><p>Облыстықтан халықаралыққа дейінгі олимпиадаларға дайындаудың бай дәстүрі.</p><p>Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады. Ұстаздарымыздың 100-ден астам шәкірті олимпиадалардың жүлдегері атанды.</p><p><a class="btn btn-light" href="achievements.html">Медальдар мен марапаттар <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></p>
+  </div>
+</section>
+<section class="stop" id="day">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>Холл, 4-қабат</p>
+    <h2>Лицейдегі бір күн</h2><p>Дүйсенбіден жұмаға дейін күн сайын 45 минуттан 9 сабақ болады.</p><table class="facts"><tr><th scope="row">Тіркелу</th><td>08:20–08:30</td></tr><tr><th scope="row">1–2-сабақ</th><td>08:30–10:05</td></tr><tr><th scope="row">Үлкен үзіліс</th><td>10:05–10:35</td></tr><tr><th scope="row">3–4-сабақ</th><td>10:35–12:10</td></tr><tr><th scope="row">5-сабақ және түскі ас</th><td>12:15–13:45</td></tr><tr><th scope="row">6–9-сабақ</th><td>13:50–17:05</td></tr></table>
+  </div>
+</section>
+<section class="stop right" id="food">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></svg>Оқушылар асханасы</p>
+    <h2>Толыққанды тамақтану</h2><p>Оқушылар нутрициолог құрастырған, барлық нормаға сай күніне алты рет тамақтанады.</p><p>Түскі ас екі ауысыммен беріледі: 12:15 және 13:00.</p>
+  </div>
+</section>
+<section class="stop" id="stage">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg>Актзал, 2-қабат</p>
+    <h2>TED Talks</h2><p>Көпшілік алдында сөйлеу дағдысын жетілдіріп, идеяларыңмен бөлісіп, тілді дамытасың.</p><h3>Дебат клубы</h3><p>Шешендік өнер мен сыни ойлау дағдыларын дамытасың.</p>
+  </div>
+</section>
+<section class="stop right" id="sport">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></svg>Спортзал, 2-қабат</p>
+    <h2>Спорт секциялары</h2><p>Дене дағдыларыңды дамытып, жарыстарда лицей құрамасы атынан ойнайсың.</p>
+  </div>
+</section>
+<section class="stop" id="team">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 13V2l8 4-8 4" /><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29" /><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02" /></svg>Футбол алаңы</p>
+    <h2>Лицей құрамасы</h2><p>Лицей аумағында футбол, баскетбол және волейбол алаңдары, ашық аспан астындағы тренажер аймағы және спорт залы бар.</p><p>Спорт секцияларында оқушылар дене дағдыларын дамытып, қалалық және облыстық жарыстарда лицей атынан ойнайды.</p>
+  </div>
+</section>
+<section class="stop right" id="dorm">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg>Жатақхана, 1-қабат</p>
+    <h2>Жатақхана</h2><p>Тұрақты тамақ, медицина қызметкерлері және тәртіпті қадағалайтын тәрбиешілер — басқа қалалық балаларға жайлы орта.</p><p>Жатақхана лицейдің әр оқушысына беріледі. Жатақханада тұру — лицейдегі өмір мен оқудың ажырамас бөлігі.</p>
+  </div>
+</section>
+<section class="stop" id="health">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></svg>3 · Медпункт</p>
+    <h2>Медицина және денсаулық</h2><p>Медпункт дүйсенбіден жұмаға дейін 09:00–17:00 аралығында жұмыс істейді.</p>
+  </div>
+</section>
+<section class="stop right" id="study">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg>17 · Олимпиада бөлмесі</p>
+    <h2>Кешкі дайындық</h2><p>Кешкі дайындық сабақтары (этюд) дүйсенбіден бейсенбіге дейін өтеді.</p><table class="facts"><tr><th scope="row">Бірінші этюд</th><td>19:00–19:45</td></tr><tr><th scope="row">Екінші этюд</th><td>20:00–20:45</td></tr></table><h3>Олимпиадаға дайындық</h3><p>Ұнайтын пәніңді таңдап, өзің сияқты қызығатын достарыңмен бірге олимпиадаларға дайындаласың.</p>
+  </div>
+</section>
+<section class="stop" id="family">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>Шай бөлмесі, 2-қабат</p>
+    <h2>Бір отбасы</h2><p>Лицейде достық пен өзара көмек атмосферасы бар. Жоғары сынып оқушылары кішілерге көмектеседі, ұстаздар әрқашан қолдауға дайын.</p><h3>Ата-аналар — біздің команданың бөлігі</h3><p>Қостанай Білім-Инновация лицейінде ата-аналар білім беру үдерісінің толыққанды серіктесі және мектеп өмірінде маңызды рөл атқарады. Олар ата-аналар кеңесі мен қоғам өміріне белсенді қатысады.</p>
+  </div>
+</section>
+<section class="stop right" id="night">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg>Тұрғын бөлме, 2-қабат</p>
+    <h2>Күн аяқталды</h2><p>Бір бөлмеде төрт оқушы тұрады. Әрқайсысының өз төсегі, шкафы және тумбасы бар.</p>
+  </div>
+</section>
+<section class="stop" id="finish">
+  <div class="stop-card glass">
+    <p class="stop-place"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>Лицей аумағы</p>
+    <h2>Біздің отбасымызға қосылғыңыз келе ме?</h2><p>Түсу емтиханы, құжаттар және мерзімдер туралы толық ақпарат.</p><p class="stop-links"><a class="btn btn-primary" href="admission.html">Түсу туралы <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a><a class="btn btn-light" href="walk.html"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" /><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" /><path d="M16 17h4" /><path d="M4 13h4" /></svg> Өзім жүріп көремін</a></p>
+  </div>
+</section>
+<div class="tour-dock glass" role="group" aria-label="Саяхатты басқару">
+  <button type="button" id="tour-menu"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg><span>Аялдамалар</span></button>
+  <button type="button" id="tour-prev" aria-label="Алдыңғы аялдама"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m18 15-6-6-6 6" /></svg></button>
+  <button type="button" id="tour-play" aria-pressed="false" aria-label="Өзі жүрсін"><span class="off"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></span><span class="on"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg></span></button>
+  <button type="button" id="tour-next" aria-label="Келесі аялдама"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m6 9 6 6 6-6" /></svg></button>
+  <span class="tour-bar" aria-hidden="true"><i></i></span>
+</div>
+  <dialog class="walk-dialog glass" id="tour-list" aria-labelledby="tour-list-h">
+    <header><h2 id="tour-list-h">Саяхат аялдамалары</h2><button type="button" data-close aria-label="Жабу"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></header>
+    <h3>Лицей туралы</h3>
+    <ol>
+      <li><a href="#start" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></svg><span>Лицейге 3D саяхат<small>Лицей аумағы</small></span></a></li>
+      <li><a href="#mission" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg><span>Ортақ жарқын болашақ үшін<small>Басты кіреберіс, 1-қабат</small></span></a></li>
+      <li><a href="#history" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg><span>Біздің жол<small>Оқу корпусының холлы, 1-қабат</small></span></a></li>
+      <li><a href="#numbers" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 21v-6" /><path d="M12 21V3" /><path d="M19 21V9" /></svg><span>Желі сандармен<small>Оқу корпусының холлы, 1-қабат</small></span></a></li>
+      <li><a href="#languages" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></svg><span>Көптілділік<small>112 · Ағылшын кабинеті</small></span></a></li>
+      <li><a href="#values" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></svg><span>Құндылыққа негізделген оқыту<small>106 · Кітапхана</small></span></a></li>
+    </ol>
+    <h3>Оқу күні</h3>
+    <ol>
+      <li><a href="#teachers" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg><span>Берілген ұстаздар<small>Мұғалімдер бөлмесі, 2-қабат</small></span></a></li>
+      <li><a href="#support" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></svg><span>Психологиялық қолдау<small>205 · Психолог бөлмесі</small></span></a></li>
+      <li><a href="#robots" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg><span>Робототехника<small>203 · STEM зертханасы</small></span></a></li>
+      <li><a href="#olympiad" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg><span>Олимпиадалық қозғалыс<small>301 · Олимпиада бөлмесі</small></span></a></li>
+      <li><a href="#day" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg><span>Лицейдегі бір күн<small>Холл, 4-қабат</small></span></a></li>
+      <li><a href="#food" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></svg><span>Толыққанды тамақтану<small>Оқушылар асханасы</small></span></a></li>
+    </ol>
+    <h3>Өнер мен спорт</h3>
+    <ol>
+      <li><a href="#stage" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg><span>TED Talks<small>Актзал, 2-қабат</small></span></a></li>
+      <li><a href="#sport" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" /><path d="m2.5 21.5 1.4-1.4" /><path d="m20.1 3.9 1.4-1.4" /><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" /><path d="m9.6 14.4 4.8-4.8" /></svg><span>Спорт секциялары<small>Спортзал, 2-қабат</small></span></a></li>
+      <li><a href="#team" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 13V2l8 4-8 4" /><path d="M20.561 10.222a9 9 0 1 1-12.55-5.29" /><path d="M8.002 9.997a5 5 0 1 0 8.9 2.02" /></svg><span>Лицей құрамасы<small>Футбол алаңы</small></span></a></li>
+    </ol>
+    <h3>Жатақхана</h3>
+    <ol>
+      <li><a href="#dorm" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" /><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" /><path d="M12 4v6" /><path d="M2 18h20" /></svg><span>Жатақхана<small>Жатақхана, 1-қабат</small></span></a></li>
+      <li><a href="#health" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></svg><span>Медицина және денсаулық<small>3 · Медпункт</small></span></a></li>
+      <li><a href="#study" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></svg><span>Кешкі дайындық<small>17 · Олимпиада бөлмесі</small></span></a></li>
+      <li><a href="#family" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span>Бір отбасы<small>Шай бөлмесі, 2-қабат</small></span></a></li>
+      <li><a href="#night" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg><span>Күн аяқталды<small>Тұрғын бөлме, 2-қабат</small></span></a></li>
+      <li><a href="#finish" data-stop><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg><span>Біздің отбасымызға қосылғыңыз келе ме?<small>Лицей аумағы</small></span></a></li>
+    </ol>
+
+  </dialog>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="js/floors.js?v=c9b5f01b"></script>
+<script src="js/room-names.js?v=25d14c3e"></script>
+<script src="js/dormitory.js?v=fe83ae02"></script>
+<script src="js/neighbours.js?v=4af902bf"></script>
+<script src="js/student.js?v=8cc95bf9"></script>
+<script src="js/surfaces.js?v=9cc832dc"></script>
+<script src="js/vehicles.js?v=4b3c5f8c"></script>
+<script src="js/walk-look.js?v=3feabce2"></script>
+<script src="js/room-looks.js?v=e1ebbf63"></script>
+<script src="js/letters.js?v=5f5c0987"></script>
+<script src="js/i18n.js?v=e8568793"></script>
+<script src="js/campus.js?v=b909ba98"></script>
+<script src="js/main.js?v=9b7c9a31"></script>
+<script src="js/tour-path.js?v=c4bbfda1"></script>
+<script src="js/tour.js?v=e5673cc3"></script>
+</body>
+</html>
