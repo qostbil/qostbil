@@ -16,8 +16,6 @@ let barrierArm, gateLeaves, isBarrierOpen = false;
 let sunFocus = null, sunLight, ambientLight, hemiLight, moonLight;
 const windowMaterials = [];
 const streetLights = [];
-const deciduousCrowns = [];
-const snowOnly = [];
 const objectGroups = {};
 const mats = {};
 
@@ -253,11 +251,11 @@ function createMaterials() {
     mats.kppWall = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, map: sidingTex, roughness: 0.5 });
     mats.kppPlinth = new THREE.MeshStandardMaterial({ color: 0x4a7ba6, roughness: 0.8 });
     mats.kppBlueRoof = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.3, metalness: 0.2 });
-    mats.bushGreen = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 });
-    mats.treeTrunk = new THREE.MeshStandardMaterial({ color: 0x5b4a3c, roughness: 0.9 });
-    mats.birchTrunk = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
-    mats.treeLeaves = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
-    mats.pineLeaves = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.75 });
+    mats.bushGreen = new THREE.MeshStandardMaterial({ color: 0x6f9640 });
+    mats.treeTrunk = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+    mats.birchTrunk = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
+    mats.treeLeaves = new THREE.MeshStandardMaterial({ color: 0x87a848 });
+    mats.pineLeaves = new THREE.MeshStandardMaterial({ color: 0xffffff });
     mats.metalFence = new THREE.MeshStandardMaterial({ color: 0x09090b, metalness: 0.8, roughness: 0.2 });
     mats.pitchFence = new THREE.MeshStandardMaterial({ color: 0x1f5a41, roughness: 0.6 });
     mats.chainlinkFence = new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true, transparent: true, opacity: 0.4 });
@@ -1821,72 +1819,16 @@ function buildCampusTreesAndFlora() {
 }
 
 const trunks = [];   // [x, z] of trees and lamp posts, for the walk
-// bare trunk and branches in one geometry; three shapes shared by all trees
-const treeShapes = [];
-function treeShape(k) {
-    if (treeShapes[k]) return treeShapes[k];
-    const pos = [], nor = [], up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-    const limb = (from, dir, len, r, level) => {
-        const g = new THREE.CylinderGeometry(r * 0.6, r, len, level < 2 ? 6 : 3, 1, true).toNonIndexed();
-        g.applyMatrix4(new THREE.Matrix4().compose(from.clone().addScaledVector(dir, len / 2), q.setFromUnitVectors(up, dir), one));
-        pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array);
-        if (level === 3) return;
-        const n = level ? 4 : 6;
-        for (let i = 0; i < n; i++) {
-            const a = i * 2.4 + k + Math.random() * 0.8, lean = 0.45 + Math.random() * 0.4;
-            const side = new THREE.Vector3(Math.cos(a), 0.15, Math.sin(a)).multiplyScalar(lean);
-            limb(from.clone().addScaledVector(dir, len * (0.5 + 0.5 * i / (n - 1))), dir.clone().add(side).normalize(), len * (level ? 0.62 : 0.6), r * 0.5, level + 1);
-        }
-    };
-    limb(new THREE.Vector3(), up.clone(), 3.6, 0.18, 0);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    return (treeShapes[k] = geo);
-}
-
+// trees wait here until all are known, then js/trees.js draws them together
+const trees = { spruce: [], birch: [], broad: [] };
 function createRealisticTree(x, y, z, type, size = 1) {
     trunks.push([x, z]);
-    const tree = new THREE.Group();
-    const trunkMat = type === 'birch' ? mats.birchTrunk : mats.treeTrunk;
-    const trunkH = type === 'pine' ? 4.5 : 3.6;
-    const trunk = new THREE.Mesh(type === 'pine' ? new THREE.CylinderGeometry(0.25, 0.45, trunkH) : treeShape(trunks.length % 3), trunkMat);
-    if (type === 'pine') trunk.position.y = trunkH / 2;
-    trunk.castShadow = true;
-    tree.add(trunk);
+    trees[{ pine: 'spruce', birch: 'birch', deciduous: 'broad' }[type]].push([x, z, size * (0.85 + Math.random() * 0.4)]);
+}
 
-    if (type === 'pine') {
-        for (let i = 0; i < 3; i++) {
-            const cone = new THREE.Mesh(new THREE.ConeGeometry(2.5 - i * 0.55, 2.4, 8), mats.pineLeaves);
-            const cap = new THREE.Mesh(new THREE.ConeGeometry((2.5 - i * 0.55) * 0.47, 1.1, 8), mats.snow);
-            cap.position.y = 0.69;
-            cone.add(cap);
-            snowOnly.push(cap);
-            cone.position.y = 3.6 + i * 1.5;
-            cone.castShadow = true;
-            tree.add(cone);
-        }
-    } else {
-        const lime = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.19, 0.9, 8, 1, true), mats.whiteTrim);   // whitewashed foot
-        lime.position.y = 0.45;
-        tree.add(lime);
-        const foliageColor = type === 'birch' ? mats.treeLeaves : mats.bushGreen;
-        const blobs = type === 'birch' ? 5 : 7;
-        for (let b = 0; b < blobs; b++) {
-            const a = b / blobs * Math.PI * 2 + Math.random(), r = b === 0 ? 0 : 0.7 + Math.random() * 0.6;
-            const crown = new THREE.Mesh(new THREE.IcosahedronGeometry((type === 'birch' ? 0.95 : 1.15) + Math.random() * 0.5, 1), foliageColor);
-            deciduousCrowns.push(crown);
-            crown.position.set(Math.cos(a) * r, trunkH + 0.9 + (b === 0 ? 1.4 : Math.random() * 1.6), Math.sin(a) * r);
-            crown.scale.y = type === 'birch' ? 1.25 : 0.95;
-            crown.castShadow = true;
-            tree.add(crown);
-        }
-    }
-
-    tree.position.set(x, y, z);
-    tree.rotation.y = Math.random() * Math.PI * 2;
-    tree.scale.setScalar(size * (0.85 + Math.random() * 0.4));
-    scene.add(tree);
+let treeSet = null;
+function plantTrees() {
+    treeSet = BILTrees.build(scene, mats, trees, window.BIL_PHONE ?? window.innerWidth < 768);      // phones get the light shapes; BIL_PHONE comes from js/device.js
 }
 
 // two lamps on one post on the median; they only glow, light sources are too costly for the whole avenue
@@ -2061,11 +2003,11 @@ const SEASON_LOOKS = {
     snow: {
         grass: 0xeef3f8, outerGrass: 0xe2e8ef, footballTurf: 0xe9eff5, tartanWorkout: 0xe9eef4,
         basketballCourt: 0xe6ecf2, volleyballCourt: 0xe6ecf2, flatRoof: 0xf1f5f9, redHippedRoof: 0xe8e4e6, dormRoof: 0xe8e4e6,
-        warehouseRoof: 0xeef2f6, nbRoof: 0xeef2f6, gazeboRoof: 0xeae6e8, kppBlueRoof: 0xe9eef5, pineLeaves: 0x1d4a33
+        warehouseRoof: 0xeef2f6, nbRoof: 0xeef2f6, gazeboRoof: 0xeae6e8, kppBlueRoof: 0xe9eef5
     },
-    spring: { grass: 0x4e9a48, outerGrass: 0x3f7f3b, treeLeaves: 0x86efac, bushGreen: 0x4ade80 },
+    spring: { grass: 0x4e9a48, outerGrass: 0x3f7f3b, treeLeaves: 0xb4cc66, bushGreen: 0xa3c25c },
     summer: {},
-    autumn: { grass: 0x7d8a40, outerGrass: 0x5d6631, treeLeaves: 0xfacc15, bushGreen: 0xea580c }
+    autumn: { grass: 0x7d8a40, outerGrass: 0x5d6631, treeLeaves: 0xe0b840, bushGreen: 0xcf9138 }
 };
 
 function applySeasonLook(look, leaves) {
@@ -2078,8 +2020,8 @@ function applySeasonLook(look, leaves) {
     });
     mats.nbRoof.vertexColors = look !== 'snow'; // snow hides each roof's own colour
     mats.nbRoof.needsUpdate = true;
-    deciduousCrowns.forEach(c => { c.visible = leaves; });
-    snowOnly.forEach(c => { c.visible = look === 'snow'; });
+    treeSet.crowns.forEach(c => { c.visible = leaves; });
+    treeSet.snow(look === 'snow');
 }
 
 let fogDensity = 0.0026;
@@ -3867,20 +3809,9 @@ function buildNeighborhood() {
     scene.add(new THREE.Mesh(new THREE.TubeGeometry(run, 260, 0.45, 6), steel));
 
     // Pine grove: rows 9 m apart inside its outline
-    const grove = ring(D.pines, 0), at = [], xs = grove.map(p => p.x), zs = grove.map(p => p.z);
+    const grove = ring(D.pines, 0), xs = grove.map(p => p.x), zs = grove.map(p => p.z);
     for (let x = Math.min(...xs) + 4; x < Math.max(...xs) - 3; x += 9)
-        for (let z = Math.min(...zs) + 4; z < Math.max(...zs) - 3; z += 9) at.push([x + Math.random() * 4 - 2, z + Math.random() * 4 - 2, 1.1 + Math.random() * 0.6]);
-    const plant = (geo, mat, y) => {
-        const im = new THREE.InstancedMesh(geo, mat, at.length), M = new THREE.Matrix4();
-        at.forEach(([x, z, k], i) => im.setMatrixAt(i, M.makeScale(k, k, k).setPosition(x, y * k, z)));
-        im.frustumCulled = false; // its bounds know only one tree
-        scene.add(im);
-        return im;
-    };
-    trunks.push(...at);
-    plant(new THREE.CylinderGeometry(0.2, 0.35, 4), mats.treeTrunk, 2);
-    plant(new THREE.ConeGeometry(2.4, 6.5, 8), mats.pineLeaves, 6.2);
-    snowOnly.push(plant(new THREE.ConeGeometry(1.2, 3.1, 8), mats.snow, 8.05));
+        for (let z = Math.min(...zs) + 4; z < Math.max(...zs) - 3; z += 9) createRealisticTree(x + Math.random() * 4 - 2, 0, z + Math.random() * 4 - 2, 'pine', 1.2);
 }
 
 // =========================================================================
@@ -4252,6 +4183,7 @@ function init(el, opts = {}) {
     setupSky();
     buildSkyExtras();
     buildNeighborhood();
+    plantTrees();
     buildLife();
     setupHalos();
 
@@ -4565,7 +4497,9 @@ function modelForExport() {
                     piece.matrixAutoUpdate = false;
                     piece.matrix.copy(o.matrixWorld);
                     if (o.isInstancedMesh) { o.getMatrixAt(i, M); piece.matrix.multiply(M); }
-                    all.union(box.copy(geo.boundingBox).applyMatrix4(piece.matrix));
+                    box.copy(geo.boundingBox).applyMatrix4(piece.matrix);
+                    if (o.isInstancedMesh && !area.containsBox(box)) continue;          // a tree outside the grounds
+                    all.union(box);
                     group.add(piece);
                 }
             }
