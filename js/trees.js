@@ -207,7 +207,7 @@ function foliage(mat, map) {
     return mat;
 }
 
-// at: { spruce, birch, broad } = lists of [x, z, size]; returns the meshes of the crowns that fall in winter and a switch for the snow
+// at: { spruce, birch, broad } = lists of [x, z, size]; returns all meshes, those of the crowns that fall in winter, and a switch for the snow
 function build(scene, mats, at, light) {
     const map = { spruce: bough(false), broad: leaves(150, 34, 0.42), birch: leaves(230, 22, 0.5) }, snowy = bough(true);
     foliage(mats.pineLeaves, map.spruce);
@@ -220,7 +220,7 @@ function build(scene, mats, at, light) {
         birch: [() => leafy(true, light), 2, mats.birchTrunk, mats.treeLeaves],
         broad: [() => leafy(false, light), 3, mats.treeTrunk, mats.bushGreen]
     };
-    const bare = [], needles = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), tint = new THREE.Color();
+    const bare = [], all = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), tint = new THREE.Color();
     for (const [kind, [make, shapes, trunkMat, leafMat]] of Object.entries(kinds)) for (let k = 0; k < shapes; k++) {
         const { wood, crown } = make(), own = at[kind].filter((_, i) => i % shapes === k);
         if (!own.length) continue;
@@ -233,9 +233,10 @@ function build(scene, mats, at, light) {
         });
         meshes.forEach(m => { m.castShadow = true; m.frustumCulled = false; scene.add(m); });              // its bounds know only one tree
         meshes[1].customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: map[kind], alphaTest: 0.45, side: THREE.DoubleSide });
-        (kind === 'spruce' ? needles : bare).push(meshes[1]);
+        if (kind !== 'spruce') bare.push(meshes[1]);
+        all.push(...meshes);
     }
-    return { crowns: bare, snow(on) { mats.pineLeaves.map = on ? snowy : map.spruce; } };
+    return { all, crowns: bare, snow(on) { mats.pineLeaves.map = on ? snowy : map.spruce; } };
 }
 
 window.BILTrees = { build };

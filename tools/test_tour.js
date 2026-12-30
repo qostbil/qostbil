@@ -36,9 +36,12 @@ const { chromium } = require('playwright'), assert = require('assert');
       const { page, at, end } = await open('tour.html#growth');
       await at('growth');
       assert(await page.evaluate(() => BILTour._state().building));
+      const yard = () => page.evaluate(() => { const { around, pupils } = BILCampus.stage(); return [around, pupils].map(l => l.length > 9 && l.filter(o => o.visible).length / l.length); });
+      assert.deepStrictEqual(await yard(), [0, 0]);              // no trees, pitch, warehouse or pupils in the history
       await page.click('.tour-dock a[href="#start"]');
       await at('start');
       assert.deepStrictEqual(await page.evaluate(() => { const { shells, walk } = BILCampus.stage(); let gone = 0; shells.forEach(g => g.traverse(o => { if (o.isMesh && !o.visible) gone++; })); return [BILTour._state().building, gone, walk.floors.filter(g => g.visible).length]; }), [false, 0, 0]);
+      assert.deepStrictEqual(await yard(), [1, 1]);
       await end();
     })(),
     (async () => {                                              // a link to one stop, in English, without motion

@@ -3214,7 +3214,7 @@ function loadLooks() {
 // =========================================================================
 // WALK-THROUGH: first person in the yard and inside the school, every floor built full height (walk.html)
 // =========================================================================
-const walk = { on: false, inside: null, floors: [], yaw: 0, pitch: 0, keys: {}, pos: new THREE.Vector3(), feet: 0.2, looks: {} };
+const walk = { on: false, empty: false /* no pupils in the yard, for js/tour.js */, inside: null, floors: [], yaw: 0, pitch: 0, keys: {}, pos: new THREE.Vector3(), feet: 0.2, looks: {} };
 const EYE = 1.6, RADIUS = 0.25;
 const SHELLS = ['block1', 'addition', 'block2'];
 
@@ -3980,7 +3980,7 @@ function updateLife(dt, t) {
     // Students are outside 07:30–21:30; passers-by until midnight.
     const h = lifeHour;
     people.forEach(p => {
-        const out = p.campus ? h >= 7.5 && h < 21.5 : h >= 7 && h < 24;
+        const out = p.campus ? !walk.empty && h >= 7.5 && h < 21.5 : h >= 7 && h < 24;
         p.obj.visible = out;
         if (!out) return;
         p.s += p.dir * p.speed * dt;
@@ -4002,7 +4002,7 @@ function updateLife(dt, t) {
     });
 
     // Football: on the pitch in daylight after lessons start
-    const play = h >= 9 && h < 20;
+    const play = !walk.empty && h >= 9 && h < 20;
     ball.visible = play;
     players.forEach((p, i) => {
         p.visible = play;
@@ -4553,7 +4553,7 @@ window.BILCampus = {
     showFloor,
     walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry, snapshot: walkSnapshot },
     _walk: () => ({ walk, groundAt, blocked }),
-    stage: () => ({ scene, camera, walk, buildingAt, showSide, buildDormFloors, trunks, shells: [...SHELLS, 'entrance', 'dormitory'].map(k => objectGroups[k]) }),      // for js/tour.js
+    stage: () => ({ scene, camera, walk, buildingAt, showSide, buildDormFloors, trunks, around: [...treeSet.all, objectGroups.football, objectGroups.warehouse], pupils: [...people.filter(p => p.campus).map(p => p.obj), ...players, ball], shells: [...SHELLS, 'entrance', 'dormitory'].map(k => objectGroups[k]) }),      // for js/tour.js
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
     VIEWS, START_VIEW,
