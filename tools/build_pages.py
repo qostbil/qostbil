@@ -285,7 +285,7 @@ with open(os.path.join(OUT, 'js', 'campus.js'), encoding='utf8') as f:
     assert re.findall(r"\{ id: '(\w+)', name: .*? pos: ", f.read()) == list(VIEW_ICONS), 'VIEW_ICONS and VIEWS in js/campus.js differ'
 
 # The day the 3D model last changed, Qostanay time: today while its files have uncommitted changes, else their last commit
-MODEL_FILES = [f'js/{n}.js' for n in ['campus', 'dormitory', 'floors', 'letters', 'surfaces', 'vehicles']] + ['images/ground-road.png', 'images/ground-walk.png']
+MODEL_FILES = [f'js/{n}.js' for n in ['campus', 'dormitory', 'floors', 'letters', 'surfaces', 'trees', 'vehicles']] + ['images/ground-road.png', 'images/ground-walk.png']
 def model_date():
     git = lambda *a: subprocess.run(['git', *a, '--', *MODEL_FILES], cwd=OUT, check=True, capture_output=True, text=True).stdout.strip()
     stamp = datetime.now().timestamp() if git('status', '--porcelain') else int(git('log', '-1', '--format=%ct'))
@@ -423,7 +423,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
 write('index.html', index_body,
       'Қостанай Білім-Инновация лицейі',
       'Қостанай Білім-Инновация лицейі: лицейдің 3D моделі, мектеп өмірі, ұстаздар және түсу туралы ақпарат.',
-      scripts='<script src="js/device.js"></script>\n<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/dormitory.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/interior.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/drone.js"></script>\n<script src="js/walk-look.js"></script>\n<script src="js/room-art.js"></script>\n<script src="js/room-looks.js"></script>\n<script src="js/letters.js"></script>\n<script src="js/i18n.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
+      scripts='<script src="js/device.js"></script>\n<script src="vendor/three.min.js"></script>\n<script src="vendor/OrbitControls.js"></script>\n<script src="js/floors.js"></script>\n<script src="js/room-names.js"></script>\n<script src="js/dormitory.js"></script>\n<script src="js/neighbours.js"></script>\n<script src="js/student.js"></script>\n<script src="js/surfaces.js"></script>\n<script src="js/trees.js"></script>\n<script src="js/interior.js"></script>\n<script src="js/vehicles.js"></script>\n<script src="js/drone.js"></script>\n<script src="js/walk-look.js"></script>\n<script src="js/room-art.js"></script>\n<script src="js/room-looks.js"></script>\n<script src="js/letters.js"></script>\n<script src="js/i18n.js"></script>\n<script src="js/campus.js"></script>\n<script>BILCampus.init(document.getElementById("campus-canvas"));</script>\n')
 
 
 # ---------------------------------------------------------------- walk-through
@@ -499,7 +499,7 @@ walk_body = f'''<section class="campus walk" aria-label="Мектепте жүр
 write('walk.html', walk_body,
       'Мектепте жүру — Қостанай Білім-Инновация лицейі',
       'Лицейдің ауласы мен кабинеттерін 3D көріністе өзіңіз жүріп аралаңыз.', app=True,
-      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['js/device.js', 'vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'dormitory', 'neighbours', 'student', 'surfaces', 'interior', 'vehicles', 'walk-look', 'room-art', 'room-looks', 'letters', 'i18n', 'campus'])])
+      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['js/device.js', 'vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'dormitory', 'neighbours', 'student', 'surfaces', 'trees', 'interior', 'vehicles', 'walk-look', 'room-art', 'room-looks', 'letters', 'i18n', 'campus'])])
       + '<script>BILCampus.init(document.getElementById("campus-canvas"), { walk: true });</script>\n<script src="js/main.js"></script>\n<script src="js/walk-ui.js"></script>\n')
 
 # ---------------------------------------------------------------- about
@@ -948,7 +948,7 @@ tour_body = f'''<section class="campus walk tour-stage" aria-label="Лицейд
 '''
 write('tour.html', tour_body, 'Лицей өмірі — Қостанай Білім-Инновация лицейі',
       'Лицейдің 3D галереясы: тарихы, оқу, олимпиада, тамақтану, үйірмелер, спорт, жатақхана және қолдау. Керек бөлімді таңдап, ішін аралаңыз.', app='app tour',
-      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['js/device.js', 'vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'dormitory', 'neighbours', 'student', 'surfaces', 'interior', 'vehicles', 'walk-look', 'room-art', 'room-looks', 'letters', 'i18n', 'campus', 'main', 'tour-path', 'tour'])]))
+      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['js/device.js', 'vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'dormitory', 'neighbours', 'student', 'surfaces', 'trees', 'interior', 'vehicles', 'walk-look', 'room-art', 'room-looks', 'letters', 'i18n', 'campus', 'main', 'tour-path', 'tour'])]))
 
 # ---------------------------------------------------------------- contacts
 contacts_body = page_hero('Байланыс', 'Сұрағыңыз болса — хабарласыңыз, біз әрқашан жауап беруге дайынбыз.', 'Байланыс') + f'''
