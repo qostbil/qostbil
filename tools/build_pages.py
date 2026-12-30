@@ -57,7 +57,7 @@ def head(title, desc, extra=''):
     <button class="nav-toggle" aria-label="Мәзір" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <ul class="nav" id="nav">
       <li><a href="index.html">Басты бет</a></li>
-''' + ''.join(f'''      <li class="nav-part"><button type="button" class="nav-tab" aria-expanded="false">{t}{icon("chevron-down")}</button><b class="nav-title">{t}</b><ul>{''.join(f'<li><a href="{h}">{icon(i)}<span>{name}<small>{d}</small></span></a></li>' for h, name, i, d in items)}</ul></li>\n''' for t, items in NAV) + '''      <li><a class="nav-cta" href="admission.html">Түсу</a></li>
+''' + ''.join(f'''      <li class="nav-part"><button type="button" class="nav-tab" aria-expanded="false">{t}{icon("chevron-down")}</button><b class="nav-title">{t}</b><ul>{''.join(f'<li><a href="{h}">{icon(i)}<span>{name}<small>{d}</small></span></a></li>' for h, name, i, d in items)}</ul></li>\n''' for t, items in NAV) + '''      <li><a class="nav-cta" href="admission.html">Қабылдау</a></li>
     </ul>
   </div>
 </header>
@@ -121,7 +121,7 @@ CTA = f'''<section class="section">
   <div class="container">
     <div class="cta">
       <div><h2>Біздің отбасымызға қосылғыңыз келе ме?</h2><p>Түсу емтиханы, құжаттар және мерзімдер туралы толық ақпарат.</p></div>
-      <a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
+      <a class="btn btn-primary" href="admission.html">Қабылдау туралы {icon("arrow-right")}</a>
     </div>
   </div>
 </section>
@@ -366,7 +366,7 @@ index_body = f'''<section class="campus" aria-label="Лицейдің 3D мод�
     <p>Дарынды ер балаларға арналған <span style="white-space:nowrap">лицей-интернат</span><span class="wide-only">: сапалы білім, төрт тілде оқыту, олимпиадалық дәстүр және жайлы жатақхана</span>.</p>
     <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды — суретте лицейдің басты кіреберісі.</p>
     <div class="actions">
-      <a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>
+      <a class="btn btn-primary" href="admission.html">Қабылдау туралы {icon("arrow-right")}</a>
       <a class="btn btn-light" href="life.html">Мектеп өмірі</a>
     </div>
   </div>
@@ -596,7 +596,7 @@ write('teachers.html', teachers_body, 'Ұстаздар — Қостанай Б�
       'Қостанай Білім-Инновация лицейінің басшылығы мен педагогтары.')
 
 # ---------------------------------------------------------------- admission
-admission_body = page_hero(f'{ADMISSION["year"]} оқу жылына қабылдау', 'Қазір 6-сыныпта оқитын ұлдар емтихан тапсырып, лицейдің 7-сыныбына түседі. Іріктеу бір кезеңнен тұрады: бір емтихан, соның нәтижесімен рейтинг жасалады.', 'Түсу', 'olympiad-winners', DATES) + f'''
+admission_body = page_hero(f'{ADMISSION["year"]} оқу жылына қабылдау', 'Қазір 6-сыныпта оқитын ұлдар емтихан тапсырып, лицейдің 7-сыныбына түседі. Іріктеу бір кезеңнен тұрады: бір емтихан, соның нәтижесімен рейтинг жасалады.', 'Қабылдау', 'olympiad-winners', DATES) + f'''
 <section class="section">
   <div class="container">
     <div class="section-head"><h2>Қалай тіркелуге болады</h2><p class="lead">Тіркелу тек bilemtihan.kz сайтында жүреді. Соңғы күнге қалдырмаңыз.</p></div>
@@ -681,7 +681,7 @@ admission_body = page_hero(f'{ADMISSION["year"]} оқу жылына қабыл�
   </div>
 </section>
 '''
-write('admission.html', admission_body, 'Түсу — Қостанай Білім-Инновация лицейі',
+write('admission.html', admission_body, 'Қабылдау — Қостанай Білім-Инновация лицейі',
       'Қостанай Білім-Инновация лицейіне түсу: тіркелу, қабылдау емтиханы, нәтижелер және жиі қойылатын сұрақтар.')
 
 # ---------------------------------------------------------------- life
@@ -898,7 +898,7 @@ first = {ch: next(id for id, c, *_ in TOUR if c == ch) for ch, *_ in CHAPTERS}
 last = {ch: id for id, ch, *_ in TOUR}
 def onward(ch):     # at the end of a subject: the next one, or back to the gallery
     n = [c for c, *_ in CHAPTERS].index(ch) + 1
-    following = f'<a class="btn btn-primary" href="#{first[CHAPTERS[n][0]]}">{icon(CHAPTERS[n][1])} {CHAPTERS[n][2]}</a>' if n < len(CHAPTERS) else f'<a class="btn btn-primary" href="admission.html">Түсу туралы {icon("arrow-right")}</a>'
+    following = f'<a class="btn btn-primary" href="#{first[CHAPTERS[n][0]]}">{icon(CHAPTERS[n][1])} {CHAPTERS[n][2]}</a>' if n < len(CHAPTERS) else f'<a class="btn btn-primary" href="admission.html">Қабылдау туралы {icon("arrow-right")}</a>'
     return f'\n    <p class="stop-links only-live">{following}<a class="btn btn-light" href="#start">{icon("layout-grid")} Галерея</a></p>'
 tour_body = f'''<section class="campus walk tour-stage" aria-label="Лицейдің 3D көрінісі">
   <div id="campus-canvas"></div>
@@ -917,7 +917,7 @@ tour_body = f'''<section class="campus walk tour-stage" aria-label="Лицейд
     <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды, бірақ саяхаттың мәтінін осы жерден оқи аласыз.</p>
     <ul class="tour-grid">
 ''' + ''.join(f'      <li><a class="glass" href="#{first[ch]}">{icon(ic)}<span><b>{name}</b>{about}</span></a></li>\n' for ch, ic, name, about in CHAPTERS) + f'''    </ul>
-    <p class="stop-links"><a class="btn btn-light" href="walk.html">{icon("footprints")} Өзім жүріп көремін</a><a class="btn btn-light" href="admission.html">Түсу туралы {icon("arrow-right")}</a></p>
+    <p class="stop-links"><a class="btn btn-light" href="walk.html">{icon("footprints")} Өзім жүріп көремін</a><a class="btn btn-light" href="admission.html">Қабылдау туралы {icon("arrow-right")}</a></p>
   </div>
 </section>
 ''' + ''.join(f'''<section class="stop{" right" if i % 2 else ""}" id="{id}">
