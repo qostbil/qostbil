@@ -17,7 +17,8 @@ RES = 10                        # grid cells per metre
 PX = 20                         # straightened photo, pixels per metre
 OUTER = {'block1': 0.6, 'addition': 0.5, 'block2': 0.6}
 WINDOW_W = 2.0      # block2, measured on the facade photo against the 12.75 m height of its four floors
-# the assembly hall's windows are missing on the plan: left edges from the middle of block 1, as on the front (createBlock1Group)
+# the assembly hall: the plan draws three windows running behind the orange frame by the entrance, the front photo has them end before it,
+# so these four follow the photo: left edges from the middle of block 1
 HALL_WINDOWS = [0.8, 5.4, 10.0, 14.6]
 # block2's west side behind the connecting block on floors 1-2 (metres from its top): no windows there
 HIDDEN_W = (S.ORIGIN['addition'][1] - S.ORIGIN['block2'][1], S.ORIGIN['addition'][1] - S.ORIGIN['block2'][1] + S.SIZE['addition'][1])
@@ -118,8 +119,8 @@ def build(f, k):
     doors, opened = [], []
 
     def cut(axis, p1, q0, a0, a1, leaf=True):
-        if axis == 'z': solid[C(a0):C(a1), C(p1) - 1:C(q0) + 1] = False; r = [p1, a0, q0 - p1, a1 - a0]
-        else: solid[C(p1) - 1:C(q0) + 1, C(a0):C(a1)] = False; r = [a0, p1, a1 - a0, q0 - p1]
+        if axis == 'z': solid[C(a0):C(a1), max(C(p1) - 1, 0):C(q0) + 1] = False; r = [p1, a0, q0 - p1, a1 - a0]
+        else: solid[max(C(p1) - 1, 0):C(q0) + 1, C(a0):C(a1)] = False; r = [a0, p1, a1 - a0, q0 - p1]
         (doors if leaf else opened).append([round(r[0] - W / 2, 2), round(r[1] - D / 2, 2), round(r[2], 2), round(r[3], 2)])
 
     group = {n: g[0] for g in S.MERGE.get(f, {}).get(k, []) for n in g}
