@@ -407,6 +407,44 @@ function createCurb(x, y, z, w, d) {
 // =========================================================================
 // BUILD ALL INTERACTIVE OBJECTS
 // =========================================================================
+// Phones: a building's windows, sills and panels are thousands of small meshes, and each costs a draw call. Those of one
+// material are joined into pieces of one floor by 8 m, small enough to be skipped off screen and to fly in on tour.html.
+function joinSmallParts(group) {
+    group.updateMatrixWorld(true);
+    const home = group.matrixWorld.clone().invert(), box = new THREE.Box3(), size = new THREE.Vector3(), mid = new THREE.Vector3(), sets = new Map();
+    const moves = o => { for (; o !== group; o = o.parent) if (o.name || !o.visible || snowOnly.includes(o)) return true; return false; };   // doors are found by name
+    group.traverse(o => {
+        if (!o.isMesh || o.isInstancedMesh || o.children.length || Array.isArray(o.material) || !o.geometry.attributes.uv || moves(o)) return;
+        box.setFromObject(o).getSize(size); box.getCenter(mid);
+        if (size.y > 4 || Math.max(size.x, size.z) > 10) return;       // walls and roofs stay as they are
+        const key = [o.material.uuid, o.castShadow, o.receiveShadow, o.renderOrder, Math.floor(mid.x / 8), Math.floor(mid.y / 3.6), Math.floor(mid.z / 8)].join();
+        if (!sets.has(key)) sets.set(key, []);
+        sets.get(key).push(o);
+    });
+    sets.forEach(list => {
+        if (list.length < 2) return;
+        const parts = list.map(o => {
+            const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+            return g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(home, o.matrixWorld));
+        });
+        const joined = new THREE.BufferGeometry();
+        for (const [name, n] of [['position', 3], ['normal', 3], ['uv', 2]]) {
+            const all = new Float32Array(parts.reduce((sum, g) => sum + g.attributes[name].array.length, 0));
+            let at = 0;
+            parts.forEach(g => { all.set(g.attributes[name].array, at); at += g.attributes[name].array.length; });
+            joined.setAttribute(name, new THREE.BufferAttribute(all, n));
+        }
+        joined.computeBoundingBox();
+        joined.boundingBox.getCenter(mid);
+        joined.translate(-mid.x, -mid.y, -mid.z);
+        const { material, castShadow, receiveShadow, renderOrder } = list[0], mesh = new THREE.Mesh(joined, material);
+        Object.assign(mesh, { castShadow, receiveShadow, renderOrder });
+        mesh.position.copy(mid);
+        list.forEach(o => o.parent.remove(o));
+        group.add(mesh);
+    });
+}
+
 function buildAllInteractiveObjects() {
     objectGroups['block1'] = createBlock1Group();
     applyConfigToGroup('block1');
@@ -470,6 +508,7 @@ function buildAllInteractiveObjects() {
     objectGroups['kpp'] = createKPPGroup();
     applyConfigToGroup('kpp');
     scene.add(objectGroups['kpp']);
+    if (BIL_PHONE) ['block1', 'addition', 'block2', 'dormitory'].forEach(k => joinSmallParts(objectGroups[k]));
 }
 
 function applyConfigToGroup(key) {
