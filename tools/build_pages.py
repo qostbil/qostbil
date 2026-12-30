@@ -510,6 +510,21 @@ VALUES = [
     ('globe', 'Көптілділік', 'Сабақтар қазақ, орыс, ағылшын және түрік тілдерінде өтеді.'),
     ('bird', 'Еркін орта', 'Сенімге негізделген қарым-қатынас: әркім ойын еркін айтып, мектеп өміріне қатысады.'),
 ]
+# The lyceum's history, told on «Біз кімбіз» and in the 3D journey: (id as in STOPS of js/tour.js, icon, years, heading, text, source).
+# Every line needs a published source; the 1994 date also agrees with the 25th anniversary in 2019 («Костанай-Агро»).
+FORBES = ('Forbes Kazakhstan', 'https://forbes.kz/articles/mof_blm-innovatsiya_kachestvennoe_obrazovanie_osoznannoe_vospitanie')
+QAGRO22 = ('«Костанай-Агро»', 'https://qagro.kz/2022/03/20/stazdy-etken-zhaly-pas/')
+HISTORY = [
+    ('history', 'calendar', '1992', 'Желінің басталуы', 'Лицейлер желісі 1992 жылы құрылды. Бұрын олар қазақ-түрік лицейлері (КТЛ) деп аталған. Ұзақ жылғы даму желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.', FORBES),
+    ('founded', 'landmark', '1994', 'Қостанайда лицей ашылды', '1994 жылғы 18 мамырда облыс әкімшілігі басшысының қаулысымен Қостанайда қазақ-түрік лицейі ашылды. Ол №58 балабақшаның негізінде құрылып, 90 оқушы қабылдауға арналды.', ('«Наша Газета»', 'https://ng.kz/articles/article-20613')),
+    ('growth', 'bed-double', '2004–2005', 'Жатақхана іске қосылды', '2004 жылы барлық оқушы сиятын жатақхана іске қосылды. 2005 жылы лицей «Қостанай дарыны» өңірлік ғылыми-практикалық орталығының құрамына енді.', QAGRO22),
+    ('renamed', 'school', '2016', 'Жаңа атау', '2016 жылғы қазанда елдегі барлық қазақ-түрік лицейі «Білім-Инновация» лицейі болып өзгерді.', ('Informburo.kz', 'https://informburo.kz/novosti/mon-rk-blm-innovaciya-licey-polnostyu-kazahstanskie-zavedeniya.html')),
+    ('alumni', 'users', '2019–2022', '25 жылдық және түлектер', '2019 жылы лицей 25 жылдығын атап өтті, 2020 жылы «Qostanay Alumni» түлектер қауымдастығы құрылды. 1998–2019 жылдары лицейді 1103 түлек бітірді. Түлектер сынып бөлмелерін жөндеуге, олимпиада бөлмелері мен футбол алаңына көмектеседі. 2021–2022 оқу жылында жатақханада күрделі жөндеу жүрді.', QAGRO22),
+    ('today', 'sprout', 'Бүгін', 'Үздік олимпиадалық мектептердің қатарында', '2025–2026 оқу жылының қорытындысы бойынша лицей Қазақстанның үздік олимпиадалық мектептерінің қатарына енді.', ('«Наш Костанай»', 'https://top-news.kz/uchashhiesya-kostanajskoj-oblasti-zavoevali-dvadczat-tri-medali-na-mezhdunarodnyh-i-nauchnyh-olimpiadah/')),
+]
+NETWORK = 'Бүгінде желіде Қазақстан бойынша 35 лицей бар. Олардың жұмысын «Білім-Инновация» халықаралық қоғамдық қоры үйлестіреді.'
+def source(src): return f'Дереккөз: <a href="{src[1]}" target="_blank" rel="noopener">{src[0]}</a>'
+
 about_body = page_hero('Лицей туралы', 'Қостанай Білім-Инновация лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.', 'Лицей туралы', 'i-love-bil', TOUR_BTN) + '''
 <section class="section">
   <div class="container split">
@@ -533,12 +548,9 @@ about_body = page_hero('Лицей туралы', 'Қостанай Білім-�
 
 <section class="section">
   <div class="container">
-    <div class="section-head"><h2>Біздің жол</h2><p class="lead">Елдегі ең үздік мектептердің біріне айналу жолы</p></div>
+    <div class="section-head"><h2>Біздің жол</h2><p class="lead">1994 жылғы алғашқы 90 орыннан бүгінгі күнге дейін</p></div>
     <div class="grid grid-3">
-      <div class="card"><span class="icon">''' + icon('calendar') + '''</span><h3>Негізі қаланды</h3><p>Лицейлер желісі 1992 жылы құрылды. Бұрын олар қазақ-түрік лицейлері (КТЛ) деп аталған.</p></div>
-      <div class="card"><span class="icon">''' + icon('graduation-cap') + '''</span><h3>Өсу мен даму</h3><p>Ұзақ жылғы даму және үздік тәжірибелерді қолдану білім сапасын арттырып, желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.</p></div>
-      <div class="card"><span class="icon">''' + icon('sprout') + '''</span><h3>Бүгін</h3><p>Бүгінде желіде Қазақстан бойынша 35 лицей бар. Олардың жұмысын «Білім-Инновация» халықаралық қоғамдық қоры үйлестіреді.</p></div>
-    </div>
+''' + ''.join(f'      <div class="card"><span class="icon">{icon(ic)}</span><h3>{"" if y == "Бүгін" else y + " · "}{t}</h3><p>{d}</p>{"<p>" + NETWORK + "</p>" if id == "today" else ""}<p class="stats-note">{source(src)}</p></div>\n' for id, ic, y, t, d, src in HISTORY) + '''    </div>
   </div>
 </section>
 
@@ -863,9 +875,8 @@ CHAPTERS = [    # the icons of the gallery: (ch as in STOPS of js/tour.js, icon,
     ('support', 'hand-heart', 'Қолдау', 'Психолог, тәлімгер, медпункт'),
 ]
 TOUR = [    # (id as in STOPS of js/tour.js, chapter, icon, place, card)
-    ('history', 'history', 'landmark', 'Лицей аумағы', '<h2>Негізі қаланды</h2><p>Лицейлер желісі 1992 жылы құрылды. Бұрын олар қазақ-түрік лицейлері (КТЛ) деп аталған.</p>'),
-    ('growth', 'history', 'building', 'Құрылыс үстінде', '<h2>Өсу мен даму</h2><p>Ұзақ жылғы даму және үздік тәжірибелерді қолдану білім сапасын арттырып, желіні Қазақстандағы ең табысты мектептер желілерінің біріне айналдырды.</p>'),
-    ('today', 'history', 'sprout', 'Лицей аумағы', '<h2>Бүгін</h2><p>Бүгінде желіде Қазақстан бойынша 35 лицей бар. Олардың жұмысын «Білім-Инновация» халықаралық қоғамдық қоры үйлестіреді.</p>'),
+    *((id, 'history', ic, 'Лицей аумағы', f'<h2>{"" if y == "Бүгін" else y + " · "}{t}</h2><p>{d}</p>' + (f'<p>{NETWORK}</p>' if id == 'today' else '')
+        + f'<p class="small">{"3D көріністе лицейдің қазіргі ғимараты салынады. " if id == "founded" else ""}{source(src)}</p>') for id, ic, y, t, d, src in HISTORY),
     ('numbers', 'history', 'chart-no-axes-column', 'Лицей аумағы', '<h2>Желі сандармен</h2><dl class="tour-numbers"><div><dt>35</dt><dd>лицей Қазақстан бойынша</dd></div><div><dt>4 558</dt><dd>халықаралық олимпиада медалі</dd></div><div><dt>1 221</dt><dd>түлек 2025 жылы мемлекеттік грант алды</dd></div><div><dt>179</dt><dd>түлек 2025 жылы Назарбаев Университетіне түсті</dd></div></dl>'
         '<p class="small">Бүкіл желінің көрсеткіштері. Дереккөз: <a href="https://bil.edu.kz" target="_blank" rel="noopener">bil.edu.kz</a></p>'),
     ('mission', 'mission', 'heart', 'Басты кіреберіс, 1-қабат', '<h2>Ортақ жарқын болашақ үшін</h2><p>Қостанай Білім-Инновация лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>'
