@@ -555,6 +555,32 @@ about_text = '''
   </div>
 </section>
 
+<section class="section section-soft" id="alumni">
+  <div class="container split">
+    <div>
+      <h2>Түлектер</h2>
+      <p>2020 жылы «Qostanay Alumni» түлектер қауымдастығы құрылды.</p>
+      <p>Түлектер сынып бөлмелерін жөндеуге, олимпиада бөлмелері мен футбол алаңына көмектеседі.</p>
+      <p class="stats-note">''' + source(QAGRO22) + '''</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><h3 style="color:var(--orange)">1103</h3><p>түлек, 1998–2019</p></div>
+      <div class="card"><h3 style="color:var(--orange)">2020</h3><p>қауымдастық құрылған жыл</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="uniform">
+  <div class="container split">
+    <img src="images/uniform/pupils.webp" alt="Лицей формасындағы оқушылар, 3D сурет" loading="lazy">
+    <div>
+      <h2>Мектеп формасы</h2>
+      <p>Лицей оқушысы сыдырмалы қою көк бомбер мен қара шалбар киеді.</p>
+      <p>Бомбердің жағасы мен жеңінде екі ақ жолақ, кеудесінде лицейдің дөңгелек ақ логотипі бар.</p>
+    </div>
+  </div>
+</section>
+
 <section class="section-dark" style="padding:48px 0">
   <div class="container stats">
     <div class="stat"><b>35</b><span>лицей Қазақстан бойынша</span></div>
@@ -956,24 +982,33 @@ staff_now = next(iter(STAFF))
 leaders, subjects = STAFF[staff_now]
 faces = ''.join(photo(f'{photo_dir(staff_now)}/small/{img}.jpg'.removeprefix('images/')) for _, people in subjects for img, *_ in people[:1])
 BOOKS = [    # (address, name, colours: cover, letters, spine, inside; cover, photo inside the cover, text, facts, contents)
-    ('#mission', 'Біз кімбіз', '#ecebe6 #141414 #cfccc4 #ea580c', '<span class="round">' + photo('gallery/school.jpg') + '</span>', 'gallery/teachers-day',
+    ('#mission', 'Біз кімбіз', '#ecebe6 #141414 #cfccc4 #ea580c', '<span class="round">' + photo('gallery/school.jpg') + '</span>', 'gallery/teachers-day.jpg',
      'Миссиямыз — сапалы білім, көптілділік, олимпиадалық қозғалыс және құндылыққа негізделген тәрбие арқылы жан-жақты дамыған тұлға қалыптастыру.',
      [('1994', 'ашылған жылы'), ('4', 'оқу тілі')], ['Миссия', 'Тегін оқу', 'Жатақхана', 'Лицейлер желісі']),
-    ('#values', 'Құндылықтар', '#f5d731 #141414 #d6b91b #141414', drawing('<g fill="#141414"><circle cx="82" cy="164" r="48"/><path d="M170 116h96v96h-96zM34 326l48-96 48 96zM170 278a48 48 0 0 1 96 0zM170 326a48 48 0 0 1 96 0zM34 344h96v24H34zM170 344h96v24h-96z"/></g>'), 'gallery/olympiad-winners',
+    ('#values', 'Құндылықтар', '#f5d731 #141414 #d6b91b #141414', drawing('<g fill="#141414"><circle cx="82" cy="164" r="48"/><path d="M170 116h96v96h-96zM34 326l48-96 48 96zM170 278a48 48 0 0 1 96 0zM170 326a48 48 0 0 1 96 0zM34 344h96v24H34zM170 344h96v24h-96z"/></g>'), '',
      'Лицейдегі білім беру негізделген алты құндылық', [(len(VALUES), 'құндылық')], [v for _, v, _ in VALUES]),
     ('#history', 'Тарих', '#1f4a3a #efe6d4 #163629 #efe6d4', '<span class="year">19<br>94</span>', '',
      '1994 жылғы алғашқы 90 орыннан бүгінгі күнге дейін', [('90', 'алғашқы орын'), ('1103', 'түлек, 1998–2019')], [f'{y} · {name}' if y != 'Бүгін' else y for _, _, y, name, *_ in HISTORY]),
-    ('tour.html', '3D саяхат', '#141414 #d7ff3a #000000 #d7ff3a', drawing('<g fill="none" stroke="#d7ff3a" stroke-width="3" stroke-linejoin="round"><path d="M30 236l84-48 156 90-84 48zM30 236v76l156 90v-76M270 278v76l-84 48M30 262l156 90 84-48M30 287l156 90 84-48M69 258v76M108 281v76M147 303v76M214 310v76M242 294v76"/><path d="M114 188v-34l60 35v34M114 154l-34 20v34"/></g>'), 'views/overview',
+    ('tour.html', '3D саяхат', '#141414 #d7ff3a #000000 #d7ff3a', drawing('<g fill="none" stroke="#d7ff3a" stroke-width="3" stroke-linejoin="round"><path d="M30 236l84-48 156 90-84 48zM30 236v76l156 90v-76M270 278v76l-84 48M30 262l156 90 84-48M30 287l156 90 84-48M69 258v76M108 281v76M147 303v76M214 310v76M242 294v76"/><path d="M114 188v-34l60 35v34M114 154l-34 20v34"/></g>'), 'views/overview.jpg',
      'Лицейдің 3D галереясы: тарихы, оқу, олимпиада, тамақтану, үйірмелер, спорт, жатақхана және қолдау. Керек бөлімді таңдап, ішін аралаңыз.',
      [(len(CHAPTERS), 'бөлім'), (len(TOUR), 'аялдама')], [name for _, _, name, _ in CHAPTERS][:7]),
-    ('life.html', 'Мектеп өмірі', '#f0491f #ffffff #c23612 #141414', drawing('<circle cx="176" cy="268" r="150" fill="#fff"/><g fill="none" stroke="#f0491f" stroke-width="9"><path d="M176 268C150 200 90 170 34 218M176 268c-46-34-108-20-128 60M176 268c72-14 100-74 68-134M176 268c30-50 16-116-36-146M176 268c-46 56-32 118 14 150M176 268c-14 62 34 106 88 100"/></g>'), 'gallery/football',
+    ('study.html', 'Оқу үдерісі', '#8fd0f5 #141414 #6fb4dc #141414', drawing('<circle cx="150" cy="248" r="112" fill="#fff"/><g fill="none" stroke="#141414" stroke-width="12" stroke-linecap="round"><circle cx="150" cy="248" r="112"/><path d="M150 176v72l50 32M150 154v2M150 340v2M56 248h2M242 248h2"/></g>'), 'views/school.jpg',
+     'Сабақтар, кешкі дайындық және олимпиадалар.', [('9', 'сабақ күніне'), ('4', 'оқу тілі')], ['Күн тәртібі', 'Кешкі дайындық', 'Олимпиадалар']),
+    ('achievements.html', 'Жетістіктер', '#7a1734 #ffffff #5c0f26 #f5c542', drawing('<path d="M92 90h52l34 118h-52zM208 90h-52l-34 118h52z" fill="#fff" fill-opacity=".9"/><circle cx="150" cy="276" r="86" fill="#f5c542"/><circle cx="150" cy="276" r="66" fill="none" stroke="#7a1734" stroke-width="5"/><path d="M150 230l14 31 34 4-25 23 7 34-30-17-30 17 7-34-25-23 34-4z" fill="#7a1734"/>'), 'gallery/olympiad-winners.jpg',
+     'Оқушыларымыздың олимпиадалардағы медальдары мен ұстаздарымыздың марапаттары. Әр жолда дереккөзі көрсетілген.',
+     [(sum(len(won) for _, people in MEDALS for *_, won in people), 'дереккөзі бар медаль')], [*(t for t, _ in MEDALS), '«Үздік педагог — 2026»']),
+    ('life.html', 'Мектеп өмірі', '#f0491f #ffffff #c23612 #141414', drawing('<circle cx="176" cy="268" r="150" fill="#fff"/><g fill="none" stroke="#f0491f" stroke-width="9"><path d="M176 268C150 200 90 170 34 218M176 268c-46-34-108-20-128 60M176 268c72-14 100-74 68-134M176 268c30-50 16-116-36-146M176 268c-46 56-32 118 14 150M176 268c-14 62 34 106 88 100"/></g>'), 'gallery/football.jpg',
      'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, спорт және күндіз-түні қолдау.',
      [(len(CLUBS) - 1, 'үйірме мен секция'), ('6', 'рет тамақ күніне')], [name for _, name, _ in CLUBS if name != OLYMPIAD_CLUB] + ['Жатақхана']),
-    ('teachers.html', 'Ұстаздар', '#1d4fd6 #ffffff #153ba3 #f5d731', f'<span class="faces">{faces}</span>', 'gallery/staff',
+    ('#uniform', 'Мектеп формасы', '#d1dbea #141414 #1f2a55 #1f2a55', '<span class="figure">' + photo('uniform/bomber.webp') + '</span>', 'uniform/pupil.webp',
+     'Лицей оқушысы сыдырмалы қою көк бомбер мен қара шалбар киеді.', [], ['Қою көк бомбер', 'Екі ақ жолақ', 'Лицей логотипі', 'Қара шалбар']),
+    ('teachers.html', 'Ұстаздар', '#1d4fd6 #ffffff #153ba3 #f5d731', f'<span class="faces">{faces}</span>', 'gallery/staff.jpg',
      VALUES[0][2], [(len(leaders) + sum(len(p) for _, p in subjects), 'педагог'), ('8 жыл', 'орташа еңбек өтілі')], ['Лицей басшылығы', *(name for name, _ in subjects[:5])]),
-    ('gallery.html', 'Галерея', '#c9b8ee #141414 #a995d8 #141414', '<span class="prints">' + ''.join(photo(f'gallery/{f}.jpg') for f in ('teachers-day', 'olympiad-winners', 'medals')) + '</span>', 'gallery/medals',
+    ('#alumni', 'Түлектер', '#9fe0b8 #141414 #7cc498 #141414', drawing('<g><path d="M150 96l118 44-118 44-118-44z" fill="#141414"/><path d="M86 168v34c36 24 92 24 128 0v-34l-64 24z" fill="#141414"/><path d="M252 146v58" stroke="#141414" stroke-width="7"/><circle cx="252" cy="210" r="9" fill="#141414"/></g><g transform="translate(18 148) rotate(-7 150 150)"><path d="M150 96l118 44-118 44-118-44z" fill="#fff"/><path d="M86 168v34c36 24 92 24 128 0v-34l-64 24z" fill="#fff"/><path d="M252 146v58" stroke="#fff" stroke-width="7"/><circle cx="252" cy="210" r="9" fill="#fff"/></g>'), '',
+     'Түлектер сынып бөлмелерін жөндеуге, олимпиада бөлмелері мен футбол алаңына көмектеседі.', [('1103', 'түлек, 1998–2019')], ['«Qostanay Alumni» қауымдастығы']),
+    ('gallery.html', 'Галерея', '#c9b8ee #141414 #a995d8 #141414', '<span class="prints">' + ''.join(photo(f'gallery/{f}.jpg') for f in ('teachers-day', 'olympiad-winners', 'medals')) + '</span>', 'gallery/medals.jpg',
      'Лицей өмірінен суреттер: жеңістер, мерекелер және күнделікті сәттер.', [(len(GALLERY), 'сурет')], ['Лицейдің басты кіреберісі', 'Оқушыларымыздың медальдары', 'Мұғалімдер күні', 'Лицей басшылығы']),
-    ('contacts.html', 'Байланыс', '#ec3d8c #ffffff #bf2a6c #ffe066', drawing('<g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="12"><path d="M-10 330L310 214M60 120l70 290M-10 232l320 120M232 110l-34 300"/></g><path d="M150 356c-52-66-76-98-76-136a76 76 0 0 1 152 0c0 38-24 70-76 136z" fill="#fff"/><circle cx="150" cy="220" r="30" fill="#ec3d8c"/>'), 'gallery/school',
+    ('contacts.html', 'Байланыс', '#ec3d8c #ffffff #bf2a6c #ffe066', drawing('<g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="12"><path d="M-10 330L310 214M60 120l70 290M-10 232l320 120M232 110l-34 300"/></g><path d="M150 356c-52-66-76-98-76-136a76 76 0 0 1 152 0c0 38-24 70-76 136z" fill="#fff"/><circle cx="150" cy="220" r="30" fill="#ec3d8c"/>'), 'gallery/school.jpg',
      'Сұрағыңыз болса — хабарласыңыз, біз әрқашан жауап беруге дайынбыз.', [('09:00–18:00', 'дүйсенбі–жұма')], ['Мекенжай', 'Телефон', 'Жұмыс уақыты', 'Instagram', 'EduPage']),
 ]
 def book(href, name, colours, cover, inside, text, facts, contents):
@@ -981,8 +1016,8 @@ def book(href, name, colours, cover, inside, text, facts, contents):
     return f'''    <li style="--bg:{bg};--on:{ink};--spine:{spine};--end:{end}"><a class="book" href="{href}" draggable="false">
       <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
       <span class="face leaf" aria-hidden="true"><b>{name}</b>{''.join(f"<span>{c}</span>" for c in contents)}</span>
-      <span class="face front"><span class="inside">{photo(inside + ".jpg") if inside else ""}</span><span class="cover">{cover}<b>{name}</b></span></span></a>
-      <div class="book-text" hidden><h2>{name}</h2><p>{text}</p><dl>{''.join(f"<div><dt>{what}</dt><dd>{n}</dd></div>" for n, what in facts)}</dl><a class="ink-btn" href="{href}">Толығырақ {icon("arrow-right")}</a></div></li>
+      <span class="face front"><span class="inside">{photo(inside) if inside else ""}</span><span class="cover">{cover}<b>{name}</b></span></span></a>
+      <div class="book-text" hidden><h2>{name}</h2><p>{text}</p>{"<dl>" + "".join(f"<div><dt>{what}</dt><dd>{n}</dd></div>" for n, what in facts) + "</dl>" if facts else ""}<a class="ink-btn" href="{href}">Толығырақ {icon("arrow-right")}</a></div></li>
 '''
 about_body = f'''<section class="shelf">
   <div class="shelf-head">

@@ -3,7 +3,7 @@
 (() => {
   const shelf = document.querySelector('.shelf'), stage = shelf.querySelector('.shelf-books'), reader = document.getElementById('reader');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const books = [...stage.children].map((el, i) => ({ el, link: el.firstElementChild, tilt: [-14, 11, -8, 14, -12, 9, -15, 10][i % 8], seed: Math.sin(i * 91.7) / 2 + .5 }));
+  const books = [...stage.children].map((el, i) => ({ el, link: el.firstElementChild, tilt: [-14, 11, -8, 14, -12, 9, -15, 10, -7, 13, -11, 8][i % 12], seed: Math.sin(i * 91.7) / 2 + .5 }));
   let open = null;          // the booklet being read
 
   // ---------- reading: the same for both versions
@@ -75,7 +75,7 @@
       return { x: cx + Math.cos(a) * W * .62, y: cy + Math.sin(a) * H * .62, z: -200, rx: 0, ry: 0, rz: b.tilt * 1.4, s: .8, o: 0, open: 0 };
     }
     if (row) {
-      const cols = narrow ? 4 : books.length, rows = books.length / cols, s = Math.min(.8, (W - 40) / cols / (BW * 1.16)), k = i % cols;
+      const cols = narrow ? 6 : books.length, rows = books.length / cols, s = Math.min(.8, (W - 40) / cols / (BW * 1.16)), k = i % cols;
       return { x: cx + (k - (cols - 1) / 2) * BW * s * 1.16, y: H * (narrow ? .74 : .77) + (Math.floor(i / cols) - (rows - 1) / 2) * BH * s * 1.12, z: hov * 60,
         rx: hov * -8, ry: 0, rz: hov ? 0 : b.tilt * .12, s: s * (1 + hov * .08), o: 1, open: hov * .08 };
     }

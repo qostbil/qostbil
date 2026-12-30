@@ -632,6 +632,7 @@ main:not(.is-live) .only-live, main:not(.is-live) .tour-dock, .is-gallery .tour-
 .book img { width: 100%; height: 100%; object-fit: cover; }
 .book .round { position: absolute; left: 14%; bottom: 7%; width: 100%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
 .book .round img { object-position: 50% 60%; }
+.book .figure { position: absolute; inset: 24% 0 0; }
 .book .year { position: absolute; left: 7%; bottom: 2%; font-weight: 700; font-size: calc(var(--w) * .66); line-height: .8; letter-spacing: -.07em; }
 .book .faces { position: absolute; left: 9%; right: 6%; bottom: 6%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4%; }
 .book .faces img { aspect-ratio: 1; border-radius: 50%; filter: grayscale(1) contrast(1.1); }
