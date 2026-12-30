@@ -4,14 +4,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const page = location.pathname.split('/').pop() || 'index.html';
   // these two moved from life.html to study.html, old links still work
   if (page === 'life.html' && /^#(olympiad|day)$/.test(location.hash)) location.replace('study.html' + location.hash);
-  const groups = document.querySelectorAll('.nav details');
   document.querySelectorAll('.nav a').forEach(a => {
     if (a.getAttribute('href') === page) a.setAttribute('aria-current', 'page');
-    if (a.getAttribute('href').split('#')[0] === page) a.closest('details')?.classList.add('is-here');
+    if (a.getAttribute('href').split('#')[0] === page) a.closest('.nav-part')?.classList.add('is-here');
   });
-  const closeGroups = () => groups.forEach(d => { d.open = false; });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.nav')) closeGroups(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGroups(); });
 
   // Language list: closes on a touch outside it and on Escape
   const lang = document.querySelector('.lang');
@@ -22,13 +18,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const header = document.querySelector('.site-header');
   const toggle = document.querySelector('.nav-toggle');
   const setNav = open => {
+    // the page turns around the middle of the screen, however long it is and wherever it is scrolled to (css --turn)
+    if (open) document.querySelectorAll('main, .site-footer').forEach(el => el.style.setProperty('--turn', innerHeight / 2 - el.getBoundingClientRect().top + 'px'));
+    document.documentElement.classList.toggle('nav-is-open', open);
     header.classList.toggle('nav-open', open);
     toggle.setAttribute('aria-expanded', open);
   };
   if (toggle) {   // the walk page has no header
+    // The two parts on a computer: opened by the mouse going over them, or by a click or a key, which keeps them open
+    const nav = document.querySelector('.nav'), tabs = [...nav.querySelectorAll('.nav-tab')];
+    const here = nav.querySelector('.is-here .nav-tab, :scope > li > a[aria-current]');
+    let byMouse = false, leaving;
+    const light = el => {
+      nav.style.setProperty('--lit', el ? 1 : 0);
+      if (el) { nav.style.setProperty('--x', el.offsetLeft + 'px'); nav.style.setProperty('--w', el.offsetWidth + 'px'); }
+    };
+    const setPart = tab => {
+      tabs.forEach(t => t.setAttribute('aria-expanded', t === tab));
+      nav.classList.toggle('has-panel', !!tab);
+      light(tab || here);
+      if (!tab) return;
+      nav.style.setProperty('--px', Math.min(tab.offsetLeft, nav.parentElement.clientWidth - nav.offsetLeft - 340) + 'px');
+      nav.style.setProperty('--ph', tab.parentElement.querySelector('ul').offsetHeight + 'px');
+    };
+    nav.querySelectorAll(':scope > li > :is(a, button)').forEach(el => el.addEventListener('pointerenter', e => {
+      if (e.pointerType !== 'mouse') return;
+      if (!tabs.includes(el)) { setPart(null); if (!el.matches('.nav-cta')) light(el); }
+      else if (el.getAttribute('aria-expanded') !== 'true') { byMouse = true; setPart(el); }
+    }));
+    nav.addEventListener('pointerenter', () => clearTimeout(leaving));
+    nav.addEventListener('pointerleave', () => { leaving = setTimeout(() => { if (byMouse || !nav.matches('.has-panel')) setPart(null); }, 250); });
+    tabs.forEach(t => t.addEventListener('click', () => { setPart(t.getAttribute('aria-expanded') === 'true' && !byMouse ? null : t); byMouse = false; }));
+    for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => { if (!nav.contains(e.target)) setPart(null); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setPart(null); });
+    new ResizeObserver(() => setPart(null)).observe(nav.parentElement);   // also lights the current page at the start
+    matchMedia('(min-width: 1200px)').addEventListener('change', () => setNav(false));
+
     toggle.addEventListener('click', () => setNav(!header.classList.contains('nav-open')));
     lang.addEventListener('toggle', () => { if (lang.open) setNav(false); });
-    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => { setNav(false); closeGroups(); }));
+    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => { setNav(false); setPart(null); }));
     for (const type of ['pointerdown', 'click']) document.addEventListener(type, e => { if (!header.contains(e.target)) setNav(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });
   }

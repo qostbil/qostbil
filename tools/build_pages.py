@@ -7,10 +7,12 @@ from translations import TEXTS
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 # The menu's two parts (user, Dec 30): lessons and olympiads in one, everything else in the other. The footer shows the same lists.
-NAV = [('Лицей туралы', [('about.html', 'Біз кімбіз'), ('tour.html', '3D саяхат'), ('life.html', 'Мектеп өмірі'),
-                         ('teachers.html', 'Ұстаздар'), ('gallery.html', 'Галерея'), ('contacts.html', 'Байланыс')]),
-       ('Оқу үдерісі', [('study.html#day', 'Күн тәртібі'), ('study.html#olympiad', 'Олимпиадалар'), ('achievements.html', 'Жетістіктер')])]
-def links(items): return ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in items)
+NAV = [('Лицей туралы', [('about.html', 'Біз кімбіз', 'school', 'Миссия, құндылықтар, тарих'), ('tour.html', '3D саяхат', 'rotate-3d', 'Лицей ішін аралау'),
+                         ('life.html', 'Мектеп өмірі', 'volleyball', 'Үйірмелер, спорт, жатақхана'), ('teachers.html', 'Ұстаздар', 'presentation', 'Педагогтар ұжымы'),
+                         ('gallery.html', 'Галерея', 'images', 'Лицей өмірінен суреттер'), ('contacts.html', 'Байланыс', 'map-pin', 'Мекенжай, телефон')]),
+       ('Оқу үдерісі', [('study.html#day', 'Күн тәртібі', 'clock', 'Сабақ пен этюд уақыты'), ('study.html#olympiad', 'Олимпиадалар', 'trophy', 'Дайындық және қатысу'),
+                        ('achievements.html', 'Жетістіктер', 'star', 'Медальдар мен марапаттар')])]
+def links(items): return ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t, *_ in items)
 
 PHONE = '+7 706 600 45 46'
 PHONE_HREF = 'tel:+77066004546'
@@ -55,7 +57,7 @@ def head(title, desc, extra=''):
     <button class="nav-toggle" aria-label="Мәзір" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <ul class="nav" id="nav">
       <li><a href="index.html">Басты бет</a></li>
-''' + ''.join(f'      <li><details name="nav"><summary>{t}{icon("chevron-down")}</summary><ul>{links(items)}</ul></details></li>\n' for t, items in NAV) + '''      <li><a class="nav-cta" href="admission.html">Түсу</a></li>
+''' + ''.join(f'''      <li class="nav-part"><button type="button" class="nav-tab" aria-expanded="false">{t}{icon("chevron-down")}</button><b class="nav-title">{t}</b><ul>{''.join(f'<li><a href="{h}">{icon(i)}<span>{name}<small>{d}</small></span></a></li>' for h, name, i, d in items)}</ul></li>\n''' for t, items in NAV) + '''      <li><a class="nav-cta" href="admission.html">Түсу</a></li>
     </ul>
   </div>
 </header>
