@@ -10,7 +10,7 @@
   <meta property="og:image" content="../images/gallery/school.jpg">
   <meta name="theme-color" content="#1b1e25">
   <link rel="icon" type="image/png" href="../images/favicon.png">
-  <link rel="stylesheet" href="../css/style.css?v=a87a3f1b">
+  <link rel="stylesheet" href="../css/style.css?v=68cc9688">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -32,16 +32,83 @@
   </div>
 </header>
 <main id="main">
-<section class="page-hero hero-i-love-bil">
-  <div class="container">
-    <div class="crumbs"><a href="index.html">Home</a> › About</div>
-    <h1>About</h1>
-    <p>Kostanay Bilim-Innovation Lyceum is a place for gifted children, where knowledge, values and character grow together.</p>
-    <a class="btn btn-primary" href="tour.html"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /><path d="M16.472 7.528A5 10 0 1 0 13 21.798" /><path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg> Start the 3D tour</a>
+<section class="shelf">
+  <div class="shelf-head">
+    <h1><span>All about the lyceum</span> <span>on one <i class="mini" aria-hidden="true"><i></i></i> shelf.</span></h1>
+    <p>Every section has its own booklet: open the one you need.</p>
+    <button type="button" class="ink-btn" id="shelf-row" aria-pressed="false" hidden><span class="off">Line them up</span><span class="on">Let them float</span></button>
   </div>
+  <ul class="shelf-books">
+    <li style="--bg:#ecebe6;--on:#141414;--spine:#cfccc4;--end:#ea580c"><a class="book" href="#mission" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Who we are</b><span>Mission</span><span>Free education</span><span>Dormitory</span><span>The lyceum network</span></span>
+      <span class="face front"><span class="inside"><img src="../images/gallery/teachers-day.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><span class="round"><img src="../images/gallery/school.jpg" alt="" loading="lazy" draggable="false"></span><b>Who we are</b></span></span></a>
+      <div class="book-text" hidden><h2>Who we are</h2><p>Our mission is to raise well-rounded people through quality education, multilingualism, academic olympiads and an upbringing based on values.</p><dl><div><dt>year founded</dt><dd>1994</dd></div><div><dt>teaching languages</dt><dd>4</dd></div></dl><a class="ink-btn" href="#mission">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#f5d731;--on:#141414;--spine:#d6b91b;--end:#141414"><a class="book" href="#values" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Values</b><span>Dedicated teachers</span><span>Teaching based on values</span><span>Partnership with families</span><span>Academic olympiads</span><span>Multilingualism</span><span>An open environment</span></span>
+      <span class="face front"><span class="inside"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#141414"><circle cx="82" cy="164" r="48"/><path d="M170 116h96v96h-96zM34 326l48-96 48 96zM170 278a48 48 0 0 1 96 0zM170 326a48 48 0 0 1 96 0zM34 344h96v24H34zM170 344h96v24h-96z"/></g></svg><b>Values</b></span></span></a>
+      <div class="book-text" hidden><h2>Values</h2><p>The six values our teaching is built on</p><dl><div><dt>values</dt><dd>6</dd></div></dl><a class="ink-btn" href="#values">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#1f4a3a;--on:#efe6d4;--spine:#163629;--end:#efe6d4"><a class="book" href="#history" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>History</b><span>1992 · The network begins</span><span>1994 · A lyceum opens in Kostanay</span><span>2004–2005 · The dormitory opens</span><span>2016 · A new name</span><span>2019–2022 · 25 years and the alumni</span><span>Today</span></span>
+      <span class="face front"><span class="inside"></span><span class="cover"><span class="year">19<br>94</span><b>History</b></span></span></a>
+      <div class="book-text" hidden><h2>History</h2><p>From the first 90 places in 1994 to the present day</p><dl><div><dt>places at the start</dt><dd>90</dd></div><div><dt>graduates, 1998–2019</dt><dd>1103</dd></div></dl><a class="ink-btn" href="#history">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#141414;--on:#d7ff3a;--spine:#000000;--end:#d7ff3a"><a class="book" href="tour.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>3D tour</b><span>History</span><span>Mission and values</span><span>Lessons</span><span>Olympiads</span><span>Meals</span><span>Clubs</span><span>Sport</span></span>
+      <span class="face front"><span class="inside"><img src="../images/views/overview.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#d7ff3a" stroke-width="3" stroke-linejoin="round"><path d="M30 236l84-48 156 90-84 48zM30 236v76l156 90v-76M270 278v76l-84 48M30 262l156 90 84-48M30 287l156 90 84-48M69 258v76M108 281v76M147 303v76M214 310v76M242 294v76"/><path d="M114 188v-34l60 35v34M114 154l-34 20v34"/></g></svg><b>3D tour</b></span></span></a>
+      <div class="book-text" hidden><h2>3D tour</h2><p>The 3D gallery of the lyceum: history, lessons, olympiads, meals, clubs, sport, dormitory and support. Choose a subject and look inside.</p><dl><div><dt>subjects</dt><dd>9</dd></div><div><dt>stops</dt><dd>26</dd></div></dl><a class="ink-btn" href="tour.html">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#8fd0f5;--on:#141414;--spine:#6fb4dc;--end:#141414"><a class="book" href="study.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Studies</b><span>Daily schedule</span><span>Evening study</span><span>Olympiads</span></span>
+      <span class="face front"><span class="inside"><img src="../images/views/school.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="150" cy="248" r="112" fill="#fff"/><g fill="none" stroke="#141414" stroke-width="12" stroke-linecap="round"><circle cx="150" cy="248" r="112"/><path d="M150 176v72l50 32M150 154v2M150 340v2M56 248h2M242 248h2"/></g></svg><b>Studies</b></span></span></a>
+      <div class="book-text" hidden><h2>Studies</h2><p>Lessons, evening study and olympiads.</p><dl><div><dt>lessons a day</dt><dd>9</dd></div><div><dt>teaching languages</dt><dd>4</dd></div></dl><a class="ink-btn" href="study.html">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#7a1734;--on:#ffffff;--spine:#5c0f26;--end:#f5c542"><a class="book" href="achievements.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Achievements</b><span>International olympiads</span><span>National olympiad</span><span>Best Teacher 2026</span></span>
+      <span class="face front"><span class="inside"><img src="../images/gallery/olympiad-winners.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M92 90h52l34 118h-52zM208 90h-52l-34 118h52z" fill="#fff" fill-opacity=".9"/><circle cx="150" cy="276" r="86" fill="#f5c542"/><circle cx="150" cy="276" r="66" fill="none" stroke="#7a1734" stroke-width="5"/><path d="M150 230l14 31 34 4-25 23 7 34-30-17-30 17 7-34-25-23 34-4z" fill="#7a1734"/></svg><b>Achievements</b></span></span></a>
+      <div class="book-text" hidden><h2>Achievements</h2><p>Olympiad medals of our pupils and awards of our teachers. Every line names its source.</p><dl><div><dt>medals with a source</dt><dd>14</dd></div></dl><a class="ink-btn" href="achievements.html">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#f0491f;--on:#ffffff;--spine:#c23612;--end:#141414"><a class="book" href="life.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>School life</b><span>Art club</span><span>Debate club</span><span>Sports sections</span><span>Robotics</span><span>TED Talks</span><span>Dormitory</span></span>
+      <span class="face front"><span class="inside"><img src="../images/gallery/football.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="176" cy="268" r="150" fill="#fff"/><g fill="none" stroke="#f0491f" stroke-width="9"><path d="M176 268C150 200 90 170 34 218M176 268c-46-34-108-20-128 60M176 268c72-14 100-74 68-134M176 268c30-50 16-116-36-146M176 268c-46 56-32 118 14 150M176 268c-14 62 34 106 88 100"/></g></svg><b>School life</b></span></span></a>
+      <div class="book-text" hidden><h2>School life</h2><p>The lyceum gives students everything they need: clubs, sport and support around the clock.</p><dl><div><dt>clubs and sections</dt><dd>5</dd></div><div><dt>meals a day</dt><dd>6</dd></div></dl><a class="ink-btn" href="life.html">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#d1dbea;--on:#141414;--spine:#1f2a55;--end:#1f2a55"><a class="book" href="#uniform" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>School uniform</b><span>Navy bomber jacket</span><span>Two white stripes</span><span>Lyceum logo</span><span>Dark trousers</span></span>
+      <span class="face front"><span class="inside"><img src="../images/uniform/pupil.webp" alt="" loading="lazy" draggable="false"></span><span class="cover"><span class="figure"><img src="../images/uniform/bomber.webp" alt="" loading="lazy" draggable="false"></span><b>School uniform</b></span></span></a>
+      <div class="book-text" hidden><h2>School uniform</h2><p>Pupils wear a navy zip bomber jacket and dark trousers.</p><a class="ink-btn" href="#uniform">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#1d4fd6;--on:#ffffff;--spine:#153ba3;--end:#f5d731"><a class="book" href="teachers.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Teachers</b><span>Lyceum leadership</span><span>Mathematics</span><span>Physics</span><span>Chemistry</span><span>Biology</span><span>Computer science</span></span>
+      <span class="face front"><span class="inside"><img src="../images/gallery/staff.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><span class="faces"><img src="../images/teachers/2026-2027/small/Musabayeva_Jamilya.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Mambetov_Olzhas.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Abuova_Dana.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Sanzybayev_Zhandos.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Abdikarim_Bagdaulet.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Korganbekova_Kyzylgul.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Adilbayeva_Dina.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Sarmanova_Sairan.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Dilik_Mustafa.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Mirzabayev_Ramazan.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Bekturganov_Kuanysh.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Maratuly_Kairat.jpg" alt="" loading="lazy" draggable="false"><img src="../images/teachers/2026-2027/small/Egen_Abdulgani.jpg" alt="" loading="lazy" draggable="false"></span><b>Teachers</b></span></span></a>
+      <div class="book-text" hidden><h2>Teachers</h2><p>Our teachers truly believe in every student and support them all the way through their studies.</p><dl><div><dt>teachers</dt><dd>32</dd></div><div><dt>of experience on average</dt><dd>8 years</dd></div></dl><a class="ink-btn" href="teachers.html">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#9fe0b8;--on:#141414;--spine:#7cc498;--end:#141414"><a class="book" href="#alumni" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Alumni</b><span>Qostanay Alumni association</span></span>
+      <span class="face front"><span class="inside"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g><path d="M150 96l118 44-118 44-118-44z" fill="#141414"/><path d="M86 168v34c36 24 92 24 128 0v-34l-64 24z" fill="#141414"/><path d="M252 146v58" stroke="#141414" stroke-width="7"/><circle cx="252" cy="210" r="9" fill="#141414"/></g><g transform="translate(18 148) rotate(-7 150 150)"><path d="M150 96l118 44-118 44-118-44z" fill="#fff"/><path d="M86 168v34c36 24 92 24 128 0v-34l-64 24z" fill="#fff"/><path d="M252 146v58" stroke="#fff" stroke-width="7"/><circle cx="252" cy="210" r="9" fill="#fff"/></g></svg><b>Alumni</b></span></span></a>
+      <div class="book-text" hidden><h2>Alumni</h2><p>Alumni help with classroom repairs, the olympiad rooms and the football pitch.</p><dl><div><dt>graduates, 1998–2019</dt><dd>1103</dd></div></dl><a class="ink-btn" href="#alumni">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#c9b8ee;--on:#141414;--spine:#a995d8;--end:#141414"><a class="book" href="gallery.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Gallery</b><span>The main entrance of the lyceum</span><span>Our students’ medals</span><span>Teachers’ Day</span><span>Lyceum leadership</span></span>
+      <span class="face front"><span class="inside"><img src="../images/gallery/medals.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><span class="prints"><img src="../images/gallery/teachers-day.jpg" alt="" loading="lazy" draggable="false"><img src="../images/gallery/olympiad-winners.jpg" alt="" loading="lazy" draggable="false"><img src="../images/gallery/medals.jpg" alt="" loading="lazy" draggable="false"></span><b>Gallery</b></span></span></a>
+      <div class="book-text" hidden><h2>Gallery</h2><p>Photos from lyceum life: victories, celebrations and everyday moments.</p><dl><div><dt>photos</dt><dd>7</dd></div></dl><a class="ink-btn" href="gallery.html">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#ec3d8c;--on:#ffffff;--spine:#bf2a6c;--end:#ffe066"><a class="book" href="contacts.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Contacts</b><span>Address</span><span>Phone</span><span>Opening hours</span><span>Instagram</span><span>EduPage</span></span>
+      <span class="face front"><span class="inside"><img src="../images/gallery/school.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="12"><path d="M-10 330L310 214M60 120l70 290M-10 232l320 120M232 110l-34 300"/></g><path d="M150 356c-52-66-76-98-76-136a76 76 0 0 1 152 0c0 38-24 70-76 136z" fill="#fff"/><circle cx="150" cy="220" r="30" fill="#ec3d8c"/></svg><b>Contacts</b></span></span></a>
+      <div class="book-text" hidden><h2>Contacts</h2><p>If you have a question, contact us: we are always happy to answer.</p><dl><div><dt>Monday–Friday</dt><dd>09:00–18:00</dd></div></dl><a class="ink-btn" href="contacts.html">Learn more <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+  </ul>
 </section>
+<dialog class="reader" id="reader" aria-label="Booklet">
+  <div class="reader-book" aria-hidden="true"></div>
+  <div class="reader-text"></div>
+  <button type="button" class="reader-close" aria-label="Close"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+  <div class="reader-nav"><button type="button" data-step="-1" aria-label="Previous booklet"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button><button type="button" data-step="1" aria-label="Next booklet"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button></div>
+</dialog>
 
-<section class="section">
+<section class="section" id="mission">
   <div class="container split">
     <div>
       <h2>For a bright shared future</h2>
@@ -53,7 +120,7 @@
   </div>
 </section>
 
-<section class="section section-soft">
+<section class="section section-soft" id="values">
   <div class="container">
     <div class="section-head center"><h2>Why families choose us</h2><p class="lead">The six values our teaching is built on</p></div>
     <div class="grid grid-3">
@@ -67,7 +134,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="history">
   <div class="container">
     <div class="section-head"><h2>Our path</h2><p class="lead">From the first 90 places in 1994 to the present day</p></div>
     <div class="grid grid-3">
@@ -77,6 +144,32 @@
       <div class="card"><span class="icon"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></svg></span><h3>2016 · A new name</h3><p>In October 2016 all Kazakh-Turkish lyceums in the country became Bilim-Innovation lyceums.</p><p class="stats-note">Source: <a href="https://informburo.kz/novosti/mon-rk-blm-innovaciya-licey-polnostyu-kazahstanskie-zavedeniya.html" target="_blank" rel="noopener">Informburo.kz</a></p></div>
       <div class="card"><span class="icon"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span><h3>2019–2022 · 25 years and the alumni</h3><p>The lyceum marked its 25th anniversary in 2019, and the Qostanay Alumni association was founded in 2020. Between 1998 and 2019, 1,103 pupils graduated. Alumni help with classroom repairs, olympiad rooms and the football pitch. In the 2021–2022 school year the dormitory was being thoroughly renovated.</p><p class="stats-note">Source: <a href="https://qagro.kz/2022/03/20/stazdy-etken-zhaly-pas/" target="_blank" rel="noopener">Kostanay-Agro</a></p></div>
       <div class="card"><span class="icon"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></svg></span><h3>Among the best olympiad schools</h3><p>In the 2025–2026 school year the lyceum was named among the best olympiad schools of Kazakhstan.</p><p>Today the network has 35 lyceums across Kazakhstan, coordinated by the Bilim-Innovation International Public Foundation.</p><p class="stats-note">Source: <a href="https://top-news.kz/uchashhiesya-kostanajskoj-oblasti-zavoevali-dvadczat-tri-medali-na-mezhdunarodnyh-i-nauchnyh-olimpiadah/" target="_blank" rel="noopener">Nash Kostanay</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="alumni">
+  <div class="container split">
+    <div>
+      <h2>Alumni</h2>
+      <p>The Qostanay Alumni association was founded in 2020.</p>
+      <p>Alumni help with classroom repairs, the olympiad rooms and the football pitch.</p>
+      <p class="stats-note">Source: <a href="https://qagro.kz/2022/03/20/stazdy-etken-zhaly-pas/" target="_blank" rel="noopener">Kostanay-Agro</a></p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><h3 style="color:var(--orange)">1103</h3><p>graduates, 1998–2019</p></div>
+      <div class="card"><h3 style="color:var(--orange)">2020</h3><p>year the association was founded</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="uniform">
+  <div class="container split">
+    <img src="../images/uniform/pupils.webp" alt="Pupils in the lyceum uniform, 3D picture" loading="lazy">
+    <div>
+      <h2>School uniform</h2>
+      <p>Pupils wear a navy zip bomber jacket and dark trousers.</p>
+      <p>The collar and cuffs have two white stripes, and the chest carries the round white lyceum logo.</p>
     </div>
   </div>
 </section>
@@ -130,5 +223,7 @@
   </div>
 </footer>
 <script src="../js/main.js?v=e498a833"></script>
+<script src="../js/device.js?v=d223abea"></script>
+<script src="../js/shelf.js?v=2254c09e"></script>
 </body>
 </html>

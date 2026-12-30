@@ -10,7 +10,7 @@
   <meta property="og:image" content="images/gallery/school.jpg">
   <meta name="theme-color" content="#1b1e25">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="stylesheet" href="css/style.css?v=a87a3f1b">
+  <link rel="stylesheet" href="css/style.css?v=68cc9688">
 </head>
 <body>
 <a class="skip-link" href="#main">Мазмұнға өту</a>
@@ -32,16 +32,83 @@
   </div>
 </header>
 <main id="main">
-<section class="page-hero hero-i-love-bil">
-  <div class="container">
-    <div class="crumbs"><a href="index.html">Басты бет</a> › Лицей туралы</div>
-    <h1>Лицей туралы</h1>
-    <p>Қостанай Білім-Инновация лицейі — дарынды балаларға арналған орта, мұнда білім, құндылықтар мен мінез бірге қалыптасады.</p>
-    <a class="btn btn-primary" href="tour.html"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15.194 13.707 3.814 1.86-1.86 3.814" /><path d="M16.472 7.528A5 10 0 1 0 13 21.798" /><path d="M21.798 11A10 5 0 1 0 19 15.57" /></svg> 3D саяхатты бастау</a>
+<section class="shelf">
+  <div class="shelf-head">
+    <h1><span>Лицей туралы бәрі</span> <span>бір <i class="mini" aria-hidden="true"><i></i></i> сөреде.</span></h1>
+    <p>Әр бөлімге бір кітапша: керегін ашыңыз.</p>
+    <button type="button" class="ink-btn" id="shelf-row" aria-pressed="false" hidden><span class="off">Қатарға жинау</span><span class="on">Айналдыру</span></button>
   </div>
+  <ul class="shelf-books">
+    <li style="--bg:#ecebe6;--on:#141414;--spine:#cfccc4;--end:#ea580c"><a class="book" href="#mission" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Біз кімбіз</b><span>Миссия</span><span>Тегін оқу</span><span>Жатақхана</span><span>Лицейлер желісі</span></span>
+      <span class="face front"><span class="inside"><img src="images/gallery/teachers-day.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><span class="round"><img src="images/gallery/school.jpg" alt="" loading="lazy" draggable="false"></span><b>Біз кімбіз</b></span></span></a>
+      <div class="book-text" hidden><h2>Біз кімбіз</h2><p>Миссиямыз — сапалы білім, көптілділік, олимпиадалық қозғалыс және құндылыққа негізделген тәрбие арқылы жан-жақты дамыған тұлға қалыптастыру.</p><dl><div><dt>ашылған жылы</dt><dd>1994</dd></div><div><dt>оқу тілі</dt><dd>4</dd></div></dl><a class="ink-btn" href="#mission">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#f5d731;--on:#141414;--spine:#d6b91b;--end:#141414"><a class="book" href="#values" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Құндылықтар</b><span>Берілген ұстаздар</span><span>Құндылыққа негізделген оқыту</span><span>Отбасымен серіктестік</span><span>Олимпиадалық қозғалыс</span><span>Көптілділік</span><span>Еркін орта</span></span>
+      <span class="face front"><span class="inside"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#141414"><circle cx="82" cy="164" r="48"/><path d="M170 116h96v96h-96zM34 326l48-96 48 96zM170 278a48 48 0 0 1 96 0zM170 326a48 48 0 0 1 96 0zM34 344h96v24H34zM170 344h96v24h-96z"/></g></svg><b>Құндылықтар</b></span></span></a>
+      <div class="book-text" hidden><h2>Құндылықтар</h2><p>Лицейдегі білім беру негізделген алты құндылық</p><dl><div><dt>құндылық</dt><dd>6</dd></div></dl><a class="ink-btn" href="#values">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#1f4a3a;--on:#efe6d4;--spine:#163629;--end:#efe6d4"><a class="book" href="#history" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Тарих</b><span>1992 · Желінің басталуы</span><span>1994 · Қостанайда лицей ашылды</span><span>2004–2005 · Жатақхана іске қосылды</span><span>2016 · Жаңа атау</span><span>2019–2022 · 25 жылдық және түлектер</span><span>Бүгін</span></span>
+      <span class="face front"><span class="inside"></span><span class="cover"><span class="year">19<br>94</span><b>Тарих</b></span></span></a>
+      <div class="book-text" hidden><h2>Тарих</h2><p>1994 жылғы алғашқы 90 орыннан бүгінгі күнге дейін</p><dl><div><dt>алғашқы орын</dt><dd>90</dd></div><div><dt>түлек, 1998–2019</dt><dd>1103</dd></div></dl><a class="ink-btn" href="#history">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#141414;--on:#d7ff3a;--spine:#000000;--end:#d7ff3a"><a class="book" href="tour.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>3D саяхат</b><span>Лицей тарихы</span><span>Миссия және құндылықтар</span><span>Оқу</span><span>Олимпиада</span><span>Тамақтану</span><span>Үйірмелер</span><span>Спорт</span></span>
+      <span class="face front"><span class="inside"><img src="images/views/overview.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#d7ff3a" stroke-width="3" stroke-linejoin="round"><path d="M30 236l84-48 156 90-84 48zM30 236v76l156 90v-76M270 278v76l-84 48M30 262l156 90 84-48M30 287l156 90 84-48M69 258v76M108 281v76M147 303v76M214 310v76M242 294v76"/><path d="M114 188v-34l60 35v34M114 154l-34 20v34"/></g></svg><b>3D саяхат</b></span></span></a>
+      <div class="book-text" hidden><h2>3D саяхат</h2><p>Лицейдің 3D галереясы: тарихы, оқу, олимпиада, тамақтану, үйірмелер, спорт, жатақхана және қолдау. Керек бөлімді таңдап, ішін аралаңыз.</p><dl><div><dt>бөлім</dt><dd>9</dd></div><div><dt>аялдама</dt><dd>26</dd></div></dl><a class="ink-btn" href="tour.html">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#8fd0f5;--on:#141414;--spine:#6fb4dc;--end:#141414"><a class="book" href="study.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Оқу үдерісі</b><span>Күн тәртібі</span><span>Кешкі дайындық</span><span>Олимпиадалар</span></span>
+      <span class="face front"><span class="inside"><img src="images/views/school.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="150" cy="248" r="112" fill="#fff"/><g fill="none" stroke="#141414" stroke-width="12" stroke-linecap="round"><circle cx="150" cy="248" r="112"/><path d="M150 176v72l50 32M150 154v2M150 340v2M56 248h2M242 248h2"/></g></svg><b>Оқу үдерісі</b></span></span></a>
+      <div class="book-text" hidden><h2>Оқу үдерісі</h2><p>Сабақтар, кешкі дайындық және олимпиадалар.</p><dl><div><dt>сабақ күніне</dt><dd>9</dd></div><div><dt>оқу тілі</dt><dd>4</dd></div></dl><a class="ink-btn" href="study.html">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#7a1734;--on:#ffffff;--spine:#5c0f26;--end:#f5c542"><a class="book" href="achievements.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Жетістіктер</b><span>Халықаралық олимпиадалар</span><span>Республикалық олимпиада</span><span>«Үздік педагог — 2026»</span></span>
+      <span class="face front"><span class="inside"><img src="images/gallery/olympiad-winners.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M92 90h52l34 118h-52zM208 90h-52l-34 118h52z" fill="#fff" fill-opacity=".9"/><circle cx="150" cy="276" r="86" fill="#f5c542"/><circle cx="150" cy="276" r="66" fill="none" stroke="#7a1734" stroke-width="5"/><path d="M150 230l14 31 34 4-25 23 7 34-30-17-30 17 7-34-25-23 34-4z" fill="#7a1734"/></svg><b>Жетістіктер</b></span></span></a>
+      <div class="book-text" hidden><h2>Жетістіктер</h2><p>Оқушыларымыздың олимпиадалардағы медальдары мен ұстаздарымыздың марапаттары. Әр жолда дереккөзі көрсетілген.</p><dl><div><dt>дереккөзі бар медаль</dt><dd>14</dd></div></dl><a class="ink-btn" href="achievements.html">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#f0491f;--on:#ffffff;--spine:#c23612;--end:#141414"><a class="book" href="life.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Мектеп өмірі</b><span>Шығармашылық клуб</span><span>Дебат клубы</span><span>Спорт секциялары</span><span>Робототехника</span><span>TED Talks</span><span>Жатақхана</span></span>
+      <span class="face front"><span class="inside"><img src="images/gallery/football.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="176" cy="268" r="150" fill="#fff"/><g fill="none" stroke="#f0491f" stroke-width="9"><path d="M176 268C150 200 90 170 34 218M176 268c-46-34-108-20-128 60M176 268c72-14 100-74 68-134M176 268c30-50 16-116-36-146M176 268c-46 56-32 118 14 150M176 268c-14 62 34 106 88 100"/></g></svg><b>Мектеп өмірі</b></span></span></a>
+      <div class="book-text" hidden><h2>Мектеп өмірі</h2><p>Лицей оқушыға қажеттінің бәрін береді: үйірмелер, спорт және күндіз-түні қолдау.</p><dl><div><dt>үйірме мен секция</dt><dd>5</dd></div><div><dt>рет тамақ күніне</dt><dd>6</dd></div></dl><a class="ink-btn" href="life.html">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#d1dbea;--on:#141414;--spine:#1f2a55;--end:#1f2a55"><a class="book" href="#uniform" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Мектеп формасы</b><span>Қою көк бомбер</span><span>Екі ақ жолақ</span><span>Лицей логотипі</span><span>Қара шалбар</span></span>
+      <span class="face front"><span class="inside"><img src="images/uniform/pupil.webp" alt="" loading="lazy" draggable="false"></span><span class="cover"><span class="figure"><img src="images/uniform/bomber.webp" alt="" loading="lazy" draggable="false"></span><b>Мектеп формасы</b></span></span></a>
+      <div class="book-text" hidden><h2>Мектеп формасы</h2><p>Лицей оқушысы сыдырмалы қою көк бомбер мен қара шалбар киеді.</p><a class="ink-btn" href="#uniform">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#1d4fd6;--on:#ffffff;--spine:#153ba3;--end:#f5d731"><a class="book" href="teachers.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Ұстаздар</b><span>Лицей басшылығы</span><span>Математика</span><span>Физика</span><span>Химия</span><span>Биология</span><span>Информатика</span></span>
+      <span class="face front"><span class="inside"><img src="images/gallery/staff.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><span class="faces"><img src="images/teachers/2026-2027/small/Musabayeva_Jamilya.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Mambetov_Olzhas.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Abuova_Dana.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Sanzybayev_Zhandos.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Abdikarim_Bagdaulet.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Korganbekova_Kyzylgul.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Adilbayeva_Dina.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Sarmanova_Sairan.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Dilik_Mustafa.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Mirzabayev_Ramazan.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Bekturganov_Kuanysh.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Maratuly_Kairat.jpg" alt="" loading="lazy" draggable="false"><img src="images/teachers/2026-2027/small/Egen_Abdulgani.jpg" alt="" loading="lazy" draggable="false"></span><b>Ұстаздар</b></span></span></a>
+      <div class="book-text" hidden><h2>Ұстаздар</h2><p>Педагогтарымыз әр оқушыға шын сенеді және оқудың бүкіл жолында қолдау көрсетеді.</p><dl><div><dt>педагог</dt><dd>32</dd></div><div><dt>орташа еңбек өтілі</dt><dd>8 жыл</dd></div></dl><a class="ink-btn" href="teachers.html">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#9fe0b8;--on:#141414;--spine:#7cc498;--end:#141414"><a class="book" href="#alumni" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Түлектер</b><span>«Qostanay Alumni» қауымдастығы</span></span>
+      <span class="face front"><span class="inside"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g><path d="M150 96l118 44-118 44-118-44z" fill="#141414"/><path d="M86 168v34c36 24 92 24 128 0v-34l-64 24z" fill="#141414"/><path d="M252 146v58" stroke="#141414" stroke-width="7"/><circle cx="252" cy="210" r="9" fill="#141414"/></g><g transform="translate(18 148) rotate(-7 150 150)"><path d="M150 96l118 44-118 44-118-44z" fill="#fff"/><path d="M86 168v34c36 24 92 24 128 0v-34l-64 24z" fill="#fff"/><path d="M252 146v58" stroke="#fff" stroke-width="7"/><circle cx="252" cy="210" r="9" fill="#fff"/></g></svg><b>Түлектер</b></span></span></a>
+      <div class="book-text" hidden><h2>Түлектер</h2><p>Түлектер сынып бөлмелерін жөндеуге, олимпиада бөлмелері мен футбол алаңына көмектеседі.</p><dl><div><dt>түлек, 1998–2019</dt><dd>1103</dd></div></dl><a class="ink-btn" href="#alumni">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#c9b8ee;--on:#141414;--spine:#a995d8;--end:#141414"><a class="book" href="gallery.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Галерея</b><span>Лицейдің басты кіреберісі</span><span>Оқушыларымыздың медальдары</span><span>Мұғалімдер күні</span><span>Лицей басшылығы</span></span>
+      <span class="face front"><span class="inside"><img src="images/gallery/medals.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><span class="prints"><img src="images/gallery/teachers-day.jpg" alt="" loading="lazy" draggable="false"><img src="images/gallery/olympiad-winners.jpg" alt="" loading="lazy" draggable="false"><img src="images/gallery/medals.jpg" alt="" loading="lazy" draggable="false"></span><b>Галерея</b></span></span></a>
+      <div class="book-text" hidden><h2>Галерея</h2><p>Лицей өмірінен суреттер: жеңістер, мерекелер және күнделікті сәттер.</p><dl><div><dt>сурет</dt><dd>7</dd></div></dl><a class="ink-btn" href="gallery.html">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+    <li style="--bg:#ec3d8c;--on:#ffffff;--spine:#bf2a6c;--end:#ffe066"><a class="book" href="contacts.html" draggable="false">
+      <span class="face back"></span><span class="face spine"></span><span class="face edge"></span><span class="face edge-top"></span><span class="face edge-low"></span>
+      <span class="face leaf" aria-hidden="true"><b>Байланыс</b><span>Мекенжай</span><span>Телефон</span><span>Жұмыс уақыты</span><span>Instagram</span><span>EduPage</span></span>
+      <span class="face front"><span class="inside"><img src="images/gallery/school.jpg" alt="" loading="lazy" draggable="false"></span><span class="cover"><svg viewBox="0 0 300 398" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="12"><path d="M-10 330L310 214M60 120l70 290M-10 232l320 120M232 110l-34 300"/></g><path d="M150 356c-52-66-76-98-76-136a76 76 0 0 1 152 0c0 38-24 70-76 136z" fill="#fff"/><circle cx="150" cy="220" r="30" fill="#ec3d8c"/></svg><b>Байланыс</b></span></span></a>
+      <div class="book-text" hidden><h2>Байланыс</h2><p>Сұрағыңыз болса — хабарласыңыз, біз әрқашан жауап беруге дайынбыз.</p><dl><div><dt>дүйсенбі–жұма</dt><dd>09:00–18:00</dd></div></dl><a class="ink-btn" href="contacts.html">Толығырақ <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></div></li>
+  </ul>
 </section>
+<dialog class="reader" id="reader" aria-label="Кітапша">
+  <div class="reader-book" aria-hidden="true"></div>
+  <div class="reader-text"></div>
+  <button type="button" class="reader-close" aria-label="Жабу"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+  <div class="reader-nav"><button type="button" data-step="-1" aria-label="Алдыңғы кітапша"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg></button><button type="button" data-step="1" aria-label="Келесі кітапша"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg></button></div>
+</dialog>
 
-<section class="section">
+<section class="section" id="mission">
   <div class="container split">
     <div>
       <h2>Ортақ жарқын болашақ үшін</h2>
@@ -53,7 +120,7 @@
   </div>
 </section>
 
-<section class="section section-soft">
+<section class="section section-soft" id="values">
   <div class="container">
     <div class="section-head center"><h2>Неге бізді таңдайды</h2><p class="lead">Лицейдегі білім беру негізделген алты құндылық</p></div>
     <div class="grid grid-3">
@@ -67,7 +134,7 @@
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="history">
   <div class="container">
     <div class="section-head"><h2>Біздің жол</h2><p class="lead">1994 жылғы алғашқы 90 орыннан бүгінгі күнге дейін</p></div>
     <div class="grid grid-3">
@@ -77,6 +144,32 @@
       <div class="card"><span class="icon"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></svg></span><h3>2016 · Жаңа атау</h3><p>2016 жылғы қазанда елдегі барлық қазақ-түрік лицейі «Білім-Инновация» лицейі болып өзгерді.</p><p class="stats-note">Дереккөз: <a href="https://informburo.kz/novosti/mon-rk-blm-innovaciya-licey-polnostyu-kazahstanskie-zavedeniya.html" target="_blank" rel="noopener">Informburo.kz</a></p></div>
       <div class="card"><span class="icon"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span><h3>2019–2022 · 25 жылдық және түлектер</h3><p>2019 жылы лицей 25 жылдығын атап өтті, 2020 жылы «Qostanay Alumni» түлектер қауымдастығы құрылды. 1998–2019 жылдары лицейді 1103 түлек бітірді. Түлектер сынып бөлмелерін жөндеуге, олимпиада бөлмелері мен футбол алаңына көмектеседі. 2021–2022 оқу жылында жатақханада күрделі жөндеу жүрді.</p><p class="stats-note">Дереккөз: <a href="https://qagro.kz/2022/03/20/stazdy-etken-zhaly-pas/" target="_blank" rel="noopener">«Костанай-Агро»</a></p></div>
       <div class="card"><span class="icon"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></svg></span><h3>Үздік олимпиадалық мектептердің қатарында</h3><p>2025–2026 оқу жылының қорытындысы бойынша лицей Қазақстанның үздік олимпиадалық мектептерінің қатарына енді.</p><p>Бүгінде желіде Қазақстан бойынша 35 лицей бар. Олардың жұмысын «Білім-Инновация» халықаралық қоғамдық қоры үйлестіреді.</p><p class="stats-note">Дереккөз: <a href="https://top-news.kz/uchashhiesya-kostanajskoj-oblasti-zavoevali-dvadczat-tri-medali-na-mezhdunarodnyh-i-nauchnyh-olimpiadah/" target="_blank" rel="noopener">«Наш Костанай»</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-soft" id="alumni">
+  <div class="container split">
+    <div>
+      <h2>Түлектер</h2>
+      <p>2020 жылы «Qostanay Alumni» түлектер қауымдастығы құрылды.</p>
+      <p>Түлектер сынып бөлмелерін жөндеуге, олимпиада бөлмелері мен футбол алаңына көмектеседі.</p>
+      <p class="stats-note">Дереккөз: <a href="https://qagro.kz/2022/03/20/stazdy-etken-zhaly-pas/" target="_blank" rel="noopener">«Костанай-Агро»</a></p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><h3 style="color:var(--orange)">1103</h3><p>түлек, 1998–2019</p></div>
+      <div class="card"><h3 style="color:var(--orange)">2020</h3><p>қауымдастық құрылған жыл</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="uniform">
+  <div class="container split">
+    <img src="images/uniform/pupils.webp" alt="Лицей формасындағы оқушылар, 3D сурет" loading="lazy">
+    <div>
+      <h2>Мектеп формасы</h2>
+      <p>Лицей оқушысы сыдырмалы қою көк бомбер мен қара шалбар киеді.</p>
+      <p>Бомбердің жағасы мен жеңінде екі ақ жолақ, кеудесінде лицейдің дөңгелек ақ логотипі бар.</p>
     </div>
   </div>
 </section>
@@ -130,5 +223,7 @@
   </div>
 </footer>
 <script src="js/main.js?v=e498a833"></script>
+<script src="js/device.js?v=d223abea"></script>
+<script src="js/shelf.js?v=2254c09e"></script>
 </body>
 </html>
