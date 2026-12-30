@@ -57,7 +57,8 @@ def head(title, desc, extra=''):
     <button class="nav-toggle" aria-label="Мәзір" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <ul class="nav" id="nav">
       <li><a href="index.html">Басты бет</a></li>
-''' + ''.join(f'''      <li class="nav-part"><button type="button" class="nav-tab" aria-expanded="false">{t}{icon("chevron-down")}</button><b class="nav-title">{t}</b><ul>{''.join(f'<li><a href="{h}">{icon(i)}<span>{name}<small>{d}</small></span></a></li>' for h, name, i, d in items)}</ul></li>\n''' for t, items in NAV) + '''      <li><a class="nav-cta" href="admission.html">Қабылдау</a></li>
+''' + ''.join(f'''      <li class="nav-part"><button type="button" class="nav-tab" aria-expanded="false">{t}{icon("chevron-down")}</button><b class="nav-title">{t}</b><ul>{''.join(f'<li><a href="{h}">{icon(i)}<span>{name}<small>{d}</small></span></a></li>' for h, name, i, d in items)}</ul></li>\n''' for t, items in NAV) + '''      <li class="nav-wide"><a href="contacts.html">Байланыс</a></li>
+      <li><a class="nav-cta" href="admission.html">Қабылдау</a></li>
     </ul>
   </div>
 </header>
