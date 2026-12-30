@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 480, height: 620 } });
-  await page.goto('http://localhost:8123/index.html?off=drone');
+  await page.goto('http://localhost:8123/index.html?off=drone&version=computer');
   await page.addStyleTag({ content: '.campus { height: 320px !important; min-height: 0 !important; margin: 0 !important; } .campus > *:not(#campus-canvas), .campus::before, .site-header { display: none !important; }' });
   await page.evaluate(() => {
     document.querySelector('[data-season="summer"]').click();
