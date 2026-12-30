@@ -21,9 +21,12 @@ const DATE = new Date(Date.UTC(2026, 5, 10, 18 - 5));
 const STOPS = [
     { id: 'start', eye: [-66, 21, 56], look: [-36, 5, -4] },
     { id: 'history', ch: 'history', build: 0, eye: [-36, 3.2, 27], look: [-26, 5, -6], via: [[-58, 13, 46], [-46, 6, 36]] },
+    { id: 'founded', ch: 'history', build: .14, eye: [-21, 5, 29], look: [-20, 6, 0], via: [[-29, 3.6, 29]] },
     { id: 'growth', ch: 'history', build: .52, eye: [-37, 25, 24], look: [-24, 5, -9], watch: [.5, -20, 6, -8],
-      via: [[-28, 4, 27], [-20.5, 5, 25], [-19.4, 5.7, 18], [-19.2, 5.7, 8], [-19.2, 6.4, -4], [-19.2, 10, -15], [-20, 17, -26], [-30, 22, -34], [-46, 24, -22], [-52, 25, 4]] },
-    { id: 'today', ch: 'history', build: 1, eye: [-62, 10, 40], look: [-40, 6, -4], watch: [0, -30, 6, -6], via: [[-24, 24, 34], [-4, 21, 24], [2, 20, -6], [-8, 24, -38], [-36, 24, -44], [-74, 21, -30], [-94, 18, 0], [-86, 17, 24], [-70, 13.5, 33.5]] },
+      via: [[-19.4, 5.7, 18], [-19.2, 5.7, 8], [-19.2, 6.4, -4], [-19.2, 10, -15], [-20, 17, -26], [-30, 22, -34], [-46, 24, -22], [-52, 25, 4]] },
+    { id: 'renamed', ch: 'history', build: .76, eye: [-4, 21, 26], look: [-20, 11, -6], watch: [0, -20, 9, -6], via: [[-24, 25, 34], [-12, 23, 33]] },
+    { id: 'alumni', ch: 'history', build: .9, eye: [-74, 20, -30], look: [-38, 5, -6], watch: [0, -30, 6, -6], via: [[2, 20, 10], [2, 20, -6], [-8, 24, -38], [-36, 24, -44]] },
+    { id: 'today', ch: 'history', build: 1, eye: [-62, 10, 40], look: [-40, 6, -4], watch: [0, -30, 6, -6], via: [[-94, 18, 0], [-86, 17, 24], [-70, 13.5, 33.5]] },
     { id: 'numbers', ch: 'history', build: 1, eye: [-34, 30, 72], look: [-14, 9, 0], watch: [0, -28, 8, -6], via: [[-54, 20, 60]] },
     { id: 'mission', ch: 'mission', eye: [-46.9, 1.8, -4.9], look: [-50.9, 1.5, -5.7], via: [[-52, 12, 40], [-47, 4.2, 23], [-48.3, 1.9, 9], 'walk'] },
     { id: 'values', ch: 'mission', eye: [-16.8, 1.8, -23.9], look: [-14.6, 1.6, -30], via: ['walk'] },
@@ -142,12 +145,15 @@ function pupil(face, wave) {                                    // face = [x, z]
     return g;
 }
 
-// things of each stop: [object, x, y, z, turn about y, {spin, float, bounce}]; the texts come from the page's card, so they are in its language
+// things of each stop: [object, x, y, z, turn about y, {spin, float, bounce, low = metres lower on an upright phone}]; the texts come from the page's card, so they are in its language
 const THINGS = {
     mission: () => [[photo('gallery/i-love-bil.jpg', 3.3, 1.75), -44, 2.15, -12.15, 0], [pupil([-.3, 1], true), -46.6, .2, -10.2], [pupil([.5, 1]), -42.7, .2, -11.4]],
     history: () => [[words('1992', 5.5, '#ffb75e'), -27, 9, 2, -.35, { float: .2 }]],
-    growth: () => [],
-    today: () => [[words('35', 11, '#ffb75e'), -44, 18, -8, -.45, { float: .3 }]],
+    founded: () => [[words('1994', 4.6, '#ffb75e'), -22, 9.5, 6, .05, { float: .2 }]],
+    growth: () => [[words('2004', 6, '#ffb75e'), -20, 20.5, -4, -.52, { float: .25, low: 5 }]],
+    renamed: () => [[words('2016', 6, '#ffb75e'), -18, 22.5, -4, .43, { float: .25, low: 1.5 }]],
+    alumni: () => [[words('1 103', 7, '#ffb75e'), -42, 14.5, -8, -2.16, { float: .25, low: 2 }]],
+    today: () => [[words('35', 11, '#ffb75e'), -44, 18, -8, -.45, { float: .3, low: 4 }]],
     numbers: card => $$('dt', card).map((d, i) => [words(d.textContent.trim(), 4.6, i % 3 ? '#ffb75e' : '#ffffff'), [-32, -16][i % 2], [21, 15.5][i >> 1], 22, -.2, { float: .3 }]),
     languages: () => [['Сәлем!', -15.7, 2.15, 6.2], ['Привет!', -13.4, 2.4, 5.6], ['Hello!', -13.5, 1.75, 7], ['Merhaba!', -15.4, 1.55, 5.7]].map(([t, x, y, z], i) => [words(t, .52, i % 2 ? '#ffffff' : '#ffb75e'), x, y, z, -.42, { float: .06 }]),
     values: () => [0x1e6fb8, 0xc2410c, 0x2f8f5b, 0x7c3aed].map((c, i) => [book(c), -15.9 + i * .85, 1.65 + (i % 2) * .4, -27 - i * .7, .4, { spin: .4, float: .08 }]),
@@ -288,6 +294,7 @@ function exhibition(i) {
     const s = stops[i];
     if (shown[s.id]) return shown[s.id];
     const g = new THREE.Group(), things = (THINGS[s.id] ? THINGS[s.id](cards[i]) : []).map(([o, x, y, z, ry = o.rotation.y, more = {}], n) => {
+        if (more.low && innerWidth < innerHeight * .8) y -= more.low;         // out from under the buttons
         o.position.set(x, y, z); o.rotation.y = ry;
         g.add(o);
         return { o, y, ry, n, ...more };
@@ -396,6 +403,15 @@ function setBuild(B) {                                          // 0 = an empty 
     if (B >= 1) { pieces = null; S.showSide(); }
 }
 
+// the history has an empty yard: the trees, the pitch and the warehouse go into the ground, the pupils are not there (user's decision)
+let bare = 0;
+function setBare(k) {                                           // 0 = the yard of today .. 1 = empty
+    if (k === bare) return;
+    bare = k;
+    S.walk.empty = k > 0;
+    S.around.forEach(o => { o.userData.tall ??= o.scale.y; o.visible = k < 1; o.scale.y = o.userData.tall * Math.max(1 - ease(k), .001); });
+}
+
 function makeDust() {
     const n = 260, pos = new Float32Array(n * 3), c = document.createElement('canvas');
     for (let i = 0; i < n * 3; i++) pos[i] = Math.random() * 10;
@@ -484,6 +500,7 @@ function drive() {
     // through a wall or a window: the outside and the inside of the buildings change places
     S.walk.pos.set(eye.x, 0, eye.z); S.walk.feet = eye.y - 1.6;
     setBuild(mix(A.build ?? 1, B.build ?? 1, t));
+    setBare(mix(+(A.ch === 'history'), +(B.ch === 'history'), clamp(t * 1.6)));
     const b = pieces ? null : eye.y < 15.5 ? S.buildingAt(eye.x, eye.z) : null, now2 = b && b.k === 'dormitory' ? 'dorm' : b ? 'school' : null;
     if (!pieces && now2 !== side) { if (side !== null || now2) S.showSide(); side = now2; if (!jump) flash(); }
     main.classList.toggle('is-inside', !!now2);

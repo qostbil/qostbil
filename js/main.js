@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (toggle) {   // the walk page has no header
     // The two parts on a computer: opened by the mouse going over them, or by a click or a key, which keeps them open
     const nav = document.querySelector('.nav'), tabs = [...nav.querySelectorAll('.nav-tab')];
-    const here = nav.querySelector('.is-here .nav-tab, :scope > li > a[aria-current]');
+    const here = nav.querySelector(':scope > li > a[aria-current]') || nav.querySelector('.is-here .nav-tab');
     let byMouse = false, leaving;
     const light = el => {
       nav.style.setProperty('--lit', el ? 1 : 0);
