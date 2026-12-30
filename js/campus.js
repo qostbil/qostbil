@@ -571,26 +571,24 @@ function createGymPanoramicWindow(group, x, y, z, width, height) {
     group.add(win);
 }
 
-// Ground floor doors in the back wall: openings with a single "+" on the cadastral plan (rooms 23, 36, 38); x from the building's middle.
-// js/floors.js still has windows at the first two and a blank wall at the third.
-const BACK_DOORS = { block1: [-22.55], addition: [-5.4, 5.6] };
-
-// back and west windows where the floor plans have them (js/floors.js); y = middle of the windows on each floor
-function createBackSide(grp, k, y) {
+// windows and back doors where the floor plans have them (js/floors.js); y = middle of the windows on each floor
+function createPlanFacade(grp, k, y) {
     const { width: w, depth: d } = campusConfig[k];
     y.forEach((wy, i) => {
-        const planned = (((window.BIL_FLOORS || {})[i + 1] || {})[k] || {}).windows || [];
-        planned.forEach(([x, z, ww, wd, side]) => {
+        const plan = ((window.BIL_FLOORS || {})[i + 1] || {})[k] || { windows: [], doors: [] };
+        plan.windows.forEach(([x, z, ww, wd, side]) => {
             const xc = x + ww / 2;
-            if (side === 'N' && !(i === 0 && BACK_DOORS[k].some(dx => Math.abs(dx - xc) < 1))) createClassWindow(grp, xc, wy, -d / 2 - 0.08, ww, 1.9, 'back');
-            if (side === 'W') createClassWindow(grp, -w / 2 - 0.08, wy, z + wd / 2, wd, 1.9, 'side_west');
+            if (side === 'S' && k === 'block1' && i === 1) createGymPanoramicWindow(grp, xc, 7.3, d / 2 + 0.08, ww, 4.4);     // gym and assembly hall
+            else if (side === 'S') createClassWindow(grp, xc, wy, d / 2 + 0.08, ww, 1.9, 'front');
+            else if (side === 'N') createClassWindow(grp, xc, wy, -d / 2 - 0.08, ww, 1.9, 'back');
+            else if (side === 'W') createClassWindow(grp, -w / 2 - 0.08, wy, z + wd / 2, wd, 1.9, 'side_west');
         });
-    });
-    BACK_DOORS[k].forEach(x => {
-        [[mats.concrete, 0.09, 0.6, 2, 0.18, 1.2], [mats.whiteTrim, 1.33, 0.1, 1.5, 2.3, 0.12], [mats.slateGrey, 1.28, 0.17, 1.25, 2.15, 0.06]].forEach(([mat, py, out, bw, bh, bd]) => {
-            const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat);
-            m.position.set(x, py, -d / 2 - out);
-            grp.add(m);
+        plan.doors.filter(([, z]) => z < -d / 2 + 0.05).forEach(([x, , ww]) => {
+            [[mats.concrete, 0.09, 0.6, 2, 0.18, 1.2], [mats.whiteTrim, 1.33, 0.1, 1.5, 2.3, 0.12], [mats.slateGrey, 1.28, 0.17, 1.25, 2.15, 0.06]].forEach(([mat, py, out, bw, bh, bd]) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat);
+                m.position.set(x + ww / 2, py, -d / 2 - out);
+                grp.add(m);
+            });
         });
     });
 }
@@ -613,15 +611,7 @@ function createBlock1Group() {
     band.position.y = 5.3;
     grp.add(band);
 
-    // the entrance (createEntranceGroup) starts at 12.75: no ground floor windows behind its glazing, and the last hall window ends at its tower
-    for (let x = -w / 2 + 3; x < 11.7; x += 3.8) {
-        createClassWindow(grp, x, 2.3, d/2 + 0.08, 2.0, 1.9, 'front');
-    }
-
-    for (let x = 16.6; x > -w / 2 + 2.3; x -= 4.6) {
-        createGymPanoramicWindow(grp, x, 7.3, d/2 + 0.08, 4.0, 4.4);
-    }
-    createBackSide(grp, 'block1', [2.3, 7.5]);
+    createPlanFacade(grp, 'block1', [2.3, 7.5]);
 
     const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.4, 0.4, d + 0.4), mats.flatRoof);
     parapet.position.y = h + 0.2;
@@ -754,17 +744,14 @@ function createAdditionGroup() {
     base.receiveShadow = true;
     grp.add(base);
 
-    const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.4, d + 0.1), mats.panelOrange);
-    band.position.y = 2.2;
-    grp.add(band);
-
-    for (let floor = 0; floor < 2; floor++) {
-        const wy = 2.2 + floor * 3.6;
-        for (let x = -w/2 + 2.5; x <= w/2 - 2.5; x += 3.8) {
-            createClassWindow(grp, x, wy, d/2 + 0.08, 2.0, 1.9, 'front');
-        }
-    }
-    createBackSide(grp, 'addition', [2.2, 5.8]);
+    // an orange stripe along the windows of each floor, as on the photo of the entrance
+    const floors = [2.2, 5.8];
+    floors.forEach(y => {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 1.4, d + 0.1), mats.panelOrange);
+        band.position.y = y;
+        grp.add(band);
+    });
+    createPlanFacade(grp, 'addition', floors);
 
     const parapet = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.35, d + 0.3), mats.flatRoof);
     parapet.position.y = h + 0.18;

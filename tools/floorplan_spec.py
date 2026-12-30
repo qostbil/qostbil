@@ -203,7 +203,7 @@ CORNERS = {
 # corrections from the school: rooms that are one room, and rooms open to the next one with no wall
 MERGE = {1: {'block1': [['9', '10', '4']]}, 2: {'block2': [['40', '41']]}}   # cloakroom; teachers' room
 OPEN = {1: {'block1': [['28', '3']]}}                                          # wash area open to the hall
-OUTSIDE = {1: {'block1': [['1', 'S', 39.6], ['31', 'S', 45.0]], 'block2': [['39', 'W', 13.6], ['57', 'W', 42.4]]}}
+OUTSIDE = {1: {'block1': [['1', 'S', 39.6], ['31', 'S', 45.0], ['23', 'N', 1.87]], 'addition': [['36', 'N', 2.1], ['38', 'N', 13.1]], 'block2': [['39', 'W', 13.6], ['57', 'W', 42.4]]}}
 # doors read off the plans (the plan's "+" marks): [room, room, where along the wall (x for a wall running
 # along x, z for one along z)]
 DOORS = {
