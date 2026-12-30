@@ -2253,7 +2253,7 @@ function buildSkyExtras() {
     stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0, fog: false }));
     scene.add(stars);
 
-    const n = window.innerWidth < 768 ? 1500 : 3500, fp = new Float32Array(n * 3);
+    const n = BIL_PHONE ? 1500 : 3500, fp = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
         fp[i * 3] = (Math.random() - 0.5) * 260;
         fp[i * 3 + 1] = Math.random() * 70;
@@ -2266,7 +2266,7 @@ function buildSkyExtras() {
     scene.add(snowfall);
 
     // Rain: short streaks in a box that travels with the camera
-    const rn = window.innerWidth < 768 ? 1200 : 2500, rg = new THREE.BufferGeometry();
+    const rn = BIL_PHONE ? 1200 : 2500, rg = new THREE.BufferGeometry();
     rainfall = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
     rainfall.userData.drops = Array.from({ length: rn }, () => [Math.random() * RAIN_BOX, Math.random() * RAIN_BOX, Math.random() * RAIN_BOX, 8 + Math.random() * 3]);
     rg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rn * 6), 3));
@@ -3881,10 +3881,10 @@ let ball = null, bus = null;
 function buildLife() {
     // Traffic: westbound lanes next to the campus (z 62.6, 66.3), eastbound across the median (z 78.5, 82.5)
     const carMats = [mats.carWhite, mats.carSilver, mats.carDark, mats.carWhite, mats.carRed, mats.carBlue, mats.carSilver, mats.carBeige];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < (BIL_PHONE ? 10 : 18); i++) {
         const east = i % 2 === 0;
         const car = BILVehicles.car(BILVehicles.kinds[(i * 7 >> 2) % 3], carMats[i % carMats.length], mats);
-        car.position.set(-370 + i * 41 + Math.random() * 12, 0, east ? (i % 4 < 2 ? 78.5 : 82.5) : (i % 4 < 2 ? 62.6 : 66.3));
+        car.position.set(-370 + i * (BIL_PHONE ? 74 : 41) + Math.random() * 12, 0, east ? (i % 4 < 2 ? 78.5 : 82.5) : (i % 4 < 2 ? 62.6 : 66.3));
         car.rotation.y = east ? Math.PI / 2 : -Math.PI / 2;
         scene.add(car);
         movers.push({ obj: car, dir: east ? 1 : -1, speed: 10 + Math.random() * 5 });
@@ -3906,7 +3906,7 @@ function buildLife() {
     const legs = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8 });
     const coats = [coat, ...[0x7f1d1d, 0x365314, 0x78350f, 0x1f2937, 0x0f766e, 0xa16207].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }))];
     const skins = [skin, new THREE.MeshStandardMaterial({ color: 0xc99872, roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: 0xf1c9a5, roughness: 0.8 })];
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < (BIL_PHONE ? 24 : 48); i++) {
         const r = i % routes.length, street = r >= 6;
         const p = street ? makePerson(coats[i % coats.length], skins[i % skins.length], legs) : BILStudent.make(i, 0.35);
         if (!street) p.scale.setScalar(0.9 + Math.random() * 0.12);
@@ -4140,11 +4140,10 @@ function setupLighting() {
     moonLight.position.set(-60, 90, 40);
     scene.add(moonLight);
 
-    const small = window.innerWidth < 768;
     sunLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
     sunLight.position.set(70, 95, 55);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = sunLight.shadow.mapSize.height = small ? 1024 : 2048;
+    sunLight.shadow.mapSize.width = sunLight.shadow.mapSize.height = BIL_PHONE ? 1024 : 2048;
     sunLight.shadow.camera.near = 0.5;
     sunLight.shadow.camera.far = 400;
     const d = 115;
@@ -4189,7 +4188,7 @@ function webglAvailable() {
     } catch (e) { return false; }
 }
 
-let visible = true, lastT = 0;
+let visible = true, lastT = 0, frame = 0;
 function init(el, opts = {}) {
     container = el;
     state.date = opts.date || null;
@@ -4208,8 +4207,9 @@ function init(el, opts = {}) {
 
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true }); // log depth stops thin road markings flickering
     renderer.setSize(w, h);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, BIL_PHONE ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = !BIL_PHONE;         // phones: see animate()
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputEncoding = THREE.sRGBEncoding;
     setupGrade();
@@ -4303,6 +4303,7 @@ function animate(t) {
     focusSun();
     updateHalos();
     renderMirror();
+    if (BIL_PHONE && frame++ % 3 === 0) renderer.shadowMap.needsUpdate = true;     // shadows are over half of the drawing work
     renderer.render(scene, camera);
 }
 
@@ -4443,7 +4444,7 @@ function updateHalos() {
 // computers; it turns itself off for good when frames get slow, and puddles go back to mirroring the sky colour.
 const mirror = { cam: null, target: null, allowed: false, slow: 0, last: 0, keep: false };
 function setupMirror() {
-    mirror.allowed = !walk.drive && !FX_OFF.includes('reflections') && !FX_OFF.includes('puddles') && window.innerWidth >= 768 && !window.matchMedia('(pointer: coarse)').matches;
+    mirror.allowed = !walk.drive && !FX_OFF.includes('reflections') && !FX_OFF.includes('puddles') && !BIL_PHONE;
     if (!mirror.allowed) return;
     mirror.cam = new THREE.PerspectiveCamera();
     mirror.cam.matrixAutoUpdate = false;
