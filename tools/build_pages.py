@@ -6,8 +6,13 @@ from datetime import datetime, timedelta, timezone
 from translations import TEXTS
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
-NAV = [('index.html', 'Басты бет'), ('about.html', 'Лицей туралы'), ('tour.html', 'Лицей өмірі'),
-       ('teachers.html', 'Ұстаздар'), ('gallery.html', 'Галерея'), ('contacts.html', 'Байланыс')]
+# The menu's two parts (user, Dec 30): lessons and olympiads in one, everything else in the other. The footer shows the same lists.
+NAV = [('Лицей туралы', [('about.html', 'Біз кімбіз', 'school', 'Миссия, құндылықтар, тарих'), ('tour.html', '3D саяхат', 'rotate-3d', 'Лицей ішін аралау'),
+                         ('life.html', 'Мектеп өмірі', 'volleyball', 'Үйірмелер, спорт, жатақхана'), ('teachers.html', 'Ұстаздар', 'presentation', 'Педагогтар ұжымы'),
+                         ('gallery.html', 'Галерея', 'images', 'Лицей өмірінен суреттер'), ('contacts.html', 'Байланыс', 'map-pin', 'Мекенжай, телефон')]),
+       ('Оқу үдерісі', [('study.html#day', 'Күн тәртібі', 'clock', 'Сабақ пен этюд уақыты'), ('study.html#olympiad', 'Олимпиадалар', 'trophy', 'Дайындық және қатысу'),
+                        ('achievements.html', 'Жетістіктер', 'star', 'Медальдар мен марапаттар')])]
+def links(items): return ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t, *_ in items)
 
 PHONE = '+7 706 600 45 46'
 PHONE_HREF = 'tel:+77066004546'
@@ -51,7 +56,8 @@ def head(title, desc, extra=''):
     <!--lang-->
     <button class="nav-toggle" aria-label="Мәзір" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
     <ul class="nav" id="nav">
-''' + ''.join(f'      <li><a href="{h}">{t}</a></li>\n' for h, t in NAV) + '''      <li><a class="nav-cta" href="admission.html">Түсу</a></li>
+      <li><a href="index.html">Басты бет</a></li>
+''' + ''.join(f'''      <li class="nav-part"><button type="button" class="nav-tab" aria-expanded="false">{t}{icon("chevron-down")}</button><b class="nav-title">{t}</b><ul>{''.join(f'<li><a href="{h}">{icon(i)}<span>{name}<small>{d}</small></span></a></li>' for h, name, i, d in items)}</ul></li>\n''' for t, items in NAV) + '''      <li><a class="nav-cta" href="admission.html">Түсу</a></li>
     </ul>
   </div>
 </header>
@@ -68,18 +74,7 @@ FOOT = f'''
         </a>
         <p>Ортақ жарқын болашақ үшін сапалы білім және саналы тәрбие.</p>
       </div>
-      <div>
-        <h4>Сайт</h4>
-        <ul>
-          <li><a href="about.html">Лицей туралы</a></li>
-          <li><a href="tour.html">Лицей өмірі</a></li>
-          <li><a href="life.html">Мектеп өмірі</a></li>
-          <li><a href="achievements.html">Жетістіктер</a></li>
-          <li><a href="teachers.html">Ұстаздар</a></li>
-          <li><a href="admission.html">Түсу</a></li>
-          <li><a href="gallery.html">Галерея</a></li>
-        </ul>
-      </div>
+{''.join(f'<div><h4>{t}</h4><ul>{links(items)}</ul></div>' for t, items in NAV)}
       <div>
         <h4>Байланыс</h4>
         <ul>
@@ -698,6 +693,7 @@ CLUBS = [
     ('bot', 'Робототехника', 'Бағдарламалауды және робот құрастыруды үйреніп, жарыстарға қатысасың.'),
     ('mic', 'TED Talks', 'Көпшілік алдында сөйлеу дағдысын жетілдіріп, идеяларыңмен бөлісіп, тілді дамытасың.'),
 ]
+OLYMPIAD_CLUB = 'Олимпиадаға дайындық'     # told on study.html, not among the clubs of life.html
 SUPPORT = [
     ('house', 'Бір отбасы', 'Лицейде достық пен өзара көмек атмосферасы бар. Жоғары сынып оқушылары кішілерге көмектеседі, ұстаздар әрқашан қолдауға дайын.'),
     ('brain', 'Психологиялық қолдау', 'Лицейде психолог бар: әр оқушы оған кез келген уақытта жүгіне алады.'),
@@ -708,28 +704,16 @@ SUPPORT = [
 ]
 DAY = [('Тіркелу', '08:20–08:30'), ('1–2-сабақ', '08:30–10:05'), ('Үлкен үзіліс', '10:05–10:35'), ('3–4-сабақ', '10:35–12:10'), ('5-сабақ және түскі ас', '12:15–13:45'),
        ('6–9-сабақ', '13:50–17:05'), ('Бірінші этюд', '19:00–19:45'), ('Екінші этюд', '20:00–20:45')]
-life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, олимпиадалар, спорт және күндіз-түні қолдау.', 'Мектеп өмірі', 'football', TOUR_BTN) + '''
+life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қажеттінің бәрін береді: үйірмелер, спорт және күндіз-түні қолдау.', 'Мектеп өмірі', 'football', TOUR_BTN) + '''
 <section class="section">
   <div class="container">
     <div class="section-head"><h2>Үйірмелер мен секциялар</h2><p class="lead">Оқу бағдарламасынан тыс өзіңді дамыт — жаныңа жақынын таңда.</p></div>
     <div class="grid grid-3">
-''' + ''.join(f'      <div class="card"><span class="icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in CLUBS) + '''    </div>
+''' + ''.join(f'      <div class="card"><span class="icon">{icon(i)}</span><h3>{t}</h3><p>{d}</p></div>\n' for i, t, d in CLUBS if t != OLYMPIAD_CLUB) + '''    </div>
   </div>
 </section>
 
-<section class="section section-soft" id="olympiad">
-  <div class="container split">
-    <img src="images/gallery/olympiad-winners.jpg" alt="Олимпиада жүлдегерлері ұстаздарымен" loading="lazy">
-    <div>
-      <h2>Олимпиадалық қозғалыс</h2>
-      <p>Қостанай Білім-Инновация лицейінің республикалық және халықаралық олимпиадаларға қатысудың бай дәстүрі бар. Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p>
-      <p>Ұстаздарымыздың 100-ден астам шәкірті олимпиадалардың жүлдегері атанды.</p>
-      <a class="btn btn-ghost" href="achievements.html">Медальдар мен марапаттар</a>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="sport">
+<section class="section section-soft" id="sport">
   <div class="container split">
     <div>
       <h2>Лицей құрамасы</h2>
@@ -738,18 +722,6 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
       <a class="btn btn-ghost" href="index.html">Алаңдарды 3D-де көру</a>
     </div>
     <img src="images/gallery/football.jpg" alt="Лицей футбол командасы кубокпен" loading="lazy">
-  </div>
-</section>
-
-<section class="section section-soft" id="day">
-  <div class="container split day">
-    <div>
-      <h2>Лицейдегі бір күн</h2>
-      <p>Дүйсенбіден жұмаға дейін күн сайын 45 минуттан 9 сабақ болады. Түскі ас екі ауысыммен беріледі: 12:15 және 13:00.</p>
-      <p>Кешкі дайындық сабақтары (этюд) дүйсенбіден бейсенбіге дейін өтеді.</p>
-    </div>
-    <table class="facts">
-''' + ''.join(f'      <tr><th scope="row">{t}</th><td>{h}</td></tr>\n' for t, h in DAY) + '''    </table>
   </div>
 </section>
 
@@ -769,7 +741,38 @@ life_body = page_hero('Мектеп өмірі', 'Лицей оқушыға қа
 </section>
 ''' + CTA
 write('life.html', life_body, 'Мектеп өмірі — Қостанай Білім-Инновация лицейі',
-      'Қостанай Білім-Инновация лицейіндегі үйірмелер, олимпиадалар, спорт, жатақхана және оқушыларды қолдау.')
+      'Қостанай Білім-Инновация лицейіндегі үйірмелер, спорт, жатақхана және оқушыларды қолдау.')
+
+# ---------------------------------------------------------------- study
+study_body = page_hero('Оқу үдерісі', 'Сабақтар, кешкі дайындық және олимпиадалар.', 'Оқу үдерісі', 'olympiad-winners') + '''
+<section class="section" id="day">
+  <div class="container split day">
+    <div>
+      <h2>Лицейдегі бір күн</h2>
+      <p>Сабақтар қазақ, орыс, ағылшын және түрік тілдерінде өтеді.</p>
+      <p>Дүйсенбіден жұмаға дейін күн сайын 45 минуттан 9 сабақ болады. Түскі ас екі ауысыммен беріледі: 12:15 және 13:00.</p>
+      <p>Кешкі дайындық сабақтары (этюд) дүйсенбіден бейсенбіге дейін өтеді.</p>
+    </div>
+    <table class="facts">
+''' + ''.join(f'      <tr><th scope="row">{t}</th><td>{h}</td></tr>\n' for t, h in DAY) + '''    </table>
+  </div>
+</section>
+
+<section class="section section-soft" id="olympiad">
+  <div class="container split">
+    <img src="images/gallery/olympiad-winners.jpg" alt="Олимпиада жүлдегерлері ұстаздарымен" loading="lazy">
+    <div>
+      <h2>Олимпиадалық қозғалыс</h2>
+      <p>Қостанай Білім-Инновация лицейінің республикалық және халықаралық олимпиадаларға қатысудың бай дәстүрі бар. Оқушыларымыз жыл сайын облыстық, республикалық және халықаралық олимпиадаларда жүлделі орындар алады.</p>
+      <p>Ұстаздарымыздың 100-ден астам шәкірті олимпиадалардың жүлдегері атанды.</p>
+      <p>''' + next(d for _, t, d in CLUBS if t == OLYMPIAD_CLUB) + '''</p>
+      <a class="btn btn-ghost" href="achievements.html">Медальдар мен марапаттар</a>
+    </div>
+  </div>
+</section>
+''' + CTA
+write('study.html', study_body, 'Оқу үдерісі — Қостанай Білім-Инновация лицейі',
+      'Қостанай Білім-Инновация лицейіндегі сабақ кестесі, оқу тілдері және олимпиадаға дайындық.')
 
 # ---------------------------------------------------------------- achievements (every line has a published source)
 MIN = ('Оқу-ағарту министрлігі', 'https://www.gov.kz/memleket/entities/edu/press/news/details/1242336?lang=kk')
@@ -839,7 +842,7 @@ write('gallery.html', gallery_body, 'Галерея — Қостанай Біл�
 # The gallery always shows one moment (DATE in js/tour.js), so its picture while loading is the summer day one
 TOUR_START = START.replace('t.getUTCMonth() + 1', '6').replace('t.getUTCHours() + t.getUTCMinutes() / 60', '18')
 assert TOUR_START.count('= 6,') == TOUR_START.count('= 18;') == 1
-# Everything from the pages «Лицей туралы» and «Мектеп өмірі», each piece told in the room it is about.
+# Everything from the pages «Лицей туралы», «Мектеп өмірі» and «Оқу үдерісі», each piece told in the room it is about.
 told = set()
 def told_of(rows, title, tag='h2'):     # a piece of VALUES, CLUBS or SUPPORT with its heading
     told.add(title)
