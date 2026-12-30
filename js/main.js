@@ -2,9 +2,16 @@
 document.addEventListener('DOMContentLoaded', () => {
   // Mark current page in the menu
   const page = location.pathname.split('/').pop() || 'index.html';
+  // these two moved from life.html to study.html, old links still work
+  if (page === 'life.html' && /^#(olympiad|day)$/.test(location.hash)) location.replace('study.html' + location.hash);
+  const groups = document.querySelectorAll('.nav details');
   document.querySelectorAll('.nav a').forEach(a => {
     if (a.getAttribute('href') === page) a.setAttribute('aria-current', 'page');
+    if (a.getAttribute('href').split('#')[0] === page) a.closest('details')?.classList.add('is-here');
   });
+  const closeGroups = () => groups.forEach(d => { d.open = false; });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.nav')) closeGroups(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGroups(); });
 
   // Language list: closes on a touch outside it and on Escape
   const lang = document.querySelector('.lang');
@@ -21,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (toggle) {   // the walk page has no header
     toggle.addEventListener('click', () => setNav(!header.classList.contains('nav-open')));
     lang.addEventListener('toggle', () => { if (lang.open) setNav(false); });
-    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => setNav(false)));
+    document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => { setNav(false); closeGroups(); }));
     for (const type of ['pointerdown', 'click']) document.addEventListener(type, e => { if (!header.contains(e.target)) setNav(false); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') setNav(false); });
   }
