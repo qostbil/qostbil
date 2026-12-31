@@ -594,3 +594,38 @@ main:not(.is-live) .only-live, main:not(.is-live) .tour-dock, .is-gallery .tour-
 @media (prefers-reduced-motion: reduce) { .is-live .stop-card, .is-live .stop-card > * { transition: none; transform: none; } }
 .tour main:has(.no-webgl) .no-webgl-msg { display: block; }
 .tour main:has(.no-webgl) .stop:last-of-type { padding-bottom: 60px; }
+
+/* ---------- the building going up (build.html, js/build.js) ---------- */
+.build-card { position: absolute; left: 24px; top: 78px; z-index: 3; width: min(370px, calc(100% - 48px)); padding: 20px 24px; border-radius: 26px; }
+.build-card h2 { display: flex; align-items: center; gap: 10px; margin-bottom: .4em; color: #fff; font-size: 1.4rem; }
+.build-card h2 .i { color: var(--amber); }
+.build-card p { margin-bottom: .7em; color: #e2e8f0; line-height: 1.5; }
+.build-card > .small { margin: 0; font-size: .84rem; color: #b8c2d0; }
+.build-dock { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 3; transform: translateX(-50%); width: min(1080px, calc(100% - 48px)); display: flex; align-items: center; gap: 18px; padding: 12px 26px 12px 14px; border-radius: 32px; }
+#build-play { position: relative; z-index: 1; flex: none; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: var(--amber); color: var(--on-amber); display: grid; place-items: center; cursor: pointer; }
+#build-play span { display: grid; } #build-play .i { width: 26px; height: 26px; }
+#build-play .on, #build-play[aria-pressed="true"] .off { display: none; } #build-play[aria-pressed="true"] .on { display: grid; }
+.build-line { flex: 1; min-width: 0; }
+#build-time { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 32px; margin: 0; background: none; cursor: grab; touch-action: none; }
+#build-time:active { cursor: grabbing; }
+#build-time::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--amber) var(--done, 100%), rgba(255,255,255,.25) var(--done, 100%)); }
+#build-time::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--amber) var(--done, 100%), rgba(255,255,255,.25) var(--done, 100%)); }
+#build-time::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 4px solid var(--amber); border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+#build-time::-moz-range-thumb { width: 20px; height: 20px; border: 4px solid var(--amber); border-radius: 50%; background: #fff; }
+.build-names { display: flex; justify-content: space-between; margin: 0 calc(15.75px - 6.25%); }        /* every name under its point of the line */
+.campus .build-names button { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 2px; border: 0; border-radius: 12px; background: none; color: #cbd5e1; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.campus .build-names [aria-current] { color: var(--amber); }
+@media (hover: hover) { .campus .build-names button:hover { background: rgba(255,255,255,.14); } }
+main:not(.is-live) .build-dock { visibility: hidden; }
+.build main:has(.no-webgl) :is(.no-webgl-msg, .build-text[hidden]) { display: block !important; }
+.build main:has(.no-webgl) .build-card { width: auto; right: 24px; max-height: calc(100svh - 100px); overflow-y: auto; }
+@media (max-width: 760px) {
+  .build-card { left: 12px; top: 74px; width: calc(100% - 24px); padding: 14px 18px; border-radius: 22px; }
+  .build-card h2 { font-size: 1.15rem; } .build-card p { font-size: .92rem; line-height: 1.42; margin-bottom: .5em; } .build-card > .small { font-size: .78rem; }
+  .build-dock { bottom: max(12px, env(safe-area-inset-bottom)); width: calc(100% - 24px); gap: 12px; padding: 10px 14px 10px 10px; border-radius: 28px; }
+  #build-play { width: 52px; height: 52px; }
+  .campus .build-names button { position: relative; min-height: 36px; font-size: 0; }          /* dots; the card names the stage, screen readers read the names */
+  .campus .build-names button::after { content: ""; position: absolute; left: 50%; top: 8px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgba(255,255,255,.5); }
+  .campus .build-names [aria-current]::after { background: var(--amber); transform: scale(1.5); }
+}
+@media (max-height: 560px) { .build-card { width: min(300px, 40%); padding: 12px 16px; } .build-card p { font-size: .85rem; } .build-card > .small { font-size: .74rem; } .build-names { display: none; } }
