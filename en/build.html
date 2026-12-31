@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the building is built — Kostanay Bilim-Innovation Lyceum</title>
+  <meta name="description" content="A 3D time line of the lyceum building: from the drawing, the foundation and the frame to the present day.">
+  <meta property="og:title" content="How the building is built — Kostanay Bilim-Innovation Lyceum">
+  <meta property="og:description" content="A 3D time line of the lyceum building: from the drawing, the foundation and the frame to the present day.">
+  <meta property="og:image" content="../images/gallery/school.jpg">
+  <meta name="theme-color" content="#1b1e25">
+  <link rel="icon" type="image/png" href="../images/favicon.png">
+  <link rel="stylesheet" href="../css/style.css?v=661c55f3">
+</head>
+<body class="app build">
+<main id="main">
+<section class="campus walk build-stage" aria-label="The building going up in 3D">
+  <div id="campus-canvas"></div>
+  <div class="campus-start"><img alt="" onload="this.classList.add('is-shown')"><i></i><b></b><script>
+    (function (box) {
+      var t = new Date(Date.now() + 5 * 36e5), m = 6, d = t.getUTCDate(), h = 18;
+      var season = m === 12 || m < 3 || (m === 3 && d < 25) || (m === 11 && d > 10) ? 'winter' : m < 6 ? 'spring' : m < 9 ? 'summer' : 'autumn';
+      var tilt = -0.409 * Math.cos(2 * Math.PI / 365 * ((m - 1) * 30.4 + d + 10));      // of the sun
+      var half = Math.acos(-1.3376 * Math.tan(tilt)) * 12 / Math.PI;                    // half the day, hours; tan of latitude 53.22
+      var name = season + (Math.abs(h - 12.76) < half ? '-day' : '-night') + (innerWidth / innerHeight < 0.75 ? '-tall' : '-wide');
+      if (season === 'winter') box.classList.add('is-winter');
+      box.firstChild.src = (document.documentElement.lang === 'kk' ? '' : '../') + 'images/start/' + name + '.webp';
+    })(document.currentScript.parentNode);
+  </script></div>
+  <div class="walk-bar">
+    <a class="glass" href="index.html" aria-label="Back to the home page"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6" /></svg><span>Home</span></a>
+    <h1 class="glass">How the building is built</h1>
+    <details class="lang"><summary aria-label="Language: English"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg><span>Eng</span></summary><ul class="glass"><li><a href="../build.html" lang="kk" hreflang="kk">Қазақша</a></li><li><a href="../ru/build.html" lang="ru" hreflang="ru">Русский</a></li><li><a href="../en/build.html" lang="en" hreflang="en" aria-current=true>English</a></li></ul></details>
+  </div>
+  <div class="build-card glass">
+    <p class="no-webgl-msg">Your browser does not support 3D, but you can read about the stages here.</p>
+    <div class="build-text" hidden>
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m12.99 6.74 1.93 3.44" /><path d="M19.136 12a10 10 0 0 1-14.271 0" /><path d="m21 21-2.16-3.84" /><path d="m3 21 8.02-14.26" /><circle cx="12" cy="5" r="2" /></svg>The drawing</h2>
+      <p>It all starts with a drawing: first the plan of walls and rooms, then the volume of the building. The lines come from the real floor plans of the lyceum.</p>
+    </div>
+    <div class="build-text" hidden>
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M21.56 4.56a1.5 1.5 0 0 1 0 2.122l-.47.47a3 3 0 0 1-4.212-.03 3 3 0 0 1 0-4.243l.44-.44a1.5 1.5 0 0 1 2.121 0z" /><path d="M3 22a1 1 0 0 1-1-1v-3.586a1 1 0 0 1 .293-.707l3.355-3.355a1.205 1.205 0 0 1 1.704 0l3.296 3.296a1.205 1.205 0 0 1 0 1.704l-3.355 3.355a1 1 0 0 1-.707.293z" /><path d="m9 15 7.879-7.878" /></svg>The building site</h2>
+      <p>Surveyors mark the outline with stakes, bulldozers strip the turf, an excavator digs the pit and tipper trucks take the soil away.</p>
+    </div>
+    <div class="build-text" hidden>
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg>Foundation and concrete</h2>
+      <p>A steel mesh is laid and wooden forms are set up. The concrete spreads as a liquid, slowly thickens, then turns pale and hard as it dries.</p>
+    </div>
+    <div class="build-text" hidden>
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="2" y="6" width="20" height="8" rx="1" /><path d="M17 14v7" /><path d="M7 14v7" /><path d="M17 3v3" /><path d="M7 3v3" /><path d="M10 14 2.3 6.3" /><path d="m14 6 7.7 7.7" /><path d="m8 6 8 8" /></svg>The frame</h2>
+      <p>Tower cranes put the columns, beams and floor slabs in place. The joints are welded and scaffolding goes up all round.</p>
+    </div>
+    <div class="build-text" hidden>
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M12 9v6" /><path d="M16 15v6" /><path d="M16 3v6" /><path d="M3 15h18" /><path d="M3 9h18" /><path d="M8 15v6" /><path d="M8 3v6" /></svg>Walls, roof, windows</h2>
+      <p>The walls rise course by course, with openings left for the windows. Then come the windows, the facade panels and the roof, and the scaffolding is taken down.</p>
+    </div>
+    <div class="build-text" hidden>
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="16" height="6" x="2" y="2" rx="2" /><path d="M10 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect width="4" height="6" x="8" y="16" rx="1" /></svg>Work inside</h2>
+      <p>The building opens from above to show the work inside: walls, windows and doors appear on every floor, then the furniture of the classrooms.</p>
+    </div>
+    <div class="build-text" hidden>
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0" /><path d="M7 16v6" /><path d="M13 19v3" /><path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" /></svg>The yard</h2>
+      <p>Asphalt and paths are laid, lamps and sports grounds are put in, and the trees grow.</p>
+    </div>
+    <div class="build-text" hidden>
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 2.015a3 3 0 0 1 .836 3.216" /><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /><path d="M15 2h.01" /><path d="M21 16h.01" /><path d="M22 11.764a3 3 0 0 0-4.246.247" /><path d="M22 7h.01" /><path d="M3.828 15.828 8.13 20.13" /><path d="m5.46 11.462 7.001 7" /><path d="M6 3h.01" /><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></svg>The opening</h2>
+      <p>The ribbon is cut and the students gather for their first lesson.</p>
+    </div>
+    <div class="build-text">
+      <h2><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M18 4.933V21" /><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /><path d="M6 4.933V21" /><circle cx="12" cy="9" r="2" /></svg>The lyceum today</h2>
+      <p>The present building of the lyceum. Pull the time line back and it comes apart stage by stage.</p><p class="stop-links"><a class="btn btn-light" href="tour.html#history"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg> History</a></p>
+    </div>
+    <p class="small">An illustration: the real course and years of construction are not shown.</p>
+  </div>
+  <div class="build-dock glass" role="group" aria-label="Time line">
+    <button type="button" id="build-play" aria-pressed="false" aria-label="Play the construction"><span class="off"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></span><span class="on"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></svg></span></button>
+    <div class="build-line">
+      <input type="range" id="build-time" min="0" max="8" step="0.002" value="8" aria-label="Stage of construction">
+      <div class="build-names">
+        <button type="button" data-stage="idea">Idea</button>
+        <button type="button" data-stage="site">Site</button>
+        <button type="button" data-stage="foundation">Base</button>
+        <button type="button" data-stage="frame">Frame</button>
+        <button type="button" data-stage="walls">Walls</button>
+        <button type="button" data-stage="interior">Inside</button>
+        <button type="button" data-stage="yard">Yard</button>
+        <button type="button" data-stage="opening">Opening</button>
+        <button type="button" data-stage="today">Today</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../js/device.js?v=d223abea"></script>
+<script src="../vendor/three.min.js"></script>
+<script src="../vendor/OrbitControls.js"></script>
+<script src="../js/floors.js?v=36fc17cd"></script>
+<script src="../js/room-names.js?v=48e57948"></script>
+<script src="../js/dormitory.js?v=fe83ae02"></script>
+<script src="../js/neighbours.js?v=4af902bf"></script>
+<script src="../js/student.js?v=8cc95bf9"></script>
+<script src="../js/surfaces.js?v=6a85375d"></script>
+<script src="../js/trees.js?v=d07f21ca"></script>
+<script src="../js/interior.js?v=da7938a8"></script>
+<script src="../js/vehicles.js?v=4b3c5f8c"></script>
+<script src="../js/walk-look.js?v=58b25504"></script>
+<script src="../js/room-art.js?v=0a0c5d32"></script>
+<script src="../js/room-looks.js?v=b1c59e88"></script>
+<script src="../js/letters.js?v=5f5c0987"></script>
+<script src="../js/i18n.js?v=37fed8eb"></script>
+<script src="../js/campus.js?v=356f3631"></script>
+<script src="../js/main.js?v=e498a833"></script>
+<script src="../js/build.js?v=08bd5761"></script>
+</body>
+</html>

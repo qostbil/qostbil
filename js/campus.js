@@ -312,6 +312,7 @@ const surface = (mat, kind) => { if (!FX_OFF.includes('textures')) BILSurfaces.a
 const AVENUE_E = 222; // Kurgan street: the avenue's northern half ends here
 const PLAN_GROUND = { x0: -106.56, x1: 100.56, z0: -58.06, z1: 95.28 };
 
+const groundParts = { roads: [], kerbs: [] };       // the plan's roads and paths, for js/build.js
 function buildTerritoryAndRoadways() {
     // Campus ground inside the fence: x -105.5..100, z -56.5..44.6
     const terr = new THREE.Mesh(new THREE.PlaneGeometry(205.5, 101.1), mats.grass);
@@ -345,7 +346,7 @@ function buildTerritoryAndRoadways() {
         surface(m, kind);          // clone() does not copy the shader patch
         m.alphaMap = loader.load(src);
         m.alphaTest = 0.5;
-        flat(m, G.x0, G.x1, G.z0, G.z1, y);
+        groundParts.roads.push(flat(m, G.x0, G.x1, G.z0, G.z1, y));
     });
 
     // The avenue continues past the plan's edges, with the same cross-section.
@@ -372,6 +373,7 @@ function buildTerritoryAndRoadways() {
         const kerb = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 0.12, zb - za), mats.concrete);
         kerb.position.set((xa + xb) / 2, 0.06, (za + zb) / 2);
         scene.add(kerb);
+        groundParts.kerbs.push(kerb);
     });
 
     buildBusStop(-8.6, 49.6);
@@ -3028,7 +3030,10 @@ function buildFloor(f, k, open, bare = []) {
     // the ceiling of the floor below hangs under the slab, with the same holes for the stairs
     const ceilings = (y0, y1, list) => g.add(boxes(list, S ? S.ceiling : mats.ceiling, ([x0, z0, x1, z1]) => box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0)));
     if (f > 1) ceilings(base - H + ceilingH(k, f - 1) - 0.01, base - 0.2, parts);
-    if (top && !open) ceilings(base + WALL_H, base + H, [[-cfg.width / 2, -cfg.depth / 2, cfg.width / 2, cfg.depth / 2]]);
+    if (top && !open) {
+        ceilings(base + WALL_H, base + H, [[-cfg.width / 2, -cfg.depth / 2, cfg.width / 2, cfg.depth / 2]]);
+        g.children[g.children.length - 1].name = 'lid';            // js/build.js looks in from above
+    }
 
     g.add(boxes(walls, wallMat, ([x, z, w, d]) => box(x + w / 2, base + WALL_H / 2, z + d / 2, w, WALL_H, d)));
     // windows: wall below the sill, glass, wall above
@@ -4594,6 +4599,9 @@ window.BILCampus = {
     walk: { places: walkPlaces, here: walkHere, goTo: walkTo, applyLook, geometry: walkGeometry, snapshot: walkSnapshot },
     _walk: () => ({ walk, groundAt, blocked }),
     stage: () => ({ scene, camera, walk, buildingAt, showSide, buildDormFloors, trunks, around: [...treeSet.all, objectGroups.football, objectGroups.warehouse], pupils: [...people.filter(p => p.campus).map(p => p.obj), ...players, ball], shells: [...SHELLS, 'entrance', 'dormitory'].map(k => objectGroups[k]) }),      // for js/tour.js
+    // for js/build.js: what else stands in the yard, and the sizes of the buildings
+    site: () => ({ controls, renderer, campusConfig, FLOOR_H, TOP_FLOOR, floorBase, ground: groundParts.roads, grass: mats.grass,
+        yard: [...['workout', 'basketball', 'volleyball', 'oct_gazebo', 'rect_gazebo', 'sign', 'kpp'].map(k => objectGroups[k]), ...streetLights.map(l => l.parent), ...groundParts.kerbs, parkedCars[0]] }),
     _fly(pos, look) { targetCamPos.set(...pos); targetCamLook.set(...look); flying = true; controls.autoRotate = false; },
     _jump(id) { setView(VIEWS.findIndex(v => v.id === id)); flying = false; camera.position.copy(targetCamPos); controls.target.copy(targetCamLook); },
     VIEWS, START_VIEW,

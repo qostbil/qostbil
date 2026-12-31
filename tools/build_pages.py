@@ -7,7 +7,7 @@ from translations import TEXTS
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 # The menu's two parts (user, Dec 30): lessons and olympiads in one, everything else in the other. The footer shows the same lists.
-NAV = [('Лицей туралы', [('about.html', 'Біз кімбіз', 'school', 'Миссия, құндылықтар, тарих'), ('tour.html', '3D саяхат', 'rotate-3d', 'Лицей ішін аралау'),
+NAV = [('Лицей туралы', [('about.html', 'Біз кімбіз', 'school', 'Миссия, құндылықтар, тарих'), ('tour.html', '3D саяхат', 'rotate-3d', 'Лицей ішін аралау'), ('build.html', 'Ғимарат қалай салынады', 'hammer', '3D уақыт шкаласы'),
                          ('life.html', 'Мектеп өмірі', 'volleyball', 'Үйірмелер, спорт, жатақхана'), ('teachers.html', 'Ұстаздар', 'presentation', 'Педагогтар ұжымы'),
                          ('gallery.html', 'Галерея', 'images', 'Лицей өмірінен суреттер'), ('contacts.html', 'Байланыс', 'map-pin', 'Мекенжай, телефон')]),
        ('Оқу үдерісі', [('study.html#day', 'Күн тәртібі', 'clock', 'Сабақ пен этюд уақыты'), ('study.html#olympiad', 'Олимпиадалар', 'trophy', 'Дайындық және қатысу'),
@@ -552,6 +552,7 @@ about_body = page_hero('Лицей туралы', 'Қостанай Білім-�
     <div class="section-head"><h2>Біздің жол</h2><p class="lead">1994 жылғы алғашқы 90 орыннан бүгінгі күнге дейін</p></div>
     <div class="grid grid-3">
 ''' + ''.join(f'      <div class="card"><span class="icon">{icon(ic)}</span><h3>{"" if y == "Бүгін" else y + " · "}{t}</h3><p>{d}</p>{"<p>" + NETWORK + "</p>" if id == "today" else ""}<p class="stats-note">{source(src)}</p></div>\n' for id, ic, y, t, d, src in HISTORY) + '''    </div>
+    <p style="margin-top:24px"><a class="btn btn-primary" href="build.html">''' + icon('hammer') + ''' Ғимарат қалай салынады</a></p>
   </div>
 </section>
 
@@ -877,7 +878,7 @@ CHAPTERS = [    # the icons of the gallery: (ch as in STOPS of js/tour.js, icon,
 ]
 TOUR = [    # (id as in STOPS of js/tour.js, chapter, icon, place, card)
     *((id, 'history', ic, 'Лицей аумағы', f'<h2>{"" if y == "Бүгін" else y + " · "}{t}</h2><p>{d}</p>' + (f'<p>{NETWORK}</p>' if id == 'today' else '')
-        + f'<p class="small">{"3D көріністе лицейдің қазіргі ғимараты салынады. " if id == "founded" else ""}{source(src)}</p>') for id, ic, y, t, d, src in HISTORY),
+        + f'<p class="small">{"3D көріністе лицейдің қазіргі ғимараты салынады. " if id == "founded" else ""}{source(src)}</p>' + (more('build.html', 'Ғимарат қалай салынады') if id == 'founded' else '')) for id, ic, y, t, d, src in HISTORY),
     ('numbers', 'history', 'chart-no-axes-column', 'Лицей аумағы', '<h2>Желі сандармен</h2><dl class="tour-numbers"><div><dt>35</dt><dd>лицей Қазақстан бойынша</dd></div><div><dt>4 558</dt><dd>халықаралық олимпиада медалі</dd></div><div><dt>1 221</dt><dd>түлек 2025 жылы мемлекеттік грант алды</dd></div><div><dt>179</dt><dd>түлек 2025 жылы Назарбаев Университетіне түсті</dd></div></dl>'
         '<p class="small">Бүкіл желінің көрсеткіштері. Дереккөз: <a href="https://bil.edu.kz" target="_blank" rel="noopener">bil.edu.kz</a></p>'),
     ('mission', 'mission', 'heart', 'Басты кіреберіс, 1-қабат', '<h2>Ортақ жарқын болашақ үшін</h2><p>Қостанай Білім-Инновация лицейі — «Білім-Инновация» халықаралық қоғамдық қорының мамандандырылған мектептер желісінің бөлігі. Біз әр оқушы өз әлеуетін аша алатын орта құрамыз.</p>'
@@ -949,6 +950,47 @@ tour_body = f'''<section class="campus walk tour-stage" aria-label="Лицейд
 write('tour.html', tour_body, 'Лицей өмірі — Қостанай Білім-Инновация лицейі',
       'Лицейдің 3D галереясы: тарихы, оқу, олимпиада, тамақтану, үйірмелер, спорт, жатақхана және қолдау. Керек бөлімді таңдап, ішін аралаңыз.', app='app tour',
       scripts=''.join(f'<script src="{s}"></script>\n' for s in ['js/device.js', 'vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'dormitory', 'neighbours', 'student', 'surfaces', 'trees', 'interior', 'vehicles', 'walk-look', 'room-art', 'room-looks', 'letters', 'i18n', 'campus', 'main', 'tour-path', 'tour'])]))
+
+# ---------------------------------------------------------------- build: the school built stage by stage on a time line (js/build.js)
+STAGES = [    # (address, icon, name on the line, heading, text); the order and number are those of SECONDS, SHOW and CAMERA in js/build.js
+    ('idea', 'drafting-compass', 'Идея', 'Жоба сызбасы', 'Бәрі сызбадан басталады: алдымен қабырғалар мен бөлмелердің жоспары, кейін ғимараттың көлемі. Сызықтар лицейдің нақты қабат жоспарларынан алынған.'),
+    ('site', 'shovel', 'Алаң', 'Құрылыс алаңы', 'Геодезистер қазықпен шекара белгілейді, бульдозерлер шымды сыдырады, экскаватор қазаншұңқыр қазады, топырақты жүк көліктері тасиды.'),
+    ('foundation', 'layers', 'Іргетас', 'Іргетас және бетон', 'Арматура торы төселіп, ағаш қалып қойылады. Бетон сұйық күйде жайылады, біртіндеп қоюланады, кепкен сайын ағарып, қатаяды.'),
+    ('frame', 'construction', 'Қаңқа', 'Ғимарат қаңқасы', 'Мұнара крандар бағандарды, арқалықтарды және қабатаралық плиталарды орнына қояды. Түйіскен жерлерді дәнекерлейді, айнала құрылыс ормандары көтеріледі.'),
+    ('walls', 'brick-wall', 'Сырты', 'Қабырға, шатыр, терезе', 'Қабырға қатар-қатар қаланып, терезе ойықтары ашық қалады. Содан кейін терезелер, қасбет тақталары мен шатыр орнатылады, ормандар алынады.'),
+    ('interior', 'paint-roller', 'Іші', 'Ішкі жұмыстар', 'Ғимараттың үсті ашылып, ішкі жұмыс көрінеді: әр қабатта қабырға, терезе, есік, кейін кабинеттердің жиһазы пайда болады.'),
+    ('yard', 'trees', 'Аула', 'Абаттандыру', 'Аулаға асфальт пен жол төселеді, шамдар мен спорт алаңдары орнатылады, ағаштар өседі.'),
+    ('opening', 'party-popper', 'Ашылу', 'Мектептің ашылуы', 'Салтанатты лента қиылып, оқушылар алғашқы сабаққа жиналады.'),
+    ('today', 'school', 'Бүгін', 'Бүгінгі лицей', 'Лицейдің қазіргі ғимараты. Шкаланы артқа жылжытсаңыз, ол кезең-кезеңімен бөлшектеледі.'),
+]
+build_body = f'''<section class="campus walk build-stage" aria-label="Ғимараттың салынуы, 3D көрініс">
+  <div id="campus-canvas"></div>
+{TOUR_START}  <div class="walk-bar">
+    <a class="glass" href="index.html" aria-label="Басты бетке оралу">{icon("chevron-left")}<span>Басты бет</span></a>
+    <h1 class="glass">Ғимарат қалай салынады</h1>
+    <!--lang-->
+  </div>
+  <div class="build-card glass">
+    <p class="no-webgl-msg">Сіздің браузеріңіз 3D көріністі қолдамайды, бірақ кезеңдер туралы осы жерден оқи аласыз.</p>
+''' + ''.join(f'''    <div class="build-text"{"" if id == "today" else " hidden"}>
+      <h2>{icon(ic)}{title}</h2>
+      <p>{text}</p>{'<p class="stop-links"><a class="btn btn-light" href="tour.html#history">' + icon("landmark") + ' Лицей тарихы</a></p>' if id == "today" else ""}
+    </div>
+''' for id, ic, _, title, text in STAGES) + f'''    <p class="small">Көрнекі реконструкция: құрылыстың нақты барысы мен жылдары көрсетілмейді.</p>
+  </div>
+  <div class="build-dock glass" role="group" aria-label="Уақыт шкаласы">
+    <button type="button" id="build-play" aria-pressed="false" aria-label="Құрылысты көрсету"><span class="off">{icon("play")}</span><span class="on">{icon("pause")}</span></button>
+    <div class="build-line">
+      <input type="range" id="build-time" min="0" max="{len(STAGES) - 1}" step="0.002" value="{len(STAGES) - 1}" aria-label="Құрылыс кезеңі">
+      <div class="build-names">
+''' + ''.join(f'        <button type="button" data-stage="{id}">{name}</button>\n' for id, _, name, *_ in STAGES) + '''      </div>
+    </div>
+  </div>
+</section>
+'''
+write('build.html', build_body, 'Ғимарат қалай салынады — Қостанай Білім-Инновация лицейі',
+      'Лицей ғимаратының 3D уақыт шкаласы: сызбадан, іргетас пен қаңқадан бастап бүгінгі күнге дейін.', app='app build',
+      scripts=''.join(f'<script src="{s}"></script>\n' for s in ['js/device.js', 'vendor/three.min.js', 'vendor/OrbitControls.js', *(f'js/{n}.js' for n in ['floors', 'room-names', 'dormitory', 'neighbours', 'student', 'surfaces', 'trees', 'interior', 'vehicles', 'walk-look', 'room-art', 'room-looks', 'letters', 'i18n', 'campus', 'main', 'build'])]))
 
 # ---------------------------------------------------------------- contacts
 contacts_body = page_hero('Байланыс', 'Сұрағыңыз болса — хабарласыңыз, біз әрқашан жауап беруге дайынбыз.', 'Байланыс') + f'''
